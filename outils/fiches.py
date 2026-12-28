@@ -11,11 +11,17 @@ def get(host, **p):
         except Exception as e: print('nouvel essai', repr(e)[:160], flush=True); time.sleep(min(60, 10 * (n + 1)))
     raise SystemExit('échec')
 J = json.load(open('donnees/collecte.json'))['joueurs']; titre = {}; out = {}
-for i in range(0, len(J), 50):
-    r = get('www.wikidata.org', action='wbgetentities', ids='|'.join(j['q'] for j in J[i:i + 50]), props='sitelinks', sitefilter='enwiki')
-    for q, e in r['entities'].items():
-        t = (e.get('sitelinks') or {}).get('enwiki', {}).get('title')
-        if t: titre[t] = q
+Q = {j['q'] for j in J}
+src = open('outils/collecte.py').read(); ns = {}; exec(src[src.index('CLUBS = ['):src.index('def get(')], ns)
+for club in ns['CLUBS']:
+    cont = {}
+    while True:
+        r = get('en.wikipedia.org', action='query', generator='categorymembers', gcmtitle='Category:' + club[2], gcmlimit=50, gcmnamespace=0, prop='pageprops', ppprop='wikibase_item', **cont)
+        for pg in r.get('query', {}).get('pages', []):
+            q = pg.get('pageprops', {}).get('wikibase_item')
+            if q in Q: titre[pg['title']] = q
+        if 'continue' not in r: break
+        cont = r['continue']; time.sleep(.2)
 T = list(titre); print('fiches', len(T), flush=True)
 def champ(tx, nom, n):
     m = re.search(r'\|\s*%s%s\s*=[ \t]*(.*?)(?=\n\s*\||\n\s*\}\}|\|\s*(?:years|caps|goals|clubs|totalcaps)\d*\s*=)' % (nom, n), tx, re.S); return m.group(1).strip() if m else ''
