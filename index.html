@@ -290,11 +290,11 @@ let attente=new URLSearchParams(location.search).get('duel');
 try{if(attente)localStorage.setItem('trio-defi',attente);else attente=localStorage.getItem('trio-defi')}catch{}
 const oublier=()=>{attente=null;try{localStorage.removeItem('trio-defi')}catch{};history.replaceState(null,'',ICI)};
 
-let ici='menu',avant='menu';
+let ici='niveau',avant='niveau';
 const vue=v=>{
   const perso=v==='compte'||v==='reglages';if(perso&&!['compte','reglages'].includes(ici))avant=ici;ici=v;
   for(const s of['auth','niveau','home','game','end','rank','compte','reglages'])$(s).hidden=s!==v;
-  $('tete').hidden=v==='game'||perso;$('defis').hidden=v!=='menu'||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='menu'||v==='auth'?'accueil':'';
+  $('tete').hidden=v==='game'||perso;$('defis').hidden=v!=='niveau'||!!contre||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='auth'?'accueil':'';
   $('menu').hidden=!moi||v==='auth';$('monCompte').hidden=!moi||v==='game';
   for(const[b,s]of[['tabDuel','home'],['tabRang','rank'],['monCompte',fiche?'':'compte']])v===s||(s==='home'&&v==='niveau')?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
   scrollTo(0,0)};
@@ -374,10 +374,10 @@ const verifierBadge=()=>rpc('nouveau_badge').then(n=>{if(n){aFeter=n;feter()}}).
 $('feteOk').onclick=()=>$('fete').close();
 
 // ---------- Compte ----------
-const menu=()=>{vue('menu');rpc('mes_duels').then(D=>{ // défis reçus, affichés dès l'accueil
+const menu=()=>{nouveau();rpc('mes_duels').then(D=>{ // défis reçus, affichés dès l'accueil
   $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>${NIVEAUX[niveauDe(d.trio)][0]}, score à battre : ${pts(d.s1)}</small></span></button></li>`).join('');
-  $('defis').hidden=ici!=='menu'||!$('defis').innerHTML}).catch(()=>{})};
-$('retour').onclick=()=>avant==='menu'&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
+  $('defis').hidden=ici!=='niveau'||!!contre||!$('defis').innerHTML}).catch(()=>{})};
+$('retour').onclick=()=>avant==='niveau'&&!contre&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
 $('monCompte').onclick=()=>{
   if(ici==='compte'&&!fiche){$('suppr').textContent='Supprimer mon compte';$('compteMsg').textContent='';return vue('reglages')} // second appui : réglages du compte
   ouvrirFiche(moi)};
@@ -427,13 +427,13 @@ function accueil(){
   $('start').textContent=defi?'Relever le défi':'Lancer le chrono';vue('home');
 }
 async function ouvrir(id){
-  let d;try{d=await rpc('voir_duel',{k:id})}catch{vue('menu');$('menuMsg').textContent=dire();return}
+  let d;try{d=await rpc('voir_duel',{k:id})}catch{nouveau();$('menuMsg').textContent=dire();return}
   oublier();$('menuMsg').textContent='';
-  if(!d){vue('menu');$('menuMsg').textContent="Ce duel n'existe pas ou n'est pas encore prêt.";return}
+  if(!d){nouveau();$('menuMsg').textContent="Ce duel n'existe pas ou n'est pas encore prêt.";return}
   trio=d.trio;
   if(d.fini||d.role===1)return bilan(d);
-  if(d.role===0&&!d.pour_moi&&!d.nom2){vue('menu');$('menuMsg').textContent='Ce duel est réservé à '+d.cible+'.';return}
-  if(d.role===2||d.nom2){vue('menu');$('menuMsg').textContent=d.role===2?'Partie interrompue : le résultat sera visible dans une minute et demie dans vos duels.':'Ce duel a déjà été relevé par '+d.nom2+'.';return}
+  if(d.role===0&&!d.pour_moi&&!d.nom2){nouveau();$('menuMsg').textContent='Ce duel est réservé à '+d.cible+'.';return}
+  if(d.role===2||d.nom2){nouveau();$('menuMsg').textContent=d.role===2?'Partie interrompue : le résultat sera visible dans une minute et demie dans vos duels.':'Ce duel a déjà été relevé par '+d.nom2+'.';return}
   defi=d;accueil();
 }
 async function jouer(){
@@ -468,7 +468,7 @@ async function finir(){
     await rpc('terminer_duel',{k:duel,ids:found}).catch(x=>{if(x?.code!=='P0001')throw x}); // déjà enregistré : on affiche
     const d=await rpc('voir_duel',{k:duel});if(d){defi=null;bilan(d);feter();return verifierBadge()}break;
   }catch{await new Promise(r=>setTimeout(r,1500))}
-  defi=null;vue('menu');$('menuMsg').textContent="Le score n'a pas pu être enregistré : la connexion a été perdue.";
+  defi=null;nouveau();$('menuMsg').textContent="Le score n'a pas pu être enregistré : la connexion a été perdue.";
 }
 function bilan(d){
   trio=d.trio;const clubs=trio.map(c=>CLUBS[c][1]).join(', '),bloc=(n,s,w)=>`<div class="${w?'win':''}"><span class="big">${s}</span>${esc(n)}</div>`;let msg;
@@ -512,6 +512,7 @@ let nivC=null; // niveau affiché dans le classement, null = tous
 $('nivC').innerHTML=['Tous',...NIVEAUX.map(n=>n[0])].map((n,i)=>`<button value="${i-1}">${n}</button>`).join('');
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
 async function classement(){
+  $('menuMsg').textContent='';
   const demande=tri+nivC;for(const b of document.querySelectorAll('#nivC button'))b.setAttribute('aria-pressed',+b.value===(nivC??-1));
   for(const b of document.querySelectorAll('#tri button'))b.setAttribute('aria-pressed',b.value===tri);
   $('regle').textContent=(nivC===null?'':'Niveau '+NIVEAUX[nivC][0]+' seulement. ')+(tri==='pts'?'Total des points marqués dans tous les duels terminés.':'Pourcentage de duels gagnés. À égalité, celui qui a le plus de victoires passe devant.');
@@ -527,10 +528,12 @@ async function classement(){
 $('histoTout').onclick=()=>{$('histoL').className='rang tout';$('histoTout').hidden=true};
 for(const l of['duelsL','histoL','defis'])$(l).onclick=e=>{const b=e.target.closest('button');if(b)ouvrir(b.dataset.id)};
 $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dataset.p)};
-const nouveau=c=>{contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
+const nouveau=c=>{$('menuMsg').textContent='';contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
 $('nivL').innerHTML=NIVEAUX.map((n,i)=>`<button value="${i}"><span>${n[0]}<small>${n[1]}</small></span>${tri3(i)}</button>`).join('');
 $('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;tirer();accueil()}};$('autreNiv').onclick=()=>nouveau(contre);
-$('start').onclick=jouer;$('other').onclick=()=>{tirer();accueil()};$('again').onclick=nouveau;$('tabDuel').onclick=nouveau;$('tabRang').onclick=()=>{nivC=null;classement()};
+$('start').onclick=jouer;$('other').onclick=()=>{tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
+// Au retour dans l'app, les nouveaux défis apparaissent sans recharger
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabRang').onclick=()=>{nivC=null;classement()};
 $('form').onsubmit=proposer;$('stop').onclick=finir;$('logo').onclick=()=>{if(moi){$('menuMsg').textContent='';menu()}};
 }
 </script>
