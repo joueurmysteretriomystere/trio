@@ -68,6 +68,8 @@ button:disabled{opacity:.6}
 #manche{font:600 14px Barlow,sans-serif;color:var(--soft)}
 #votes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#votes button{flex-direction:column;justify-content:space-between;text-align:center;background:var(--deep);color:#fff;min-height:74px;padding:8px 4px;font-size:18px;line-height:1.05;gap:4px}#votes span{flex:1;display:grid;place-items:center}#votes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--go)}#votes b{color:var(--go);font-size:24px;line-height:1}
 #arene{--g:clamp(9px,calc((100svh - 520px)/6),36px)}#arene.plein{--g:clamp(6px,calc((100svh - 565px)/5),32px)}#arene h3{font-size:20px;line-height:1.1;margin:0 0 calc(var(--g)*-.4)}#arene .codeB{padding:8px 8px 8px 14px}#arene .codeB strong{font-size:34px}#arene .codeB div{font-size:14px;line-height:1.25}#partA{width:auto;flex:none;min-height:46px;padding:0 16px;font-size:20px}#bande{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0}#bande li{position:relative;width:25%;display:grid;justify-items:center;gap:5px;min-width:0}#bande b{width:54px;height:54px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:800 22px "Barlow Condensed",sans-serif}#bande .chef b{background:var(--go)}#bande .loin{opacity:.45}#bande span{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.2;font-weight:600}#bande i{position:absolute;top:-3px;left:calc(50% + 13px);width:20px;height:20px;border-radius:50%;background:#3ddc84;color:#000;font:800 13px/20px Barlow,sans-serif;text-align:center;box-shadow:0 0 0 3px #000}#goMsg{font-size:15px;line-height:1.2;margin:0}#go{min-height:50px}@media(max-height:600px){#arene.plein #bande{row-gap:6px}#arene.plein #bande b{width:42px;height:42px;font-size:18px}#arene.plein #votes button{min-height:62px;padding:6px 4px;gap:0}}.bas{display:flex;justify-content:space-between}
+#game.compte .top,#game.compte .bar{display:none}#game.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#game.compte .trio::before{width:190px}#game.compte .trio::after{display:none}
+#game.compte .trio strong{font:800 170px/1 "Barlow Condensed",sans-serif;color:var(--go);animation:bat .9s ease-out}@keyframes bat{from{transform:scale(1.35);opacity:.2}35%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#game.compte .trio strong{animation:none}}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Barlow,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -473,7 +475,7 @@ async function ouvrir(id){
   defi=d;accueil();
 }
 async function jouer(){
-  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=trioHTML(trio);$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
+  $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=trioHTML(trio);$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
   fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus();
   try{if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
   catch(x){accueil();$('homeMsg').textContent=x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
@@ -601,14 +603,14 @@ $('copA').onclick=async()=>{try{await navigator.clipboard.writeText(lienA());$('
 // Partie : les clubs restent cachés jusqu'au départ, le même instant pour tous
 function lancerPartieApero(){
   partieVue=etat.manche;partie='apero';trio=etat.trio;found=[];deja=new Set();refus=new Set();fin=0;const manche=etat.manche;
-  $('trioGame').innerHTML=[0,1,2].map(()=>'<div class="club"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M50 20L92 96H8Z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="50" y="84" text-anchor="middle" font-size="42" font-weight="800" fill="#fff">?</text></svg>&nbsp;</div>').join('');
+  $('trioGame').innerHTML='';$('game').classList.add('compte');
   $('list').innerHTML='';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('fill').style.width='100%';$('game').classList.remove('urgent');
-  $('say').className='';$('say').textContent=NIVEAUX[etat.niveau][0]+' ! Touchez le champ pour préparer votre clavier.';
-  if($('fete').open)$('fete').close();vue('game');$('guess').focus();const t=depart();clearInterval(tick);
+  $('say').className='';$('say').textContent=`Niveau ${NIVEAUX[etat.niveau][0]}. Touchez le champ pour préparer votre clavier.`;
+  if($('fete').open)$('fete').close();vue('game');$('guess').focus();const t=depart();let vuN=0;clearInterval(tick);
   tick=setInterval(()=>{
     const r=t-Date.now();if(manche!==partieVue||partie!=='apero')return clearInterval(tick);
-    if(r>0){$('clock').textContent=Math.ceil(r/1000);return}
-    clearInterval(tick);$('trioGame').innerHTML=trioHTML(trio);$('say').textContent="C'est parti !";fin=t+60000;tick=setInterval(temps,200);temps();
+    if(r>0){const n=Math.min(5,Math.ceil(r/1000));if(n!==vuN){vuN=n;$('trioGame').innerHTML=`<strong>${n}</strong>`}return}
+    clearInterval(tick);$('game').classList.remove('compte');$('trioGame').innerHTML=trioHTML(trio);$('say').textContent="C'est parti !";fin=t+60000;tick=setInterval(temps,200);temps();
   },100);
 }
 async function finirApero(){
