@@ -1,4 +1,4 @@
-"""Collecte les joueurs passés par au moins deux des 31 clubs : Wikidata + catégories de Wikipédia (anglais et français)."""
+"""Collecte (31 clubs) les joueurs passés par au moins deux des 31 clubs : Wikidata + catégories de Wikipédia (anglais et français)."""
 import json, time, urllib.parse, urllib.request, collections
 UA = {'User-Agent': 'TrioMystereBot/1.0 (https://github.com/joueurmysteretriomystere/trio)'}
 CLUBS = [  # code, article anglais, catégorie anglaise, catégorie française
