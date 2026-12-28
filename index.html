@@ -73,6 +73,7 @@ button:disabled{opacity:.6}
 #guess.bon{animation:bon .5s}#guess.non{animation:non .5s}@keyframes bon{0%{background:#3ecf72}}@keyframes non{0%{background:#ff5c5c}}
 #clubsFin{color:var(--soft);margin-top:-10px}#end .lien,#stop{justify-self:center}
 #tri{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}#tri button{min-height:44px;padding:6px;font:600 15px Barlow,system-ui,sans-serif;background:none;color:#9a9a9a}#tri button[aria-pressed=true]{background:#333;color:#fff}
+#nivC{display:grid;grid-template-columns:.7fr 1fr .9fr 1.25fr;gap:6px;margin-top:-4px}#nivC button{min-height:44px;padding:4px 2px;font:600 14px/1.15 Barlow,system-ui,sans-serif;background:none;color:#9a9a9a;border:1px solid #333}#nivC button[aria-pressed=true]{color:var(--go);border-color:var(--go)}
 /* En-tête sobre, sur tous les écrans sauf l'accueil */
 #tete:not(.accueil){justify-items:start;gap:14px}
 #tete:not(.accueil) #logo{font:600 14px Barlow,system-ui,sans-serif;letter-spacing:.06em;gap:10px;min-height:44px}
@@ -144,6 +145,7 @@ h3{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
 </section>
 <section id="rank" aria-label="Classement" hidden style="display:grid;gap:16px">
     <div id="tri" role="group" aria-label="Classer par"><button value="pct">% de victoires</button><button value="pts">Points</button></div>
+  <div id="nivC" role="group" aria-label="Niveau"></div>
   <p id="rangVide">Aucun duel terminé pour l'instant. Défiez un ami : le classement se remplit dès que son résultat est ouvert ici.</p>
   <ol class="rang" id="rangL"></ol>
   <small id="regle"></small>
@@ -504,14 +506,18 @@ function evolution(j,rang,av){
 $('legende').innerHTML=BADGES.map(b=>`<span>${badge(b[0])}${b[0]}</span>`).join('');
 let tri='pct';try{if(localStorage.getItem('trio-tri')==='pts')tri='pts'}catch{}
 for(const b of document.querySelectorAll('#tri button'))b.onclick=()=>{tri=b.value;try{localStorage.setItem('trio-tri',tri)}catch{};classement()};
+let nivC=null; // niveau affiché dans le classement, null = tous
+$('nivC').innerHTML=['Tous',...NIVEAUX.map(n=>n[0])].map((n,i)=>`<button value="${i-1}">${n}</button>`).join('');
+$('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
 async function classement(){
-  const demande=tri;for(const b of document.querySelectorAll('#tri button'))b.setAttribute('aria-pressed',b.value===tri);
-  $('regle').textContent=tri==='pts'?'Total des points marqués dans tous les duels terminés.':'Pourcentage de duels gagnés. À égalité, celui qui a le plus de victoires passe devant.';
+  const demande=tri+nivC;for(const b of document.querySelectorAll('#nivC button'))b.setAttribute('aria-pressed',+b.value===(nivC??-1));
+  for(const b of document.querySelectorAll('#tri button'))b.setAttribute('aria-pressed',b.value===tri);
+  $('regle').textContent=(nivC===null?'':'Niveau '+NIVEAUX[nivC][0]+' seulement. ')+(tri==='pts'?'Total des points marqués dans tous les duels terminés.':'Pourcentage de duels gagnés. À égalité, celui qui a le plus de victoires passe devant.');
   vue('rank');$('rangVide').hidden=false;$('rangVide').textContent='Chargement…';$('rangL').innerHTML=$('duelsL').innerHTML='';
   try{
-    const[L,D,av]=await Promise.all([rpc('classement',{tri}),rpc('mes_duels'),avantRangs]);if(demande!==tri)return;
+    const[L,D,av]=await Promise.all([rpc('classement',{tri,niv:nivC}),rpc('mes_duels'),avantRangs]);if(demande!==tri+nivC)return;
     $('rangVide').hidden=!!L.length;$('rangVide').textContent="Aucun duel terminé pour l'instant. Soyez le premier à défier un ami.";
-    $('rangL').innerHTML=L.map((j,i)=>`<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}"><b>${i+1}</b>${evolution(j,i+1,av[tri]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong>${tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`).join('');
+    $('rangL').innerHTML=L.map((j,i)=>`<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}"><b>${i+1}</b>${evolution(j,i+1,av[tri+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong>${tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`).join('');
     $('duelsT').hidden=!D.length;
     $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('');
   }catch{$('rangVide').textContent=dire()}
@@ -522,7 +528,7 @@ $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dat
 const nouveau=c=>{contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
 $('nivL').innerHTML=NIVEAUX.map((n,i)=>`<button value="${i}"><span>${n[0]}<small>${n[1]}</small></span>${tri3(i)}</button>`).join('');
 $('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;tirer();accueil()}};$('autreNiv').onclick=()=>nouveau(contre);
-$('start').onclick=jouer;$('other').onclick=()=>{tirer();accueil()};$('again').onclick=nouveau;$('tabDuel').onclick=nouveau;$('tabRang').onclick=classement;
+$('start').onclick=jouer;$('other').onclick=()=>{tirer();accueil()};$('again').onclick=nouveau;$('tabDuel').onclick=nouveau;$('tabRang').onclick=()=>{nivC=null;classement()};
 $('form').onsubmit=proposer;$('stop').onclick=finir;$('logo').onclick=()=>{if(moi){$('menuMsg').textContent='';menu()}};
 }
 </script>
