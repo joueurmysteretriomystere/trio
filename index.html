@@ -70,6 +70,7 @@ button:disabled{opacity:.6}
 #arene{--g:clamp(9px,calc((100svh - 520px)/6),36px)}#arene.plein{--g:clamp(6px,calc((100svh - 565px)/5),32px)}#arene h3{font-size:20px;line-height:1.1;margin:0 0 calc(var(--g)*-.4)}#arene .codeB{padding:8px 8px 8px 14px}#arene .codeB strong{font-size:34px}#arene .codeB div{font-size:14px;line-height:1.25}#partA{width:auto;flex:none;min-height:46px;padding:0 16px;font-size:20px}#bande{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0}#bande li{position:relative;width:25%;display:grid;justify-items:center;gap:5px;min-width:0}#bande b{width:54px;height:54px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:800 22px "Barlow Condensed",sans-serif}#bande .chef b{background:var(--go)}#bande .loin{opacity:.45}#bande span{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.2;font-weight:600}#bande i{position:absolute;top:-3px;left:calc(50% + 13px);width:20px;height:20px;border-radius:50%;background:#3ddc84;color:#000;font:800 13px/20px Barlow,sans-serif;text-align:center;box-shadow:0 0 0 3px #000}#goMsg{font-size:15px;line-height:1.2;margin:0}#go{min-height:50px}@media(max-height:600px){#arene.plein #bande{row-gap:6px}#arene.plein #bande b{width:42px;height:42px;font-size:18px}#arene.plein #votes button{min-height:62px;padding:6px 4px;gap:0}}.bas{display:flex;justify-content:space-between}
 #game.compte .top,#game.compte .bar{display:none}#game.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#game.compte .trio::before{width:190px}#game.compte .trio::after{display:none}
 #game.compte .trio strong{font:800 170px/1 "Barlow Condensed",sans-serif;color:var(--go);animation:bat .9s ease-out}@keyframes bat{from{transform:scale(1.35);opacity:.2}35%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#game.compte .trio strong{animation:none}}
+.triA{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}.triA button{min-height:44px;padding:4px;font:600 14px/1.15 Barlow,system-ui,sans-serif;background:none;color:#9a9a9a}.triA button[aria-pressed=true]{background:#333;color:#fff}.triA[hidden],#bilanA[hidden]{display:none}#bilanA{display:grid;gap:12px}#bilanA h3{margin:8px 0 0}#podR{color:var(--soft);font-size:15px;margin:-6px 0 0}#podR:empty{display:none}#podL li,#bilanL li{gap:10px}#podL li>b,#bilanL li>b{width:1.1em}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Barlow,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -197,10 +198,13 @@ small{font-size:14px;color:var(--soft)}
   <p id="goMsg" role="status"></p>
   <button id="go">Lancer la partie</button>
   <div class="bas"><button id="copA" class="lien">Copier le lien</button><button id="quitterA" class="lien">Quitter l'arène</button></div>
+  <div id="bilanA" hidden><h3>Classement de l'arène</h3><div id="triB" class="triA" role="group" aria-label="Classer par"><button value="v">Parties gagnées</button><button value="moy">Points moyens</button></div><ol class="rang" id="bilanL"></ol></div>
 </section>
 <section id="podium" hidden style="display:grid;gap:16px">
   <h1 id="podT"></h1><p id="podC"></p>
+  <div id="triP" class="triA" role="group" aria-label="Classement affiché"><button value="manche">Manche</button><button value="v">Parties gagnées</button><button value="moy">Points moyens</button></div>
   <ol class="rang" id="podL"></ol>
+  <p id="podR"></p>
   <p id="podMsg" role="status"></p>
   <button id="rejouer">Nouvelle manche</button>
   <div id="podD"></div>
@@ -583,10 +587,11 @@ function montrer(){
 const macarons=J=>J.map(j=>`<li class="${j.chef?'chef':''}${j.la?'':' loin'}"><b aria-hidden="true">${esc([...j.pseudo.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase())}</b><span>${esc(j.pseudo)}</span>${j.vote!=null?'<i role="img" aria-label="a voté">✓</i>':''}</li>`).join('');
 let vuA='';
 function dessiner(){
-  const J=etat.joueurs,moiA=J.find(j=>j.moi),chef=J.find(j=>j.chef),votes=J.filter(j=>j.vote!=null).length,cle=JSON.stringify([J,etat.chef,etat.code]);
+  const J=etat.joueurs,moiA=J.find(j=>j.moi),chef=J.find(j=>j.chef),votes=J.filter(j=>j.vote!=null).length,cle=JSON.stringify([J,etat.chef,etat.code,etat.bilan]);
   if(cle===vuA&&ici==='arene')return;vuA=cle;
   $('codeA').textContent=etat.code;$('manche').textContent=etat.manche>1?'Manche '+etat.manche:'';$('nbA').textContent=J.length+' / 8';$('bande').innerHTML=macarons(J);$('arene').classList.toggle('plein',J.length>4);
   $('votes').innerHTML=TRIOS.map((_,i)=>{const n=J.filter(j=>j.vote===i).length;return`<button value="${i}" aria-pressed="${moiA.vote===i}"><span>${NIVEAUX[i][0]}</span><b aria-label="${n} vote${n>1?'s':''}">${n}</b></button>`}).join('');
+  $('bilanA').hidden=!etat.bilan.length;const tA=triA==='moy'?'moy':'v';marquer('triB',tA);$('bilanL').innerHTML=bilanHTML(tA);
   $('go').hidden=!etat.chef;$('go').disabled=J.length<2||!votes;
   $('goMsg').textContent=etat.chef?(J.length<2?'Partagez le code : il faut au moins deux joueurs.':!votes?'Votez pour un niveau avant de lancer.':'Lancez quand tout le monde est là.'):`En attente du capitaine, ${chef.pseudo}.`;
 }
@@ -618,15 +623,31 @@ async function finirApero(){
   const ids=[...found],k=apero;for(let n=0;n<4;n++)try{await rpc('terminer_apero',{k,ids});break}catch(x){if(x?.code==='P0001')break;await new Promise(r=>setTimeout(r,1500))}
   partie='duel';if(k!==apero)return;etat.joueurs.find(j=>j.moi).rendu=true;dessinerPodium();vue('podium');sonder();
 }
+// Classement de l'arène, manche après manche. Les flèches comparent avec le rang d'avant la dernière manche.
+let triA='manche';try{triA=sessionStorage.getItem('trio-tri-arene')||'manche'}catch{}
+const virgule=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
+function bilanHTML(mode){
+  const rangs=(j,v,p)=>{ // rang de chacun, ex aequo compris, parmi ceux qui ont joué
+    const L=etat.bilan.filter(x=>x[j]).map(x=>{const a=x[v],m=x[p]/x[j];return{x,c:mode==='v'?[a,m]:[m,a]}}).sort((a,b)=>b.c[0]-a.c[0]||b.c[1]-a.c[1]);
+    return L.map(l=>({x:l.x,rang:L.findIndex(o=>o.c[0]===l.c[0]&&o.c[1]===l.c[1])+1}));
+  },av=Object.fromEntries(rangs('j0','v0','p0').map(l=>[l.x.pseudo,l.rang]));
+  return rangs('j','v','p').map(({x,rang})=>{const moy=virgule(x.p/x.j),g=x.v+(x.v>1?' gagnées':' gagnée');
+    return`<li class="${x.moi?'moi':''}"><b>${rang}</b>${evolution({pseudo:x.pseudo,duels:x.j0},rang,av)}<span>${esc(x.pseudo)}<small>${mode==='v'?`${moy} ${x.p/x.j>=2?'points':'point'} en moyenne`:`${g} sur ${x.j}`}</small></span><strong>${mode==='v'?`${x.v} / ${x.j}`:moy}</strong></li>`}).join('');
+}
+const REGLES={manche:'',v:'Parties gagnées sur parties jouées dans cette arène.',moy:'Points marqués par partie, en moyenne, dans cette arène.'};
+function choisirTri(e){const b=e.target.closest('button');if(!b)return;triA=b.value;try{sessionStorage.setItem('trio-tri-arene',triA)}catch{};vuP=vuA='';if(ici==='podium')dessinerPodium();else dessiner()}
+$('triP').onclick=$('triB').onclick=choisirTri;
+const marquer=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.value===v)};
 let vuP='';
 function dessinerPodium(){
-  const cle=JSON.stringify([etat.manche,etat.fini,etat.chef,etat.joueurs.map(j=>[j.pseudo,j.rendu,j.score])]);if(cle===vuP&&ici==='podium')return;vuP=cle;
+  const cle=JSON.stringify([etat.manche,etat.fini,etat.chef,etat.bilan,etat.joueurs.map(j=>[j.pseudo,j.rendu,j.score])]);if(cle===vuP&&ici==='podium')return;vuP=cle;
   const T=etat.trio,clubs=NIVEAUX[etat.niveau][0]+' : '+T.map(c=>CLUBS[c][1]).join(', ');$('podC').textContent=clubs;$('podD').hidden=$('miss2').hidden=!etat.fini;$('rejouer').hidden=!(etat.chef&&etat.fini);
+  $('triP').hidden=!etat.fini;$('triP').children[0].textContent='Manche '+etat.manche;marquer('triP',triA);$('podR').textContent=etat.fini?REGLES[triA]:'';
   $('podMsg').textContent=!etat.fini?'Les derniers scores arrivent…':etat.chef?'':'Le capitaine peut lancer une nouvelle manche.';
   if(!etat.fini){$('podT').textContent='Temps écoulé !';$('podL').innerHTML=etat.joueurs.map(j=>`<li class="${j.moi?'moi':''}"><span>${esc(j.pseudo)}</span><strong>${j.rendu?'Prêt':'…'}</strong></li>`).join('');return}
   const J=[...etat.joueurs].sort((a,b)=>b.score-a.score),top=J.filter(j=>j.score===J[0].score);
-  $('podT').textContent=J[0].score===0?'Personne ne marque !':top.length>1?'Égalité en tête !':J[0].pseudo+" gagne l'apéro !";
-  $('podL').innerHTML=J.map(j=>`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${j.rep.length} ${j.rep.length>1?'joueurs trouvés':'joueur trouvé'}</small></span><strong>${pts(j.score)}</strong></li>`).join('');
+  $('podT').textContent=J[0].score===0?'Personne ne marque !':top.length>1?'Égalité en tête !':J[0].pseudo+' gagne la manche !';
+  $('podL').innerHTML=triA!=='manche'?bilanHTML(triA):J.map(j=>`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${j.rep.length} ${j.rep.length>1?'joueurs trouvés':'joueur trouvé'}</small></span><strong>${pts(j.score)}</strong></li>`).join('');
   $('podD').innerHTML=J.map(j=>`<details><summary>Les réponses de ${esc(j.pseudo)}</summary><ul class="found">${j.rep.filter(i=>P[i]).map(i=>li(i,T)).join('')||'<li>Aucune réponse</li>'}</ul></details>`).join('');
   const vus=new Set(J.flatMap(j=>j.rep)),m=P.filter(p=>val(p,T)&&!vus.has(p.i)).sort((x,y)=>val(y,T)-val(x,T));
   $('miss2T').textContent=`Voir d'autres réponses (${m.length} possibles)`;$('miss2L').innerHTML=m.slice(0,60).map(p=>li(p.i,T)).join('');
