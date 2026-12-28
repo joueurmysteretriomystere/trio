@@ -1,0 +1,19 @@
+name: Collecte des joueurs
+on:
+  workflow_dispatch:
+  push:
+    paths: ['outils/collecte.py']
+permissions:
+  contents: write
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/collecte.py 2>&1 | tee donnees/journal.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add donnees && git commit -m "Joueurs collectés" && git pull --rebase && git push
