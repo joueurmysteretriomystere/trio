@@ -269,7 +269,7 @@ const ICI=location.origin+location.pathname.replace(/index\.html$/,'');
 async function rpc(nom,args){const{data,error}=await sb.rpc(nom,args);if(error)throw error;return data}
 const lien=id=>ICI+'?duel='+id;
 
-let deja=new Set(),trio,contre=null,fiche=null,duel=null,defi=null,found=[],fin=0,tick=0,moi=null,recup=false;
+let deja=new Set(),refus=new Set(),trio,contre=null,fiche=null,duel=null,defi=null,found=[],fin=0,tick=0,moi=null,recup=false;
 // Le défi reçu est gardé pendant l'inscription, même si le mail de confirmation ouvre un nouvel onglet.
 let attente=new URLSearchParams(location.search).get('duel');
 try{if(attente)localStorage.setItem('trio-defi',attente);else attente=localStorage.getItem('trio-defi')}catch{}
@@ -420,7 +420,7 @@ async function ouvrir(id){
   defi=d;accueil();
 }
 async function jouer(){
-  found=[];deja=new Set();$('trioGame').innerHTML=trioHTML(trio);$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
+  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=trioHTML(trio);$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
   fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus();
   try{if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
   catch(x){accueil();$('homeMsg').textContent=x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
@@ -441,11 +441,12 @@ function proposer(e){
   signal(!!ok);
   if(ok){found.push(ok.i);const v=val(ok,trio),n=total(found,trio);$('pts').textContent=n;$('ptsw').textContent=n>1?'points':'point';$('list').insertAdjacentHTML('afterbegin',li(ok.i,trio));$('say').textContent=`${ok.nom} : +${v}${v===3?', les trois clubs !':''}`}
   else if(r.some(p=>found.includes(p.i)))$('say').textContent='Déjà cité : '+r.find(p=>found.includes(p.i)).nom;
-  else if(r.length)$('say').textContent=r[0].nom+' : pas deux de ces clubs';
-  else $('say').textContent=`« ${q} » : pas dans la base du jeu`;
+  else if(r.length){refus.add(norm(r[0].nom));$('say').textContent=r[0].nom+' : pas deux de ces clubs'}
+  else{refus.add(n0.slice(0,40).trim());$('say').textContent=`« ${q} » : non trouvé pour deux de ces clubs`}
 }
 async function finir(){
-  if(!fin)return;clearInterval(tick);fin=0;$('guess').blur();$('say').textContent='Enregistrement du score…';
+  if(!fin)return;clearInterval(tick);fin=0;$('guess').blur();$('say').className='';$('say').textContent='Enregistrement du score…';
+  if(refus.size)rpc('noter_refus',{t:trio,noms:[...refus]}).catch(()=>{}); // anonyme, pour corriger les oublis
   for(let n=0;n<4;n++)try{
     await rpc('terminer_duel',{k:duel,ids:found}).catch(x=>{if(x?.code!=='P0001')throw x}); // déjà enregistré : on affiche
     const d=await rpc('voir_duel',{k:duel});if(d){defi=null;bilan(d);feter();return verifierBadge()}break;
