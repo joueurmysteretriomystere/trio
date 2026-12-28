@@ -230,7 +230,10 @@ const CLUBS=[
 ["ars","Arsenal","ARS","#e01b22","#fff","#fff","bords"],["liv","Liverpool","LIV","#b80f22","#b80f22","#fff","uni"],
 ["tot","Tottenham","TOT","#fff","#14204a","#14204a","bords"],["juv","Juventus","JUV","#fff","#151515","#d3202f","raies"],
 ["mil","AC Milan","MIL","#cf1626","#151515","#fff","raies"],["int","Inter Milan","INT","#1553a8","#151515","#fff","raies"],
-["bay","Bayern Munich","BAY","#d8112c","#1764b0","#fff","biais"],["bvb","Dortmund","BVB","#fde100","#151515","#151515","chef"]];
+["bay","Bayern Munich","BAY","#d8112c","#1764b0","#fff","biais"],["bvb","Dortmund","BVB","#fde100","#151515","#151515","chef"],
+["lil","Lille","LIL","#e01e2b","#1d2a55","#fff","bords"],["len","Lens","RCL","#f4c51c","#d31f2b","#b3121d","chef"],
+["nap","Naples","NAP","#2f9fe0","#2f9fe0","#fff","uni"],["rom","AS Roma","ROM","#8e1b2f","#f0a81c","#fff","chef"],
+["sev","Séville","SEV","#fff","#d4142a","#d4142a","chef"],["lev","Leverkusen","LEV","#e02020","#151515","#fff","biais"]];
 // Nom/autre nom accepté:clubs
 const RAW=`Zlatan Ibrahimović/zlatan/ibra:juv int fcb mil psg mun
 David Beckham:mun rma mil psg
@@ -242,7 +245,7 @@ David Luiz:che psg ars
 Lionel Messi/leo messi:fcb psg
 Neymar/neymar jr:fcb psg
 Kylian Mbappé:asm psg rma
-Sergio Ramos:rma psg
+Sergio Ramos:rma psg sev
 Gianluigi Buffon/gigi buffon:juv psg
 Maxwell:int fcb psg
 Thiago Motta:fcb atm int psg
@@ -251,24 +254,24 @@ Adrien Rabiot:psg juv om mil
 Blaise Matuidi:psg juv
 Moise Kean:juv psg
 Mauro Icardi:int psg
-Edinson Cavani:psg mun
-Zoumana Camara:om psg
+Edinson Cavani:psg mun nap
+Zoumana Camara:om psg len
 Lorik Cana:psg om
 Modeste M'Bami:psg om
 Fabrice Fiorèse:psg om
-Frédéric Déhu:fcb psg om
-Gabriel Heinze:psg mun rma om
+Frédéric Déhu:fcb psg om len
+Gabriel Heinze:psg mun rma om rom
 Peter Luccin:om psg atm
 Stéphane Dalmat:om psg int tot
 Édouard Cissé:psg om asm
-Jérôme Leroy:psg om
+Jérôme Leroy:psg om len
 Mikel Arteta:psg ars
 George Weah:asm psg mil che mci om
 David Ginola:psg tot
 Youri Djorkaeff:asm psg int
 Leonardo:psg mil
 Marco Simone:mil psg asm
-Christian Wörns:psg bvb
+Christian Wörns:psg bvb lev
 Florian Maurice:ol psg om
 Ibrahim Ba:psg mil om
 Jocelyn Angloma:psg om int
@@ -276,7 +279,7 @@ Alain Roche:om psg
 Daniel Bravo:asm psg ol om
 Xavier Gravelaine:psg om
 Vikash Dhorasoo:ol mil psg
-Ludovic Giuly:ol asm fcb psg
+Ludovic Giuly:ol asm fcb psg rom
 Jérôme Rothen:asm psg
 Sylvain Distin:psg mci
 Ali Benarbia:asm psg mci
@@ -284,27 +287,27 @@ Juan Pablo Sorín:juv fcb psg
 Mateja Kežman:che atm psg
 Péguy Luyindula:ol om psg
 Mamadou Sakho:psg liv
-Jérémy Ménez:asm psg mil
+Jérémy Ménez:asm psg mil rom
 Lassana Diarra:che ars rma om psg
-Hatem Ben Arfa:ol om psg
+Hatem Ben Arfa:ol om psg lil
 Christopher Nkunku:psg che mil
 Kingsley Coman:psg juv bay
 Jesé/jese rodriguez:rma psg
 Layvin Kurzawa:asm psg
-Serge Aurier:psg tot
+Serge Aurier:psg tot len
 Lucas Moura/lucas:psg tot
-Dani Alves/daniel alves:fcb juv psg
+Dani Alves/daniel alves:fcb juv psg sev
 Keylor Navas:rma psg
 Ander Herrera:mun psg
 Abdou Diallo:asm bvb psg
 Thilo Kehrer:psg asm
-Leandro Paredes:psg juv
-Pablo Sarabia:rma psg
-Alessandro Florenzi:psg mil
+Leandro Paredes:psg juv rom
+Pablo Sarabia:rma psg sev
+Alessandro Florenzi:psg mil rom
 Achraf Hakimi:rma bvb int psg
-Georginio Wijnaldum:liv psg
+Georginio Wijnaldum:liv psg rom
 Gianluigi Donnarumma:mil psg mci
-Renato Sanches:bay psg
+Renato Sanches:bay psg lil rom
 Milan Škriniar:int psg
 Marco Asensio:rma psg
 Lucas Hernández:atm bay psg
@@ -312,26 +315,26 @@ Ousmane Dembélé:bvb fcb psg
 Randal Kolo Muani:psg juv tot
 Bradley Barcola:ol psg
 Xavi Simons:psg tot
-Timothy Weah:psg juv om
-Alphonse Areola:psg rma
-Lucas Digne:psg fcb
+Timothy Weah:psg juv om lil
+Alphonse Areola:psg rma len
+Lucas Digne:psg fcb lil rom
 Jean-Kévin Augustin:psg asm
-Javier Saviola:fcb asm rma
+Javier Saviola:fcb asm rma sev
 Hugo Ekitike:psg liv
 Eric Maxim Choupo-Moting/choupo:psg bay
 Mattéo Guendouzi:ars om
 Alex:che psg mil
 Mohamed Sissoko/momo sissoko:liv juv psg
-Kevin Gameiro:psg atm
+Kevin Gameiro:psg atm sev
 Bruno N'Gotty:ol psg mil om
-Laurent Blanc:fcb om int mun
-Éric Abidal:asm ol fcb
-Samuel Umtiti:ol fcb
+Laurent Blanc:fcb om int mun nap
+Éric Abidal:asm ol fcb lil
+Samuel Umtiti:ol fcb lil
 Karim Benzema:ol rma
 Alexandre Lacazette:ol ars
 Hugo Lloris:ol tot
-Tanguy Ndombélé:ol tot
-Miralem Pjanić:ol juv fcb
+Tanguy Ndombélé:ol tot nap
+Miralem Pjanić:ol juv fcb rom
 Mahamadou Diarra:ol rma asm
 Michael Essien:ol che rma mil
 Florent Malouda:ol che
@@ -343,23 +346,23 @@ Bafétimbi Gomis:ol om
 Aly Cissokho:ol liv
 Dejan Lovren:ol liv
 Memphis Depay/memphis:mun ol fcb atm
-Mariano Díaz/mariano:rma ol
+Mariano Díaz/mariano:rma ol sev
 Ferland Mendy:ol rma
 Corentin Tolisso:ol bay
 Rafael da Silva/rafael:mun ol
 Jérôme Boateng:mci bay ol
 Lucas Paquetá:mil ol
 Xherdan Shaqiri:bay int liv ol
-Emerson Palmieri/emerson:che ol om
-Ainsley Maitland-Niles:ars ol
-Nemanja Matić:che mun ol
-Jordan Veretout:om ol
+Emerson Palmieri/emerson:che ol om rom
+Ainsley Maitland-Niles:ars ol rom
+Nemanja Matić:che mun ol rom
+Jordan Veretout:om ol rom
 Kim Källström:ol ars
 Steed Malbranque:ol tot
 Jérémie Bréchet:ol int
 Jérémy Toulalan:ol asm
-Mathieu Bodmer:ol psg
-Loïc Rémy:ol om che
+Mathieu Bodmer:ol psg lil
+Loïc Rémy:ol om che lil len
 Moussa Dembélé:ol atm
 Islam Slimani:asm ol
 Malo Gusto:ol che
@@ -383,25 +386,25 @@ William Gallas:om che ars tot
 Robert Pirès:om ars
 Didier Drogba:om che
 Franck Ribéry:om bay
-Samir Nasri:om ars mci
+Samir Nasri:om ars mci sev
 Mathieu Flamini:om ars mil
 Djibril Cissé:liv om
 Boudewijn Zenden:fcb che liv om
 Taye Taiwo:om mil
-César Azpilicueta:om che atm
+César Azpilicueta:om che atm sev
 Joey Barton:mci om
 Michy Batshuayi:om che bvb
 Benjamin Mendy:om asm mci
 Luiz Gustavo:bay om
 Patrice Évra:asm mun juv om
-Adil Rami:mil om
+Adil Rami:mil om lil sev
 Mario Balotelli:int mci mil liv om
-Arkadiusz Milik:om juv
+Arkadiusz Milik:om juv nap
 William Saliba:om ars
-Alexis Sánchez/alexis:fcb ars mun int om
+Alexis Sánchez/alexis:fcb ars mun int om sev
 Nuno Tavares:ars om
 Eric Bailly:mun om
-Pierre-Emerick Aubameyang/auba:asm bvb ars fcb che om
+Pierre-Emerick Aubameyang/auba:asm bvb ars fcb che om lil
 Renan Lodi:atm om
 Pierre-Emile Højbjerg/hojbjerg:bay tot om
 Mason Greenwood:mun om
@@ -410,34 +413,34 @@ Emerson Royal/emerson:fcb tot mil
 Sead Kolašinac:ars om
 Javier Manquillo:atm liv om
 Luis Henrique:om int
-Angel Gomes:mun om
-Geoffrey Kondogbia:asm int atm om
+Angel Gomes:mun om lil
+Geoffrey Kondogbia:asm int atm om len sev
 Fernando Morientes:rma asm liv om
 Thierry Henry:asm juv ars fcb
 David Trezeguet:asm juv
 Emmanuel Petit/manu petit:asm ars fcb che
 Lilian Thuram:asm juv fcb
-John Arne Riise:asm liv
+John Arne Riise:asm liv rom
 Rafael Márquez/rafa marquez:asm fcb
-Maicon:asm int mci
+Maicon:asm int mci rom
 Emmanuel Adebayor:asm ars mci rma tot
 Jürgen Klinsmann:int asm tot bay
 Oliver Bierhoff:mil asm
 Radamel Falcao:atm asm mun che
 James Rodríguez/james:asm rma bay
 Ricardo Carvalho:che rma asm
-Dimitar Berbatov:tot mun asm
-Anthony Martial:ol asm mun
+Dimitar Berbatov:tot mun asm lev
+Anthony Martial:ol asm mun sev
 Yannick Carrasco:asm atm
 Bernardo Silva:asm mci
 Fabinho:rma asm liv
 Thomas Lemar:asm atm
-Tiémoué Bakayoko:asm che mil
-Stephan El Shaarawy:mil asm
+Tiémoué Bakayoko:asm che mil nap
+Stephan El Shaarawy:mil asm rom
 Cesc Fàbregas/cesc:ars fcb che asm
 Aurélien Tchouaméni:asm rma
 Takumi Minamino:liv asm
-Stevan Jovetić:mci int asm
+Stevan Jovetić:mci int asm sev
 Alexander Nübel:bay asm
 Folarin Balogun:ars asm
 Denis Zakaria:juv che asm
@@ -456,7 +459,7 @@ Victor Ikpeba:asm bvb
 Enzo Scifo:int asm
 Philippe Christanval:asm fcb om
 Yaya Touré:asm fcb mci
-Sébastien Squillaci:asm ol ars
+Sébastien Squillaci:asm ol ars sev
 Gaël Givet:asm om
 Camel Meriem:om asm
 Nenê:asm psg
@@ -473,8 +476,8 @@ Samuel Eto'o:rma fcb int che
 Rivaldo:fcb mil
 Roberto Carlos:int rma
 Clarence Seedorf:rma int mil
-Fabio Cannavaro:int juv rma
-Emerson/emerson ferreira:juv rma mil
+Fabio Cannavaro:int juv rma nap
+Emerson/emerson ferreira:juv rma mil rom lev
 Patrick Vieira:mil ars juv int mci
 Michael Owen:liv rma mun
 Jonathan Woodgate:rma tot
@@ -497,14 +500,14 @@ Alexander Hleb:ars fcb
 Marc Overmars:ars fcb
 Giovanni van Bronckhorst:ars fcb
 Gianluca Zambrotta:juv fcb mil
-Martín Cáceres:fcb juv
+Martín Cáceres:fcb juv sev
 Alex Song:ars fcb
-Thomas Vermaelen:ars fcb
+Thomas Vermaelen:ars fcb rom
 Philippe Coutinho:int liv fcb bay
-Bojan Krkić/bojan:fcb mil
+Bojan Krkić/bojan:fcb mil rom
 Paco Alcácer:fcb bvb
 Kevin-Prince Boateng:tot bvb mil fcb
-Arturo Vidal:juv bay fcb int
+Arturo Vidal:juv bay fcb int lev
 Arthur Melo/arthur:fcb juv liv
 Robert Lewandowski/lewa:bvb bay fcb
 Franck Kessié:mil fcb
@@ -517,36 +520,36 @@ Gerard Piqué:mun fcb
 João Cancelo:int juv mci bay fcb
 João Félix:atm che fcb mil
 Marcus Rashford:mun fcb
-Wojciech Szczęsny:ars juv fcb
+Wojciech Szczęsny:ars juv fcb rom
 Sergio Agüero/kun aguero:atm mci fcb
 Víctor Valdés:fcb mun
 Claudio Bravo:fcb mci
-Pedro/pedro rodriguez:fcb che
-Nolito:fcb mci
+Pedro/pedro rodriguez:fcb che rom
+Nolito:fcb mci sev
 Giovani dos Santos:fcb tot
 Thiago Alcântara/thiago:fcb bay liv
 Marc Cucurella:fcb che
-Gerard Deulofeu:fcb mil
+Gerard Deulofeu:fcb mil sev
 Sergiño Dest:fcb mil
-Clément Lenglet:fcb tot atm
+Clément Lenglet:fcb tot atm sev
 Patrick Kluivert:mil fcb
 Michael Reiziger:mil fcb
 Winston Bogarde:mil fcb che
 Edgar Davids:mil juv fcb int tot
 Henrik Larsson:fcb mun
-Júlio Baptista:rma ars
+Júlio Baptista:rma ars rom sev
 Ricardo Quaresma:fcb int che
 Demetrio Albertini:mil atm fcb
 Maxi López:fcb mil
 Mark Hughes:mun fcb bay che
 Gary Lineker:fcb tot
 Steve Archibald:tot fcb
-Bernd Schuster:fcb rma atm
+Bernd Schuster:fcb rma atm lev
 Dani García Lara/dani:rma fcb
 Albert Celades:fcb rma
 Simão Sabrosa/simao:fcb atm
 Luis García:fcb atm liv
-Pepe Reina:fcb liv bay mil
+Pepe Reina:fcb liv bay mil nap
 Sergi Barjuán/sergi:fcb atm
 Santiago Solari:atm rma int
 Juanfran:rma atm
@@ -559,7 +562,7 @@ Fernando Torres:atm liv che mil
 Theo Hernández:rma mil
 Marcos Llorente:rma atm
 Kieran Trippier:tot atm
-Saúl Ñíguez/saul:atm che
+Saúl Ñíguez/saul:atm che sev
 Matheus Cunha:atm mun
 Rodri/rodrigo hernandez:atm mci
 Julián Álvarez:mci atm
@@ -574,50 +577,50 @@ Costinha:asm atm
 Diego Ribas/diego:juv atm
 Diego Forlán:mun atm int
 Maxi Rodríguez:atm liv
-José Antonio Reyes/jose reyes:ars rma atm
+José Antonio Reyes/jose reyes:ars rma atm sev
 Jimmy Floyd Hasselbaink:atm che
 Paulo Futre:atm om mil
 Hugo Sánchez:atm rma
 Luka Modrić:tot rma mil
 Gareth Bale:tot rma
 Mateo Kovačić:int rma che mci
-Toni Kroos:bay rma
+Toni Kroos:bay rma lev
 Casemiro:rma mun
-Raphaël Varane:rma mun
+Raphaël Varane:rma mun len
 Danilo:rma mci juv
-Gonzalo Higuaín:rma juv mil che
-Eden Hazard:che rma
+Gonzalo Higuaín:rma juv mil che nap
+Eden Hazard:che rma lil
 David Alaba:bay rma
-Antonio Rüdiger:che rma
+Antonio Rüdiger:che rma rom
 Luka Jović:rma mil
 Brahim Díaz/brahim:mci rma mil
-Sergio Reguilón:rma tot atm mun
+Sergio Reguilón:rma tot atm mun sev
 Martin Ødegaard/martin odegaard/odegaard:rma ars
 Dani Ceballos:rma ars
 Jude Bellingham:bvb rma
 Trent Alexander-Arnold/trent/arnold:liv rma
-Dean Huijsen:juv rma
+Dean Huijsen:juv rma rom
 Juan Cuadrado:che juv int
 Nuri Şahin:bvb rma liv
-Javier Hernández/chicharito:mun rma
+Javier Hernández/chicharito:mun rma sev lev
 Fábio Coentrão:rma asm
 Sami Khedira:rma juv
 Mesut Özil:rma ars
 Esteban Cambiasso:rma int
-Walter Samuel:rma int
+Walter Samuel:rma int rom
 Steve McManaman:liv rma mci
 Flávio Conceição:bvb rma
-Davor Šuker:rma ars
-Christian Panucci:mil rma int che asm
+Davor Šuker:rma ars sev
+Christian Panucci:mil rma int che asm rom
 Fernando Redondo:rma mil
 Robinho:rma mci mil
-Antonio Cassano:rma mil int
+Antonio Cassano:rma mil int rom
 Christoph Metzelder:bvb rma
 Jerzy Dudek:liv rma
 Hamit Altıntop/hamit altintop/altintop:bay rma
 Robin van Persie/rvp:ars mun
 Danny Welbeck:mun ars
-Henrikh Mkhitaryan:bvb mun ars int
+Henrikh Mkhitaryan:bvb mun ars int rom
 Mikaël Silvestre:int mun ars
 Carlos Tevez:mun mci juv
 Owen Hargreaves:bay mun mci
@@ -637,14 +640,14 @@ Shaun Wright-Phillips:mci che
 Wayne Bridge:che mci
 Scott Sinclair:che mci
 Cole Palmer:mci che
-Kevin De Bruyne/kdb:che mci
-Edin Džeko:mci int
+Kevin De Bruyne/kdb:che mci nap
+Edin Džeko:mci int rom
 Kyle Walker:tot mci mil
 Leroy Sané:mci bay
 Erling Haaland:bvb mci
 Manuel Akanji:bvb mci int
 Tijjani Reijnders:mil mci
-Aleksandar Kolarov:mci int
+Aleksandar Kolarov:mci int rom
 Stefan Savić:mci atm
 Roque Santa Cruz:bay mci
 Martín Demichelis:bay mci
@@ -658,7 +661,7 @@ Paul Ince:mun int liv
 Louis Saha:mun tot
 Juan Sebastián Verón:mun che int
 Juan Mata:che mun
-Romelu Lukaku:che mun int
+Romelu Lukaku:che mun int nap rom
 Mason Mount:che mun
 Matteo Darmian:mun int
 Ashley Young:mun int
@@ -673,12 +676,12 @@ Mark Bosnich:mun che
 Jaap Stam:mun mil
 Manuel Ugarte:psg mun
 Diogo Dalot:mun mil
-Ashley Cole:ars che
-Olivier Giroud:ars che mil
+Ashley Cole:ars che rom
+Olivier Giroud:ars che mil lil
 Petr Čech:che ars
 Willian:che ars
-Jorginho:che ars
-Kai Havertz:che ars
+Jorginho:che ars nap
+Kai Havertz:che ars lev
 Yossi Benayoun:liv che ars
 Kepa Arrizabalaga/kepa:che rma ars
 Noni Madueke:che ars
@@ -695,21 +698,21 @@ Lucas Torreira:ars atm
 Héctor Bellerín:ars fcb
 Mikel Merino:bvb ars
 Tomáš Rosický:bvb ars
-Stephan Lichtsteiner:juv ars
+Stephan Lichtsteiner:juv ars lil
 Thomas Partey:atm ars
 Nicklas Bendtner:ars juv
-Joe Cole:che liv
+Joe Cole:che liv lil
 Raul Meireles:liv che
 Victor Moses:che liv int
 Hernán Crespo:int mil che
 Andriy Shevchenko:mil che
-Michael Ballack:bay che
+Michael Ballack:bay che lev
 Claudio Pizarro:bay che
 Carlo Cudicini:che tot
 Glen Johnson:che liv
 Scott Parker:che tot
 Dominic Solanke:che liv tot
-Mohamed Salah/mo salah:che liv
+Mohamed Salah/mo salah:che liv rom
 Christian Pulisic:bvb che mil
 Fikayo Tomori:che mil
 Ruben Loftus-Cheek:che mil
@@ -717,7 +720,7 @@ Timo Werner:che tot
 Nathan Aké:che mci
 Oriol Romeu:fcb che
 Marco van Ginkel:che mil
-Alberto Aquilani:liv juv mil
+Alberto Aquilani:liv juv mil rom
 Nicolas Jackson:che bay
 Gianluca Vialli:juv che
 Ruud Gullit:mil che
@@ -727,7 +730,7 @@ Peter Crouch:tot liv
 Jamie Redknapp:liv tot
 Christian Ziege:bay mil liv tot
 Jermaine Pennant:ars liv
-Emre Can:bay liv juv bvb
+Emre Can:bay liv juv bvb lev
 Sadio Mané:liv bay
 Ryan Gravenberch:bay liv
 Luis Díaz:liv bay
@@ -737,11 +740,11 @@ Markus Babbel:bay liv
 Ian Rush:liv juv
 Jari Litmanen:fcb liv
 Milan Baroš:liv ol
-Suso:liv mil
+Suso:liv mil sev
 Fabio Borini:che liv mil
 Harry Kane:tot bay
 Ivan Perišić:bvb bay int tot
-Fernando Llorente:juv tot
+Fernando Llorente:juv tot nap sev
 Dejan Kulusevski:juv tot
 Rodrigo Bentancur:juv tot
 João Palhinha:bay tot
@@ -751,7 +754,7 @@ Brad Friedel:liv tot
 Roberto Soldado:rma tot
 Paulinho:tot fcb
 Radu Drăgușin:juv tot
-Mats Hummels:bay bvb
+Mats Hummels:bay bvb rom
 Mario Götze:bvb bay
 Niklas Süle:bay bvb
 Lothar Matthäus:bay int
@@ -765,23 +768,23 @@ Paulo Sousa:juv bvb int
 Thomas Helmer:bay bvb
 Bixente Lizarazu:bay om
 Luca Toni:bay juv
-Lúcio:bay int juv
+Lúcio:bay int juv lev
 Massimo Oddo:mil bay
 Daniel Van Buyten:om mci bay
-Zé Roberto:rma bay
+Zé Roberto:rma bay lev
 Willy Sagnol:asm bay
 Sebastian Rode:bay bvb
-Medhi Benatia:bay juv
+Medhi Benatia:bay juv rom
 Douglas Costa:bay juv
-Tanguy Nianzou:psg bay
+Tanguy Nianzou:psg bay sev
 Raphaël Guerreiro:bvb bay
 Yann Sommer:bay int
-Thomas Häßler/thomas hassler/hassler:juv bvb
-Ciro Immobile:juv bvb
+Thomas Häßler/thomas hassler/hassler:juv bvb rom
+Ciro Immobile:juv bvb sev
 Márcio Amoroso:bvb mil
-André Schürrle:che bvb
+André Schürrle:che bvb lev
 Axel Witsel:bvb atm
-Thomas Meunier:psg bvb
+Thomas Meunier:psg bvb lil
 Ian Maatsen:che bvb
 Carney Chukwuemeka:che bvb
 Jan Koller:bvb asm
@@ -789,10 +792,10 @@ Roberto Baggio:juv mil int
 Andrea Pirlo:int mil juv
 Filippo Inzaghi/pippo inzaghi:juv mil
 Leonardo Bonucci:int juv mil
-Angelo Peruzzi:juv int
+Angelo Peruzzi:juv int rom
 Christian Abbiati:mil juv atm
 Alessandro Matri:mil juv
-Marco Borriello:mil juv
+Marco Borriello:mil juv rom
 Marco Storari:mil juv
 Giampaolo Pazzini:int mil
 Sulley Muntari:int mil
@@ -803,29 +806,318 @@ Cristian Brocchi:int mil
 Mattia De Sciglio:mil juv ol
 Kwadwo Asamoah:juv int
 Manuel Locatelli:mil juv
-Hakan Çalhanoğlu:mil int
+Hakan Çalhanoğlu:mil int lev
 Francesco Acerbi:mil int
 Antonio Candreva:juv int
-Divock Origi:liv mil
+Divock Origi:liv mil lil
 Antonio Nocerino:juv mil
 José Sosa:bay atm mil
 Sylvinho/silvinho:ars fcb mci
 Vampeta:psg int
 Taribo West:int mil
 Mohamed Kallon:int asm
-Mancini/amantino mancini:int mil
+Mancini/amantino mancini:int mil rom
 Yuto Nagatomo:int om
 Nemanja Vidić:mun int
 Felipe Melo:juv int
-Alex Telles:int mun
+Alex Telles:int mun sev
 Miranda:atm int
-Éver Banega:int atm
+Éver Banega:int atm sev
 Rafinha/rafinha alcantara:fcb int psg
 Diego Godín:atm int
 André Onana:int mun
 Niclas Füllkrug:bvb mil
-Tammy Abraham:che mil
-Ismaël Bennacer:ars mil om`;
+Tammy Abraham:che mil rom
+Ismaël Bennacer:ars mil om
+Idrissa Gueye/gana gueye:lil psg
+Yohan Cabaye:lil psg
+Mathieu Debuchy:lil ars
+Gervinho:lil ars rom
+Salomon Kalou:che lil
+Jean II Makoun/makoun:lil ol
+Kader Keïta/abdul kader keita:lil ol
+Christophe Landrin:lil psg
+Stathis Tavlaridis:ars lil
+Dimitri Payet:lil om
+Gabriel Magalhães/gabriel:lil ars
+Nicolas Pépé:lil ars
+Victor Osimhen:lil nap
+Rafael Leão:lil mil
+Mike Maignan:lil mil
+Thiago Mendes:lil ol
+Boubakary Soumaré:lil sev
+Tiago Djaló:lil juv
+Jonathan Ikoné:psg lil
+Leny Yoro:lil mun
+Jonathan David:lil juv
+Rémy Cabella:om lil
+Jérémy Pied:ol lil
+Nabil Bentaleb:tot lil
+André Gomes:fcb lil
+Adam Ounas:nap lil
+Reinildo Mandava/reinildo:lil atm
+Sébastien Corchia:lil sev
+Djibril Sidibé:lil asm
+Soualiho Meïté:lil asm mil
+David Rozehnal:psg lil
+Pierre-Alain Frau:ol len psg lil
+Benoît Cheyrou:lil om
+Bruno Cheyrou:lil liv om
+Pascal Cygan:lil ars
+Éric Carrière:ol len
+Mickaël Landreau:psg lil
+Antoine Sibierski:lil len mci
+Edon Zhegrova:lil juv
+Mitchel Bakker:psg lev lil
+Timothée Kolodziejczak:len ol sev
+Jean-Alain Boumsong:juv ol
+Seydou Keita:om len sev fcb rom
+Kanga Akalé:len om
+Alou Diarra:len ol om
+El Hadji Diouf:len liv
+Rigobert Song:len liv
+Valérien Ismaël:len bay
+Tony Vairelles:len ol
+Vladimír Šmicer:len liv
+Jocelyn Blanchard:juv len
+Charles-Édouard Coridon:len psg
+Adel Taarabt:len tot mil
+Jonathan Clauss:len om
+Facundo Medina:len om
+Elye Wahi:len om
+Kevin Danso:len tot
+Abdukodir Khusanov:len mci
+Brice Samba:om len
+Arnaud Kalimuendo:psg len
+Neil El Aynaoui:len rom
+Florian Thauvin:om len
+Malang Sarr:che asm len
+Ruben Aguilar:asm len
+Andy Diouf:len int
+Nampalys Mendy:asm len
+Gaël Kakuta:che len
+Corentin Jean:asm len
+Thorgan Hazard:len bvb
+Vitorino Hilton/hilton:len om
+Milan Biševac:len psg ol
+Bonaventure Kalou:psg len
+Nadir Belhadj:ol len
+Radek Bejbl:atm len
+Pascal Nouma:psg lil len om
+Marc-Vivien Foé:len ol mci
+Pierre Laigle:len ol
+Philippe Vercruysse:len om
+Titi Camara:len om liv
+Olivier Dacourt:len rom int
+Benoît Assou-Ekotto/assou ekotto:len tot
+Loïc Badé:len sev lev
+Ezequiel Lavezzi:nap psg
+Kalidou Koulibaly:nap che
+Raúl Albiol:rma nap
+José Callejón:rma nap
+Fabián Ruiz/fabian:nap psg
+Kim Min-jae/kim:nap bay
+Khvicha Kvaratskhelia/kvara/kvaradona:nap psg
+Walter Gargano:nap int
+Diego Maradona:fcb nap sev
+Ciro Ferrara:nap juv
+Gianfranco Zola:nap che
+Daniel Fonseca:nap rom juv
+André Cruz:nap mil
+Goran Pandev:int nap
+Fabio Quagliarella:nap juv
+Emanuele Giaccherini:juv nap
+Marko Rog:nap sev
+Matteo Politano:int nap
+Juan Jesus:int rom nap
+Mário Rui:rom nap
+Kostas Manolas:rom nap
+David Ospina:ars nap
+Piotr Zieliński:nap int
+André-Frank Zambo Anguissa/anguissa/zambo:om nap
+Giacomo Raspadori:nap atm
+Scott McTominay:mun nap
+Billy Gilmour:che nap
+Leonardo Spinazzola:juv rom nap
+Rasmus Højlund/hojlund:mun nap
+Hugo Campagnaro:nap int
+Morgan De Sanctis:juv sev nap rom asm
+Henrique Buss/henrique:lev nap
+Vlad Chiricheș:tot nap
+Nathaniel Chalobah:che nap
+Marcelo Zalayeta:juv nap sev
+Luca Cigarini:nap sev
+Paolo Di Canio:juv nap mil
+Benito Carbone:nap int
+Roberto Ayala:nap mil
+Nicola Amoruso:juv nap
+Fabio Pecchia:nap juv
+Matías Silvestre:int mil
+Pablo Armero:nap mil
+Alisson Becker/alisson:rom liv
+Marquinhos:rom psg
+Gabriel Batistuta/batigol:rom int
+Cafu:rom mil
+Philippe Mexès:rom mil
+Cristian Chivu:rom int
+Jonathan Zebina:rom juv
+Marco Delvecchio:rom int
+Diego Fuser:mil rom
+Ruggiero Rizzitelli:rom bay
+Rudi Völler:rom om lev
+Cicinho:rma rom
+Doni:rom liv
+Juan:lev rom
+Mirko Vučinić:rom juv
+Nicolás Burdisso:int rom
+Adriano Leite/adriano:int rom
+Pablo Osvaldo/dani osvaldo:rom juv int
+Érik Lamela:rom tot sev
+Simon Kjær/kjaer:rom lil sev mil
+Fernando Gago:rma rom
+Mattia Destro:rom mil
+Dodô:rom int
+Kevin Strootman:rom om
+Adem Ljajić:rom int
+Radja Nainggolan:rom int
+Michel Bastos:ol lil rom
+Mapou Yanga-Mbiwa/yanga mbiwa:rom ol
+Iago Falque:tot rom
+Diego Perotti:sev rom
+Federico Fazio:sev tot rom
+Patrik Schick:rom lev
+Maxime Gonalons:ol rom sev
+Steven Nzonzi:sev rom
+Javier Pastore:psg rom
+Davide Santon:int rom
+Bryan Cristante:mil rom
+Pau López:rom om
+Amadou Diawara:nap rom
+Chris Smalling:mun rom
+Davide Zappacosta:che rom
+Nikola Kalinić:mil atm rom
+Carles Pérez:fcb rom
+Borja Mayoral:rma rom
+Paulo Dybala:juv rom
+Zeki Çelik:lil rom
+Sardar Azmoun:lev rom
+Houssem Aouar:ol rom
+Angeliño:mci rom
+Matías Soulé:juv rom
+Mario Hermoso:atm rom lev
+Alexis Saelemaekers:mil rom
+Leon Bailey:lev rom
+Kostas Tsimikas:liv rom
+Donyell Malen:bvb rom
+Shabani Nonda:asm rom
+John Carew:rom ol
+Abel Xavier:liv rom
+Paulo Sérgio:lev rom bay
+Iván Zamorano:sev rma int
+Luigi Di Biagio:rom int
+Mido:rom tot om
+Frédéric Kanouté:ol tot sev
+Adriano Correia/adriano:sev fcb
+Christian Poulsen:sev juv liv
+Ivan Rakitić:sev fcb
+Álvaro Negredo:sev mci
+Jesús Navas:sev mci
+Carlos Bacca:sev mil
+Grzegorz Krychowiak:sev psg
+Vitolo:sev atm
+Aleix Vidal:sev fcb
+Luciano Vietto:atm sev
+Stéphane Mbia:om sev
+Alberto Moreno:sev liv
+Sergio Rico:sev psg
+Wissam Ben Yedder:sev asm
+André Silva:mil sev
+Jules Koundé:sev fcb
+Lucas Ocampos:asm om sev mil
+Fernando Reges/fernando:mci sev
+Luuk de Jong:sev fcb
+Isco:rma sev
+Adnan Januzaj:mun bvb sev
+Thomas Delaney:bvb sev
+Karim Rekik:mci om sev
+Bryan Gil:sev tot
+Kelechi Iheanacho:mci sev
+Albert Sambi Lokonga/sambi:ars sev
+Diego Simeone:sev atm int
+Robert Prosinečki:rma fcb sev
+Enzo Maresca:juv sev
+Gary Medel:sev int
+Emir Spahić:lev sev
+Khalid Boulahrouz:che sev
+Ernesto Chevantón:asm sev
+Didier Zokora:tot sev
+Piotr Trochowski:bay sev
+Marko Marin:che sev
+Denis Suárez:mci fcb ars sev
+Munir El Haddadi/munir:fcb sev
+Rony Lopes:mci asm lil sev
+Joaquín Correa:sev int om
+Sandro Ramírez/sandro:fcb sev
+Óliver Torres:atm sev
+Lucien Agoumé:int sev
+José Mari:sev atm mil
+Fernando Navarro:fcb sev
+Son Heung-min/son:lev tot
+Dani Carvajal:lev rma
+Jonathan Tah:lev bay
+Julian Brandt:lev bvb
+Kevin Volland:lev asm
+Sven Bender:bvb lev
+Bernd Leno:lev ars
+Benjamin Henrichs:lev asm
+Gonzalo Castro:lev bvb
+Ömer Toprak:lev bvb
+Kevin Kampl:bvb lev
+Robert Kovač:lev bay juv bvb
+Niko Kovač:lev bay
+Sami Hyypiä:liv lev
+Hans-Jörg Butt/jorg butt:lev bay
+Andriy Voronin:lev liv
+Tin Jedvaj:rom lev
+Moussa Diaby:psg lev
+Florian Wirtz:lev liv
+Jeremie Frimpong:lev liv
+Timothy Fosu-Mensah:mun lev
+Piero Hincapié:lev ars
+Yacine Adli:psg lev mil
+Callum Hudson-Odoi:che lev
+Granit Xhaka:ars lev
+Jonas Hofmann:bvb lev
+Josip Stanišić:bay lev
+Nordi Mukiele:psg lev
+Martin Terrier:ol lev
+Aleix García:mci lev
+Jarell Quansah:liv lev
+Malik Tillman:bay lev
+Eliesse Ben Seghir:asm lev
+Claudio Echeverri:mci lev
+Lucas Vázquez:rma lev
+Roque Júnior:mil lev
+Vratislav Greško:lev int
+Landon Donovan:lev bay
+Jamie Gittens/bynoe gittens:bvb che
+Marc Bartra:fcb bvb
+Rachid Ghezzal:ol asm
+Thiago Almada:ol atm
+Endrick:rma ol
+Giovane Élber/elber:bay ol
+Sylvain Wiltord:ars ol om
+Fabio Grosso:int ol juv
+Jérémy Berthod:ol asm
+Rémi Garde:ol ars
+Dante:lil bay
+Georges-Kévin Nkoudou/nkoudou:om tot
+Giovani Lo Celso:psg tot
+Matt Doherty:tot atm
+Yves Bissouma:lil tot
+Nacer Chadli:tot asm
+Steffen Freund:bvb tot
+Gheorghe Popescu/gica popescu:tot fcb`;
 </script>
 <script>
 {
