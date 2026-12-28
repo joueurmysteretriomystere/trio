@@ -58,6 +58,8 @@ input{width:100%;min-height:52px;font:600 18px Barlow,sans-serif;border:0;border
 .rang .moi{box-shadow:inset 0 0 0 2px var(--go)}#duelsL li,#histoL li,#defis li,#rangL li{padding:0}.ligne b{font:800 34px/1 "Barlow Condensed",sans-serif;width:1.3em;color:var(--go)}.ligne{align-items:center;justify-content:flex-start}
 .ligne{width:100%;display:flex;gap:14px;background:none;color:#fff;text-align:left;font-family:Barlow,sans-serif;padding:12px 16px}
 button:disabled{opacity:.6}
+#nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Barlow,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
+.tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
 #formMsg{font-weight:600;padding:12px 14px;border-radius:8px;background:#3a1010;color:#ffb3b3}#formMsg.info{background:var(--deep);color:#fff}#formMsg:empty{display:none}.faux{outline:3px solid #ff5c5c}
 #confirmer{display:grid;gap:12px;justify-items:center;text-align:center;border:2px solid var(--go);border-radius:12px;padding:26px 18px}#confirmer svg{color:var(--go)}#confMail{overflow-wrap:anywhere}#renvoyer{width:100%;margin-top:8px}
 #compteT{display:flex;align-items:center;gap:10px}#compteT .badge{width:28px;height:auto}
@@ -163,13 +165,19 @@ label{font-weight:600;display:grid;gap:6px}
 small{font-size:14px;color:var(--soft)}
 </style>
 
+<section id="niveau" hidden style="display:grid;gap:16px">
+  <h2 id="nivT"></h2><p id="nivP">Choisissez le niveau</p>
+  <div id="nivL"></div>
+  <p style="color:var(--soft)">Plus le niveau est élevé, moins il y a de joueurs connus à trouver. Les points sont les mêmes.</p>
+</section>
 <section id="home" style="display:grid;gap:20px">
-  <div style="display:grid;gap:8px"><h2 id="title">Votre trio</h2>
+  <div style="display:grid;gap:8px"><p id="nivMsg"></p><h2 id="title">Votre trio</h2>
   <p id="lead">Citez un maximum de joueurs passés par au moins deux de ces trois clubs.</p></div>
   <div class="trio" id="trioHome"></div>
   <div class="rules"><div><b>60 sec</b>pour répondre</div><div><b>1 point</b>pour deux clubs</div><div><b>3 points</b>pour les trois clubs</div></div>
   <div class="row"><button id="start">Lancer le chrono</button><button id="other" class="ghost">Changer de trio</button></div>
   <p id="homeMsg" role="status"></p>
+  <button id="autreNiv" class="lien" style="justify-self:center">Changer de niveau</button>
 </section>
 
 <style>
@@ -230,11 +238,14 @@ const P=RAW.split('\n').map((l,i)=>{
 });
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
-// Les trios sont choisis d'après les joueurs les plus connus (le début de la liste), pour rester jouables.
-const CONNUS=P.slice(0,883),TRIOS=[];
+// Niveau d'un trio : nombre de joueurs connus (les 883 premiers de la liste) qui y répondent.
+const CONNUS=P.slice(0,883),NIVEAUX=[['District','Facile',30],['Ligue 1','Moyen',20],['Ligue des Champions','Difficile',8]];
+const connus=t=>CONNUS.filter(p=>nb(p,t)>1);
+const niveauDe=t=>{const n=connus(t).length;return n>=30?0:n>=20?1:2};
+const TRIOS=[[],[],[]];
 for(let a=0;a<CLUBS.length;a++)for(let b=a+1;b<CLUBS.length;b++)for(let c=b+1;c<CLUBS.length;c++){
-  const t=[a,b,c],v=CONNUS.map(p=>val(p,t)),pair=(x,y)=>CONNUS.filter(p=>p.clubs.includes(x)&&p.clubs.includes(y)).length;
-  if(v.filter(Boolean).length>=20&&v.includes(3)&&Math.min(pair(a,b),pair(b,c),pair(a,c))>=4)TRIOS.push(t);
+  const t=[a,b,c],k=connus(t),pair=(x,y)=>k.filter(p=>p.clubs.includes(x)&&p.clubs.includes(y)).length;
+  if(k.length>=8&&k.some(p=>nb(p,t)===3)&&Math.min(pair(a,b),pair(b,c),pair(a,c))>=2)TRIOS[niveauDe(t)].push(t);
 }
 function dist(a,b){ // distance d'édition, pour tolérer une faute de frappe
   if(Math.abs(a.length-b.length)>2)return 9;
@@ -269,7 +280,7 @@ const ICI=location.origin+location.pathname.replace(/index\.html$/,'');
 async function rpc(nom,args){const{data,error}=await sb.rpc(nom,args);if(error)throw error;return data}
 const lien=id=>ICI+'?duel='+id;
 
-let deja=new Set(),refus=new Set(),trio,contre=null,fiche=null,duel=null,defi=null,found=[],fin=0,tick=0,moi=null,recup=false;
+let niv=0,deja=new Set(),refus=new Set(),trio,contre=null,fiche=null,duel=null,defi=null,found=[],fin=0,tick=0,moi=null,recup=false;
 // Le défi reçu est gardé pendant l'inscription, même si le mail de confirmation ouvre un nouvel onglet.
 let attente=new URLSearchParams(location.search).get('duel');
 try{if(attente)localStorage.setItem('trio-defi',attente);else attente=localStorage.getItem('trio-defi')}catch{}
@@ -278,10 +289,10 @@ const oublier=()=>{attente=null;try{localStorage.removeItem('trio-defi')}catch{}
 let ici='menu',avant='menu';
 const vue=v=>{
   const perso=v==='compte'||v==='reglages';if(perso&&!['compte','reglages'].includes(ici))avant=ici;ici=v;
-  for(const s of['auth','home','game','end','rank','compte','reglages'])$(s).hidden=s!==v;
+  for(const s of['auth','niveau','home','game','end','rank','compte','reglages'])$(s).hidden=s!==v;
   $('tete').hidden=v==='game'||perso;$('defis').hidden=v!=='menu'||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='menu'||v==='auth'?'accueil':'';
   $('menu').hidden=!moi||v==='auth';$('monCompte').hidden=!moi||v==='game';
-  for(const[b,s]of[['tabDuel','home'],['tabRang','rank'],['monCompte',fiche?'':'compte']])v===s?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
+  for(const[b,s]of[['tabDuel','home'],['tabRang','rank'],['monCompte',fiche?'':'compte']])v===s||(s==='home'&&v==='niveau')?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
   scrollTo(0,0)};
 
 // ---------- Inscription et connexion ----------
@@ -360,7 +371,7 @@ $('feteOk').onclick=()=>$('fete').close();
 
 // ---------- Compte ----------
 const menu=()=>{vue('menu');rpc('mes_duels').then(D=>{ // défis reçus, affichés dès l'accueil
-  $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>Score à battre : ${pts(d.s1)}</small></span></button></li>`).join('');
+  $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>${NIVEAUX[niveauDe(d.trio)][0]}, score à battre : ${pts(d.s1)}</small></span></button></li>`).join('');
   $('defis').hidden=ici!=='menu'||!$('defis').innerHTML}).catch(()=>{})};
 $('retour').onclick=()=>avant==='menu'&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
 $('monCompte').onclick=()=>{
@@ -402,8 +413,10 @@ $('suppr').onclick=async()=>{
 };
 
 // ---------- Duel ----------
-function tirer(){const av=trio&&[...trio].sort((a,b)=>a-b).join();let t;do t=TRIOS[Math.random()*TRIOS.length|0];while(t.join()===av);trio=[...t].sort(()=>Math.random()-.5)}
+const tri3=n=>`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
+function tirer(){const av=trio&&[...trio].sort((a,b)=>a-b).join();const L=TRIOS[niv];let t;do t=L[Math.random()*L.length|0];while(t.join()===av);trio=[...t].sort(()=>Math.random()-.5)}
 function accueil(){
+  $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
   $('trioHome').innerHTML=trioHTML(trio);$('other').hidden=!!defi;$('homeMsg').textContent='';
   $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio';
   $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+'Citez un maximum de joueurs passés par au moins deux de ces trois clubs. Une fois lancé, le duel ne peut pas être rejoué.';
@@ -462,11 +475,11 @@ function bilan(d){
   }else{
     $('verdict').textContent=d.s1?`${pts(d.s1)}, ${d.r1.length} ${d.r1.length>1?'joueurs trouvés':'joueur trouvé'}`:'Aucun point cette fois';
     $('board').innerHTML=bloc(d.nom1,d.s1,true)+bloc(d.nom2?d.nom2+' joue en ce moment':d.cible||'Votre ami','?');
-    msg=`${d.nom1} te défie à Trio Mystère !\n${clubs} : ${pts(d.s1)} en 60 secondes. À toi de faire mieux :`;$('wa').textContent=d.cible?'Prévenir '+d.cible+' sur WhatsApp':'Défier un ami sur WhatsApp';
+    msg=`${d.nom1} te défie à Trio Mystère !\nNiveau ${NIVEAUX[niveauDe(trio)][0]}\n${clubs} : ${pts(d.s1)} en 60 secondes. À toi de faire mieux :`;$('wa').textContent=d.cible?'Prévenir '+d.cible+' sur WhatsApp':'Défier un ami sur WhatsApp';
   }
   const url=lien(d.id);$('wa').href='https://wa.me/?text='+encodeURIComponent(msg+'\n'+url);
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copied').textContent='Lien copié.'}catch{$('copied').textContent=url}};$('copied').textContent=!d.fini&&d.cible?d.cible+" verra votre défi sur son écran d'accueil.":'';
-  $('clubsFin').textContent=clubs;
+  $('clubsFin').textContent=NIVEAUX[niveauDe(trio)][0]+' : '+clubs;
   const autre=d.fini?[null,d.nom2,d.nom1][d.role]:null;
   $('revanche').hidden=!autre;$('revanche').onclick=()=>nouveau(autre);$('wa').className=autre?'btn ghost':'btn';
   const J=[[d.nom1,d.r1]];if(d.fini)J.push([d.nom2,d.r2]);
@@ -506,8 +519,10 @@ async function classement(){
 $('histoTout').onclick=()=>{$('histoL').className='rang tout';$('histoTout').hidden=true};
 for(const l of['duelsL','histoL','defis'])$(l).onclick=e=>{const b=e.target.closest('button');if(b)ouvrir(b.dataset.id)};
 $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dataset.p)};
-const nouveau=c=>{contre=typeof c==='string'?c:null;defi=null;tirer();accueil()};
-$('start').onclick=jouer;$('other').onclick=()=>nouveau(contre);$('again').onclick=nouveau;$('tabDuel').onclick=nouveau;$('tabRang').onclick=classement;
+const nouveau=c=>{contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
+$('nivL').innerHTML=NIVEAUX.map((n,i)=>`<button value="${i}"><span>${n[0]}<small>${n[1]}</small></span>${tri3(i)}</button>`).join('');
+$('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;tirer();accueil()}};$('autreNiv').onclick=()=>nouveau(contre);
+$('start').onclick=jouer;$('other').onclick=()=>{tirer();accueil()};$('again').onclick=nouveau;$('tabDuel').onclick=nouveau;$('tabRang').onclick=classement;
 $('form').onsubmit=proposer;$('stop').onclick=finir;$('logo').onclick=()=>{if(moi){$('menuMsg').textContent='';menu()}};
 }
 </script>
