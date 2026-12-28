@@ -5,6 +5,7 @@
 <title>Trio Mystère</title>
 <meta name="description" content="Trois clubs, 60 secondes : citez les joueurs passés par au moins deux d'entre eux et défiez vos amis.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-128%20-146%20256%20256%22%3E%3Crect%20x%3D%22-128%22%20y%3D%22-146%22%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2252%22%20fill%3D%22%23000%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2217%22%3E%3Cpath%20d%3D%22M36.37%20-37.00L86.60%2050.00L-86.60%2050.00L0.00%20-100.00L13.86%20-76.00%22/%3E%3Cpath%20d%3D%22M0.00%20-40.00L34.64%2020.00L-34.64%2020.00Z%22%20fill%3D%22%23fff%22%20stroke%3D%22none%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#000;--deep:#181818;--ink:#fff;--soft:#bdbdbd;--go:#ffe14a;--night:#101114}
@@ -29,6 +30,7 @@ input{width:100%;min-height:52px;font:600 18px Barlow,sans-serif;border:0;border
 #tete{display:grid;gap:20px;justify-items:center}
 #logo{display:grid;justify-items:center;gap:16px;background:none;color:#fff;padding:0;min-height:0;font-size:26px}
 #logo svg{width:120px;display:block}
+#tete.accueil .lp,#tete:not(.accueil) .lg{display:none!important}.lp{}
 #tete nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border-bottom:3px solid var(--go)}
 #tete nav button{border-radius:10px 10px 0 0;background:var(--deep);color:var(--soft);min-height:60px;padding:10px 6px}
 #tete nav button+button{margin-left:6px}
@@ -45,7 +47,7 @@ input{width:100%;min-height:52px;font:600 18px Barlow,sans-serif;border:0;border
 <button id="monCompte" hidden></button>
 <button id="retour" aria-label="Retour" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <header id="tete" class="accueil">
-  <h1 style="font-size:inherit"><button id="logo" aria-label="Trio Mystère, retour à l'accueil"><svg viewBox="24 14 152 134" aria-hidden="true"><path d="M100 22L168 140H32Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg><span>TRIO MYSTERE</span></button></h1>
+  <h1 style="font-size:inherit"><button id="logo" aria-label="Trio Mystère, retour à l'accueil"><svg class="lg" aria-hidden="true" viewBox="-104 -112 208 180" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M31.18 -46.00L86.60 50.00L-86.60 50.00L0.00 -100.00L11.26 -80.50"/><path d="M12.68 30.50L-52.83 30.50L-0.00 -61.00L52.83 30.50L36.98 30.50"/><path d="M0.00 -25.00L21.65 12.50L-21.65 12.50Z" fill="#fff" stroke="none"/></svg><svg class="lp" aria-hidden="true" viewBox="-104 -112 208 180" fill="none" stroke="#fff" stroke-width="19" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M36.37 -37.00L86.60 50.00L-86.60 50.00L0.00 -100.00L13.86 -76.00"/><path d="M0.00 -40.00L34.64 20.00L-34.64 20.00Z" fill="#fff" stroke="none"/></svg><span>TRIO MYSTERE</span></button></h1>
   <nav aria-label="Menu" id="menu" hidden><button id="tabDuel">Lancer un duel</button><button id="tabRang">Classement</button></nav>
   <p id="menuMsg" role="status" style="text-align:center"></p>
   <ul class="rang" id="defis" style="width:100%" hidden></ul>
