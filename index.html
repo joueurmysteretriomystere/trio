@@ -58,6 +58,8 @@ input{width:100%;min-height:52px;font:600 18px Barlow,sans-serif;border:0;border
 .rang .moi{box-shadow:inset 0 0 0 2px var(--go)}#duelsL li,#histoL li,#defis li,#rangL li{padding:0}.ligne b{font:800 34px/1 "Barlow Condensed",sans-serif;width:1.3em;color:var(--go)}.ligne{align-items:center;justify-content:flex-start}
 .ligne{width:100%;display:flex;gap:14px;background:none;color:#fff;text-align:left;font-family:Barlow,sans-serif;padding:12px 16px}
 button:disabled{opacity:.6}
+#infoMail{font-size:15px;color:var(--soft);text-align:center}
+#confirmer{display:grid;gap:12px;justify-items:center;text-align:center;border:2px solid var(--go);border-radius:12px;padding:26px 18px}#confirmer svg{color:var(--go)}#confMail{overflow-wrap:anywhere}#renvoyer{width:100%;margin-top:8px}
 #compteT{display:flex;align-items:center;gap:10px}#compteT .badge{width:28px;height:auto}
 #prochain{display:flex;align-items:center;gap:14px;background:var(--deep);border-radius:8px;padding:14px 16px;font-weight:600}#prochain>div{flex:1}#prochain .badge{width:34px;height:auto}
 .jauge{height:6px;border-radius:3px;background:#333;overflow:hidden;margin-top:8px}.jauge i{display:block;height:100%;background:var(--go)}
@@ -104,7 +106,16 @@ h3{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
     <label id="lMdp" for="mdp">Mot de passe<input id="mdp" type="password"><small id="aideMdp">8 caractères minimum</small></label>
     <label id="lCond" for="cond"><input id="cond" type="checkbox"><span>J'ai 15 ans ou plus et j'ai lu la <a href="confidentialite.html" target="_blank">page de confidentialité</a>.</span></label>
     <button id="authOk">S'inscrire</button>
+    <p id="infoMail">Vous recevrez un e-mail pour confirmer votre compte. Il faut cliquer sur son lien pour commencer à jouer.</p>
   </form>
+  <div id="confirmer" hidden>
+    <svg viewBox="0 0 48 36" width="64" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="44" height="32" rx="4"/><path d="M3 5l21 16L45 5"/></svg>
+    <h2>Confirmez votre compte</h2>
+    <p>Un e-mail a été envoyé à <strong id="confMail"></strong>.</p>
+    <p>Cliquez sur le lien qu'il contient pour commencer à jouer.</p>
+    <small>Rien reçu ? Regardez dans les indésirables. Si vous avez déjà un compte avec cette adresse, connectez-vous.</small>
+    <button id="renvoyer" class="ghost">Renvoyer l'e-mail</button>
+  </div>
   <p id="authMsg" role="status"></p>
   <div class="row"><button class="lien" id="versAutre" type="button">J'ai déjà un compte</button><button class="lien" id="versOubli" type="button">Mot de passe oublié</button></div>
 </section>
@@ -891,8 +902,18 @@ function ecranAuth(m){
   $('lPseudo').hidden=!i;$('pseudo').required=i;$('lMail').hidden=n;$('mail').required=!n;$('lMdp').hidden=o;$('mdp').required=!o;
   $('mdp').autocomplete=i||n?'new-password':'current-password';$('mdp').minLength=i||n?8:1;$('aideMdp').hidden=!(i||n);$('lCond').hidden=!i;$('cond').required=i;
   $('authOk').textContent=i?"S'inscrire":o?'Recevoir un lien':n?'Enregistrer':'Se connecter';
-  $('versAutre').textContent=i?"J'ai déjà un compte":'Créer un compte';$('versAutre').hidden=n;$('versOubli').hidden=i||o||n;$('authMsg').textContent='';vue('auth');
+  $('versAutre').textContent=i?"J'ai déjà un compte":'Créer un compte';$('versAutre').hidden=n;$('versOubli').hidden=i||o||n;$('authMsg').textContent='';
+  $('authForm').hidden=false;$('confirmer').hidden=true;$('infoMail').hidden=!i;vue('auth');
 }
+let aConfirmer='';
+function ecranConfirmer(email){
+  aConfirmer=email;$('mdp').value='';$('confMail').textContent=email;$('defiMsg').hidden=true;$('authT').hidden=true;$('authForm').hidden=true;$('confirmer').hidden=false;
+  $('versAutre').textContent='Se connecter';$('versOubli').hidden=true;$('authMsg').textContent='';mode='inscription';scrollTo(0,0);
+}
+$('renvoyer').onclick=async()=>{
+  $('renvoyer').disabled=true;const{error}=await sb.auth.resend({type:'signup',email:aConfirmer,options:{emailRedirectTo:attente?lien(attente):ICI}}).catch(x=>({error:x}));
+  $('authMsg').textContent=error?dire(error):'E-mail renvoyé.';setTimeout(()=>$('renvoyer').disabled=false,60000);
+};
 $('versAutre').onclick=()=>ecranAuth(mode==='inscription'?'connexion':'inscription');$('versOubli').onclick=()=>ecranAuth('oubli');
 $('authForm').onsubmit=async e=>{
   e.preventDefault();const email=$('mail').value.trim(),password=$('mdp').value,pseudo=$('pseudo').value.trim(),dis=t=>$('authMsg').textContent=t;
@@ -902,11 +923,11 @@ $('authForm').onsubmit=async e=>{
       if(!/^[\p{L}\p{N}_ -]{3,16}$/u.test(pseudo))return dis('Pseudo : 3 à 16 lettres ou chiffres.');
       if(!await rpc('pseudo_libre',{p:pseudo}))return dis('Ce pseudo est déjà pris.');
       const{data,error}=await sb.auth.signUp({email,password,options:{data:{pseudo},emailRedirectTo:attente?lien(attente):ICI}});if(error)throw error;
-      if(!data.session){$('mdp').value='';dis(`Un e-mail de confirmation a été envoyé à ${email}. Ouvrez-le et cliquez sur le lien pour commencer. Pensez à regarder dans les indésirables.`)}
+      if(!data.session)ecranConfirmer(email)
     }else if(mode==='oubli'){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:ICI});if(error)throw error;dis('Si un compte existe avec cette adresse, un lien vient de partir.')}
     else if(mode==='nouveau'){const{error}=await sb.auth.updateUser({password});if(error)throw error;recup=false;$('mdp').value='';await entrer()}
     else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
-  }catch(x){dis(dire(x))}finally{$('authOk').disabled=false}
+  }catch(x){if(x?.code==='email_not_confirmed')ecranConfirmer(email);else dis(dire(x))}finally{$('authOk').disabled=false}
 };
 async function entrer(){
   try{moi=await rpc('mon_pseudo')}catch{ecranAuth('connexion');$('authMsg').textContent=dire();return}
