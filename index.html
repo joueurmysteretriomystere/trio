@@ -59,7 +59,6 @@ input{width:100%;min-height:52px;font:600 18px Barlow,sans-serif;border:0;border
 .ligne{width:100%;display:flex;gap:14px;background:none;color:#fff;text-align:left;font-family:Barlow,sans-serif;padding:12px 16px}
 button:disabled{opacity:.6}
 #formMsg{font-weight:600;padding:12px 14px;border-radius:8px;background:#3a1010;color:#ffb3b3}#formMsg.info{background:var(--deep);color:#fff}#formMsg:empty{display:none}.faux{outline:3px solid #ff5c5c}
-#infoMail{font-size:15px;color:var(--soft);text-align:center}
 #confirmer{display:grid;gap:12px;justify-items:center;text-align:center;border:2px solid var(--go);border-radius:12px;padding:26px 18px}#confirmer svg{color:var(--go)}#confMail{overflow-wrap:anywhere}#renvoyer{width:100%;margin-top:8px}
 #compteT{display:flex;align-items:center;gap:10px}#compteT .badge{width:28px;height:auto}
 #prochain{display:flex;align-items:center;gap:14px;background:var(--deep);border-radius:8px;padding:14px 16px;font-weight:600}#prochain>div{flex:1}#prochain .badge{width:34px;height:auto}
@@ -108,7 +107,6 @@ h3{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
     <label id="lCond" for="cond"><input id="cond" type="checkbox"><span>J'ai 15 ans ou plus et j'ai lu la <a href="confidentialite.html" target="_blank">page de confidentialité</a>.</span></label>
     <p id="formMsg" role="alert"></p>
     <button id="authOk">S'inscrire</button>
-    <p id="infoMail">Vous recevrez un e-mail pour confirmer votre compte. Il faut cliquer sur son lien pour commencer à jouer.</p>
   </form>
   <div id="confirmer" hidden>
     <svg viewBox="0 0 48 36" width="64" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="44" height="32" rx="4"/><path d="M3 5l21 16L45 5"/></svg>
@@ -905,7 +903,7 @@ function ecranAuth(m){
   $('mdp').autocomplete=i||n?'new-password':'current-password';$('mdp').minLength=i||n?8:1;$('aideMdp').hidden=!(i||n);$('lCond').hidden=!i;$('cond').required=i;
   $('authOk').textContent=i?"S'inscrire":o?'Recevoir un lien':n?'Enregistrer':'Se connecter';
   $('versAutre').textContent=i?"J'ai déjà un compte":'Créer un compte';$('versAutre').hidden=n;$('versOubli').hidden=i||o||n;$('authMsg').textContent=$('formMsg').textContent='';
-  $('authForm').hidden=false;$('confirmer').hidden=true;$('infoMail').hidden=!i;vue('auth');
+  $('authForm').hidden=false;$('confirmer').hidden=true;vue('auth');
 }
 let aConfirmer='';
 function ecranConfirmer(email){
