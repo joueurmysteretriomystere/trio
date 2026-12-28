@@ -3,12 +3,12 @@ import json, re, time, urllib.parse, urllib.request
 UA = {'User-Agent': 'TrioMystereBot/1.0 (https://github.com/joueurmysteretriomystere/trio)'}
 def get(host, **p):
     p.update(format='json', formatversion=2, maxlag=5)
-    for n in range(7):
+    for n in range(25):
         try:
             r = json.load(urllib.request.urlopen(urllib.request.Request(f'https://{host}/w/api.php', data=urllib.parse.urlencode(p).encode(), headers=UA), timeout=120))
             if 'error' in r: raise RuntimeError(r['error'])
             return r
-        except Exception as e: print('nouvel essai', repr(e)[:160], flush=True); time.sleep(8 * (n + 1))
+        except Exception as e: print('nouvel essai', repr(e)[:160], flush=True); time.sleep(min(60, 10 * (n + 1)))
     raise SystemExit('échec')
 J = json.load(open('donnees/collecte.json'))['joueurs']; titre = {}; out = {}
 for i in range(0, len(J), 50):
