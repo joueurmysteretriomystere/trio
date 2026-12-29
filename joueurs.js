@@ -92,7 +92,7 @@ Alessandro Florenzi:psg mil rom
 Achraf Hakimi:rma bvb int psg
 Georginio Wijnaldum:liv psg rom
 Gianluigi Donnarumma:mil psg mci
-Renato Sanches:bay psg lil rom
+Renato Sanches/renato:bay psg lil rom
 Milan Škriniar:int psg
 Marco Asensio:rma psg
 Lucas Hernández:atm bay psg
