@@ -80,6 +80,7 @@ button:disabled{opacity:.6}
 #qualif.compte .top,#qualif.compte .bar{display:none}#qualif.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#qualif.compte .trio::before{width:190px}#qualif.compte .trio::after{display:none}#qualif.compte .trio strong{font:700 170px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--go);animation:bat .9s ease-out}
 [data-mac]{overflow:hidden}[data-mac] img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}#monCompte:has(img){background:none}#monCompte[aria-current=page]:has(img),#bande .chef b:has(img){box-shadow:0 0 0 2px #000,0 0 0 5px var(--go)}
 .teteP{display:flex;align-items:center;gap:16px}.teteP h2{margin:0;overflow-wrap:anywhere}.teteP>div{min-width:0}#macP{flex:none;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#000;font:700 26px Inter,sans-serif;opacity:1}.phL{display:flex;flex-wrap:wrap;gap:0 16px}.phL button{padding:0;min-height:36px;font-size:15px}.phL [hidden]{display:none}#phMsg{margin:-10px 0 0;color:var(--soft)}#phMsg:empty{display:none}
+#bande .brassard{position:absolute;top:40px;left:50%;width:40px;margin-left:-20px;overflow:visible}@media(max-height:600px){#arene.plein .brassard{top:30px;width:32px;margin-left:-16px}}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -710,7 +711,8 @@ function montrer(){
 }
 
 // L'arène : un macaron par joueur
-const macarons=J=>J.map(j=>`<li class="${j.chef?'chef':''}${j.la?'':' loin'}"><b aria-hidden="true" data-mac="${esc(j.pseudo)}">${rond(j.pseudo)}</b><span>${esc(j.pseudo)}</span>${j.vote!=null?'<i role="img" aria-label="a voté">✓</i>':''}</li>`).join('');
+const BRASSARD='<svg class="brassard" viewBox="0 0 44 24" role="img" aria-label="Capitaine"><path d="M4 4Q22 9 40 4V17Q22 22 4 17Z" fill="#e5383b" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M4 4Q22 9 40 4V17Q22 22 4 17Z" fill="#e5383b"/><path d="M25.4 10.4a4.4 4.4 0 1 0 0 5.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>';
+const macarons=J=>J.map(j=>`<li class="${j.chef?'chef':''}${j.la?'':' loin'}"><b aria-hidden="true" data-mac="${esc(j.pseudo)}">${rond(j.pseudo)}</b>${j.chef?BRASSARD:''}<span>${esc(j.pseudo)}</span>${j.vote!=null?'<i role="img" aria-label="a voté">✓</i>':''}</li>`).join('');
 let vuA='';
 function dessiner(){
   const J=etat.joueurs,moiA=J.find(j=>j.moi),chef=J.find(j=>j.chef),votes=J.filter(j=>j.vote!=null).length,cle=JSON.stringify([J,etat.chef,etat.code,etat.bilan]);
