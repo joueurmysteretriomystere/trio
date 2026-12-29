@@ -50,7 +50,7 @@ input{width:100%;min-height:52px;font:600 18px Inter,sans-serif;border:0;border-
 <button id="retour" aria-label="Retour" hidden><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
 <header id="tete" class="accueil">
   <h1 style="font-size:inherit"><button id="logo" aria-label="Trio Mystère, retour à l'accueil"><svg class="lg" aria-hidden="true" viewBox="-104 -112 208 180" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M31.18 -46.00L86.60 50.00L-86.60 50.00L0.00 -100.00L11.26 -80.50"/><path d="M12.68 30.50L-52.83 30.50L-0.00 -61.00L52.83 30.50L36.98 30.50"/><path d="M0.00 -25.00L21.65 12.50L-21.65 12.50Z" fill="#fff" stroke="none"/></svg><svg class="lp" aria-hidden="true" viewBox="-104 -112 208 180" fill="none" stroke="#fff" stroke-width="19" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M36.37 -37.00L86.60 50.00L-86.60 50.00L0.00 -100.00L13.86 -76.00"/><path d="M0.00 -40.00L34.64 20.00L-34.64 20.00Z" fill="#fff" stroke="none"/></svg><span>TRIO MYSTERE</span></button></h1>
-  <nav aria-label="Menu" id="menu" hidden><button id="tabDuel">Lancer un duel</button><button id="tabRang">Classement</button><button id="tabApero">Mode apéro</button></nav>
+  <nav aria-label="Menu" id="menu" hidden><button id="tabDuel">Lancer un duel</button><button id="tabRang">Classement</button><button id="tabApero">Multiplex</button></nav>
   <p id="menuMsg" role="status" style="text-align:center"></p>
   <ul class="rang" id="defis" style="width:100%" hidden></ul>
 </header>
@@ -194,7 +194,7 @@ small{font-size:14px;color:var(--soft)}
 </style>
 
 <section id="apero" hidden style="display:grid;gap:18px">
-  <h2>Mode apéro</h2>
+  <h2>Multiplex</h2>
   <div id="modes" class="triA" role="group" aria-label="Type de partie"><button value="arene">L'arène</button><button value="qualif">La qualif'</button></div>
   <p id="modeP"></p>
   <p style="color:var(--soft)">De 2 à 8 joueurs. Ne compte pas dans le classement général.</p>
@@ -729,7 +729,7 @@ $('go').onclick=async()=>{$('go').disabled=true;
   try{const V=await rpc('trios_recents',{k:apero}).catch(()=>[])||[];await rpc('lancer_apero',{k:apero,trios:Object.fromEntries(TRIOS.map((L,i)=>[i,tirerParmi(L,V)]))});await sonder()}catch(x){$('goMsg').textContent=direA(x);$('go').disabled=false}};
 const lienA=()=>ICI+'?apero='+etat.code;
 $('partA').onclick=()=>{};
-const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(enQualif()?`La qualif' sur Trio Mystère : 10 secondes chacun, un seul restera !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:`Mode apéro sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
+const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(enQualif()?`La qualif' sur Trio Mystère : 10 secondes chacun, un seul restera !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:`Multiplex sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
 $('partA').addEventListener('pointerdown',majPartage);$('partA').addEventListener('focus',majPartage);
 $('copA').onclick=async()=>{try{await navigator.clipboard.writeText(lienA());$('copA').textContent='Lien copié'}catch{$('copA').textContent=lienA()}setTimeout(()=>$('copA').textContent='Copier le lien',3000)};
 
