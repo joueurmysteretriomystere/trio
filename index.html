@@ -449,6 +449,7 @@ $('feteOk').onclick=()=>$('fete').close();
 // ---------- Compte ----------
 const menu=()=>{nouveau();rpc('mes_duels').then(D=>{ // défis reçus, affichés dès l'accueil
   $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>${NIVEAUX[niveauDe(d.trio)][0]}, score à battre : ${pts(d.s1)}</small></span></button></li>`).join('')
+    +D.filter(d=>d.libere).slice(0,2).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>Aucun adversaire trouvé<small>Touchez pour choisir qui défier</small></span><strong>${pts(d.s1)}</strong></button></li>`).join('')
     +D.filter(d=>d.nouveau).slice(0,3).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>${esc(d.nom2)} a joué contre vous<small>${+d.s1>+d.s2?'Victoire':+d.s1<+d.s2?'Défaite':'Égalité'}, touchez pour voir le duel</small></span><strong>${d.s1} - ${d.s2}</strong></button></li>`).join('');
   $('defis').hidden=ici!=='niveau'||!!contre||!$('defis').innerHTML}).catch(()=>{})};
 $('retour').onclick=()=>avant==='niveau'&&!contre&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
@@ -512,7 +513,7 @@ async function ouvrir(id){
   oublier();$('menuMsg').textContent='';
   if(!d){nouveau();$('menuMsg').textContent="Ce duel n'existe pas ou n'est pas encore prêt.";return}
   trio=d.trio;
-  if(d.fini&&d.role===1)rpc('vu_duel',{k:d.id}).catch(()=>{});
+  if(d.role===1&&!d.hasard)rpc('vu_duel',{k:d.id}).catch(()=>{});
   if(d.fini||d.role===1){if(d.id!==duel)attendu=false;return bilan(d)}
   if(d.role===0&&!d.pour_moi&&!d.nom2){nouveau();$('menuMsg').textContent=d.cible?'Ce duel est réservé à '+d.cible+'.':"Ce duel n'est plus disponible.";return}
   if(d.role===2||d.nom2){nouveau();$('menuMsg').textContent=d.role===2?'Partie interrompue : le résultat sera visible dans une minute et demie dans vos duels.':'Ce duel a déjà été relevé par '+d.nom2+'.';return}
@@ -556,7 +557,7 @@ async function finir(){
 function choixAdversaire(d){
   const libre=!d.fini&&d.role===1&&!d.cible&&!d.nom2;$('choix').hidden=!libre;$('wa').hidden=$('copy').hidden=!!d.hasard;$('wa').onclick=null;$('choixJ').hidden=true;$('choixJ').innerHTML='';$('choixMsg').textContent='';if(!libre)return;
   $('auSort').hidden=$('auRang').hidden=d.hasard||d.ami;$('auSort').disabled=$('auRang').disabled=false;$('auSort').textContent=attendu?"Affronter l'adversaire qui attend":'Adversaire aléatoire';$('auRang').setAttribute('aria-expanded',false);
-  if(d.hasard)$('choixMsg').textContent="Recherche lancée. Vous affronterez le prochain joueur qui cherche un adversaire sur ce trio. Le résultat s'affichera à l'ouverture du jeu.";
+  if(d.hasard)$('choixMsg').textContent="Recherche lancée. Vous affronterez le prochain joueur qui cherche un adversaire sur ce trio. Le résultat s'affichera à l'ouverture du jeu. Si personne ne vient en 24 heures, vous pourrez choisir quelqu'un d'autre.";
   // Un seul choix possible : inviter un ami retire les deux autres, le lien reste pour le renvoyer
   const inviter=()=>{if(d.ami)return;d.ami=true;$('auSort').hidden=$('auRang').hidden=$('choixJ').hidden=true;$('choixMsg').textContent='';rpc('choisir_ami',{k:d.id}).catch(()=>{})};
   $('wa').onclick=inviter;const copier=$('copy').onclick;$('copy').onclick=()=>{inviter();return copier()};
@@ -749,7 +750,7 @@ async function classement(){
     $('rangVide').hidden=!!L.length;$('rangVide').textContent="Aucun duel terminé pour l'instant. Soyez le premier à défier un ami.";
     $('rangL').innerHTML=L.map((j,i)=>`<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}"><b>${i+1}</b>${evolution(j,i+1,av[tri+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong>${tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`).join('');
     $('duelsT').hidden=!D.length;
-    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('');
+    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":d.libere?'de votre choix':'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('');
   }catch{$('rangVide').textContent=dire()}
 }
 $('histoTout').onclick=()=>{$('histoL').className='rang tout';$('histoTout').hidden=true};
