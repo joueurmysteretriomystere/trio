@@ -23,10 +23,10 @@ button,.btn{display:flex;align-items:center;justify-content:center;min-height:52
 input{width:100%;min-height:52px;font:600 18px Inter,sans-serif;border:0;border-radius:8px;padding:10px 14px;background:#fff;color:var(--night)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>html{background:#000}.ouvre main,.ouvre>:not(#ouv):not(script){visibility:hidden}#ouv{display:none}.ouvre #ouv{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center}#ouv svg{display:block;width:112px}#ouv p{opacity:0;animation:tard 0s 10s forwards}@keyframes tard{to{opacity:1}}</style>
+<style>html{background:#000}.ouvre main,.ouvre>:not(#ouv):not(script){visibility:hidden}#ouv{display:none}.ouvre #ouv{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center}#ouv svg{display:block;width:112px}#ouv .pts3{display:flex;gap:12px;margin-top:10px}#ouv i{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.2;animation:point 1.2s infinite ease-in-out}#ouv i:nth-child(2){animation-delay:.2s}#ouv i:nth-child(3){animation-delay:.4s}@keyframes point{0%,70%,100%{opacity:.2;transform:none}35%{opacity:1;transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){@keyframes point{0%,70%,100%{opacity:.2}35%{opacity:1}}}#ouv p{opacity:0;animation:tard 0s 10s forwards}@keyframes tard{to{opacity:1}}</style>
 </head>
 <body class="ouvre">
-<div id="ouv"><svg class="lg" aria-hidden="true" viewBox="-104 -112 208 180" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M31.18 -46.00L86.60 50.00L-86.60 50.00L0.00 -100.00L11.26 -80.50"/><path d="M12.68 30.50L-52.83 30.50L-0.00 -61.00L52.83 30.50L36.98 30.50"/><path d="M0.00 -25.00L21.65 12.50L-21.65 12.50Z" fill="#fff" stroke="none"/></svg><p>La connexion est lente. Vérifiez votre réseau, puis rechargez la page.</p></div>
+<div id="ouv"><svg class="lg" aria-hidden="true" viewBox="-104 -112 208 180" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6"><path d="M31.18 -46.00L86.60 50.00L-86.60 50.00L0.00 -100.00L11.26 -80.50"/><path d="M12.68 30.50L-52.83 30.50L-0.00 -61.00L52.83 30.50L36.98 30.50"/><path d="M0.00 -25.00L21.65 12.50L-21.65 12.50Z" fill="#fff" stroke="none"/></svg><div class="pts3" role="status" aria-label="Chargement"><i></i><i></i><i></i></div><p>La connexion est lente. Vérifiez votre réseau, puis rechargez la page.</p></div>
 <main>
 <style>
 #tete{display:grid;gap:20px;justify-items:center}
@@ -397,7 +397,13 @@ try{if(attente)localStorage.setItem('trio-defi',attente);else attente=localStora
 const oublier=()=>{attente=null;try{localStorage.removeItem('trio-defi')}catch{};history.replaceState(null,'',ICI)};
 
 let ici='niveau',avant='niveau';
-const vue=v=>{if($('aide').open)$('aide').close();document.body.classList.remove('ouvre');
+// L'écran d'ouverture reste 3 secondes, sauf si la page est rechargée en pleine partie du Multiplex
+let ouvertureFinie=false,enPartie=null;try{enPartie=sessionStorage.getItem('trio-arene')}catch{}
+function finOuverture(){
+  if(ouvertureFinie)return;ouvertureFinie=true;
+  setTimeout(()=>document.body.classList.remove('ouvre'),enPartie?0:Math.max(0,3000-performance.now()));
+}
+const vue=v=>{if($('aide').open)$('aide').close();finOuverture();
   const perso=v==='compte'||v==='reglages';if(perso&&!['compte','reglages'].includes(ici))avant=ici;ici=v;
   for(const s of['auth','apero','qualif','arene','podium','niveau','home','game','end','rank','compte','reglages'])$(s).hidden=s!==v;
   $('tete').hidden=v==='game'||v==='qualif'||perso;$('stop').hidden=partie==='apero';$('defis').hidden=v!=='niveau'||!!contre||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='auth'?'accueil':'';
