@@ -92,6 +92,7 @@ button:disabled{opacity:.6}
 .aTe{display:flex;gap:14px}.aTe>div{width:68px;height:122px;border:2px solid #777;border-radius:13px;display:grid;place-content:center;justify-items:center;gap:8px}.aTe .or{border-color:var(--go)}.aTe small{color:var(--soft)}
 .aCt{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:min(270px,64vw)}.aCt li{display:flex;align-items:center;gap:10px;background:#1c1c1c;border-radius:10px;padding:8px 14px;font-weight:600;text-align:left}.aCt span{flex:1}.aCt b,.aCt strong{font-family:"Space Grotesk",sans-serif;font-weight:700}.aCt i{font-style:normal;font-size:13px;width:14px;text-align:center;color:#9a9a9a}.aCt .up{color:#3ddc84}.aCt .dn{color:#ff7a7a}.aCt .or strong{color:var(--go)}
 .rang li.sep{background:none!important;padding:10px 0 0;color:var(--soft);font-size:15px;font-weight:600;min-height:0}
+#rank{gap:11px!important}#rangL{gap:5px!important}#rangL li{margin:0}#rangL .ligne{min-height:46px;padding:3px 14px}#rangL .ligne>b{font-size:25px}#rangL .nom{font-size:16px;line-height:1.2}#rangL small{line-height:1.2;font-size:13px}#rangL .ligne>strong{font-size:21px}#rangL li.trou{background:none!important;justify-content:center;color:#888;line-height:12px;height:12px;min-height:0;padding:0}#rangL li.sep{padding:4px 0 0}#rangPlus{min-height:30px;padding:0}#rangPlus[hidden]{display:none}
 #aideP{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}#aideP i{width:8px;height:8px;border-radius:50%;background:#444}#aideP .on{background:var(--go)}#aideOk{display:block;width:calc(100% - 48px);margin:0 24px}
 @media(max-width:350px){.aRo{gap:7px}.aCl svg{width:56px}.aEx{width:100%}}@media(max-height:600px){.aVi{height:150px}.aTe>div{height:104px}}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
@@ -187,6 +188,7 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
   <div id="nivC" role="group" aria-label="Niveau"></div>
   <p id="rangVide">Aucun duel terminé pour l'instant. Défiez un ami : le classement se remplit dès que son résultat est ouvert ici.</p>
   <ol class="rang" id="rangL"></ol>
+  <button id="rangPlus" class="lien" style="justify-self:center" hidden></button>
   <small id="regle"></small>
   <div id="badges"><small>Badges, selon le nombre de duels gagnés</small><div id="legende"></div></div>
   <h2 id="duelsT" hidden>Mes duels</h2>
@@ -666,7 +668,7 @@ function choixAdversaire(d){
   $('auSort').onclick=async()=>{$('auSort').disabled=$('auRang').disabled=true;$('choixMsg').textContent='Recherche…';try{await refaire(await rpc('chercher_adversaire',{k:d.id})||d.id)}catch(x){rate(x)}};
   $('auRang').onclick=async()=>{
     if(!$('choixJ').hidden){$('choixJ').hidden=true;$('auRang').setAttribute('aria-expanded',false);return}
-    try{const L=(await rpc('classement',{tri:'pct',niv:null})).map((j,i)=>({...j,r:j.classe===false?'–':i+1})).filter(j=>!j.moi);
+    try{const L=(await rpc('classement',{tri:'pct',niv:null})).map((j,i)=>({...j,r:j.classe===false?'–':j.rang??i+1})).filter(j=>!j.moi);
       $('choixJ').innerHTML=L.map(j=>`<li><button class="ligne" data-p="${esc(j.pseudo)}"><b>${j.r}</b><span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span></span><strong>Défier</strong></button></li>`).join('')||'<li>Aucun autre joueur pour le moment.</li>';
       $('choixJ').hidden=false;$('auRang').setAttribute('aria-expanded',true)}catch(x){rate(x)}};
   $('choixJ').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;try{await rpc('proposer_duel',{k:d.id,contre:b.dataset.p});await refaire(d.id)}catch(x){b.disabled=false;rate(x)}};
@@ -914,16 +916,28 @@ for(const b of document.querySelectorAll('#tri button'))b.onclick=()=>{tri=b.val
 let nivC=null; // niveau affiché dans le classement, null = tous
 $('nivC').innerHTML=['Tous',...NIVEAUX.map(n=>n[0])].map((n,i)=>`<button value="${i-1}">${n}</button>`).join('');
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
+let rangTout=false;
+// Version courte, six joueurs : les trois premiers, puis moi entre celui de devant et celui de derrière
+function abrege(L){
+  if(L.length<=6)return L;const m=L.findIndex(j=>j.moi);if(m<5)return L.slice(0,6);
+  const d=Math.min(m-1,L.length-3);return[...L.slice(0,3),...L.slice(d,d+3)];
+}
 async function classement(){
   $('menuMsg').textContent='';
   const demande=tri+nivC;for(const b of document.querySelectorAll('#nivC button'))b.setAttribute('aria-pressed',+b.value===(nivC??-1));
   for(const b of document.querySelectorAll('#tri button'))b.setAttribute('aria-pressed',b.value===tri);
   $('regle').textContent=(nivC===null?'':'Niveau '+NIVEAUX[nivC][0]+' seulement. ')+(tri==='pts'?'Total des points marqués dans tous les duels terminés.':'Pourcentage de duels gagnés, à partir de 10 duels joués'+(nivC===null?'':' dans ce niveau')+'. À égalité, celui qui a le plus de victoires passe devant.');
-  vue('rank');$('rangVide').hidden=false;$('rangVide').textContent='Chargement…';$('rangL').innerHTML=$('duelsL').innerHTML='';
+  vue('rank');$('rangVide').hidden=false;$('rangPlus').hidden=true;$('rangVide').textContent='Chargement…';$('rangL').innerHTML=$('duelsL').innerHTML='';
   try{
     const[L,D,av]=await Promise.all([rpc('classement',{tri,niv:nivC}),rpc('mes_duels'),avantRangs]);if(demande!==tri+nivC)return;
     $('rangVide').hidden=!!L.length;$('rangVide').textContent="Aucun duel terminé pour l'instant. Soyez le premier à défier un ami.";
-    $('rangL').innerHTML=L.map((j,i)=>`${j.classe===false&&(!i||L[i-1].classe!==false)?'<li class="sep">Pas encore classés</li>':''}<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}">${j.classe===false?'<b>–</b><i class="evo"></i>':`<b>${i+1}</b>`+evolution(j,i+1,av[tri+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong${j.classe===false?' class="petit"':''}>${j.classe===false?`${+j.duels} / 10 duels`:tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`).join('');
+    const total=+(L[0]?.total??L.length),dessinerRang=()=>{
+      const V=rangTout?L:abrege(L);
+      $('rangL').innerHTML=V.map((j,i)=>{const n=j.rang,avant=V[i-1],hors=j.classe===false;return`${avant&&n>avant.rang+1?'<li class="trou" aria-hidden="true">⋯</li>':''}${hors&&(!avant||avant.classe!==false)?'<li class="sep">Pas encore classés</li>':''}<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}">${hors?'<b>–</b><i class="evo"></i>':`<b>${n}</b>`+evolution(j,n,av[tri+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong${hors?' class="petit"':''}>${hors?`${+j.duels} / 10 duels`:tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`}).join('');
+      $('rangPlus').hidden=total<=6;$('rangPlus').textContent=rangTout?'Réduire le classement':`Voir tout le classement (${total})`;
+    };
+    L.forEach((j,i)=>j.rang??=i+1);dessinerRang();
+    $('rangPlus').onclick=()=>{rangTout=!rangTout;dessinerRang();if(!rangTout)$('rank').scrollIntoView({block:'start'})};
     $('duelsT').hidden=!D.length;
     $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":d.libere?'de votre choix':'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('');
   }catch{$('rangVide').textContent=dire()}
@@ -936,7 +950,7 @@ $('nivL').innerHTML=NIVEAUX.map((n,i)=>`<button value="${i}"><span>${n[0]}<small
 $('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
 $('start').onclick=jouer;$('other').onclick=()=>{attendu=false;tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
 // Au retour dans l'app, les nouveaux défis apparaissent sans recharger
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=null;classement()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=null;rangTout=false;classement()};
 $('form').onsubmit=proposer;$('stop').onclick=finir;$('logo').onclick=()=>{if(moi){$('menuMsg').textContent='';menu()}};
 }
 </script>
