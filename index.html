@@ -236,7 +236,7 @@ small{font-size:14px;color:var(--soft)}
 <section id="niveau" hidden style="display:grid;gap:16px">
   <h2 id="nivT"></h2><p id="nivP">Choisissez le niveau</p>
   <div id="nivL"></div>
-  <p style="color:var(--soft)">De District à Ligue des Champions, il y a de moins en moins de joueurs connus à trouver. Les points sont les mêmes partout.</p>
+  <p style="color:var(--soft)">De Ligue Conférence à Ligue des Champions, il y a de moins en moins de joueurs connus à trouver. Les points sont les mêmes partout.</p>
 </section>
 <section id="home" style="display:grid;gap:20px">
   <div style="display:grid;gap:8px"><p id="nivMsg"></p><h2 id="title">Votre trio</h2>
@@ -335,7 +335,7 @@ const P=RAW.split('\n').map((l,i)=>{
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
 // Niveau d'un trio : 100 % Ligue 1 si les trois clubs sont français, sinon selon le nombre de joueurs connus (les 883 premiers de la liste).
-const CONNUS=P.slice(0,883),NIVEAUX=[['District','Facile'],['Ligue 1','Moyen'],['Ligue des Champions','Difficile'],['100 % Hexagone','Trois clubs français']];
+const CONNUS=P.slice(0,883),NIVEAUX=[['Ligue Conférence','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % Ligue 1','Trois clubs français']];
 const connus=t=>CONNUS.filter(p=>nb(p,t)>1),francais=t=>t.every(c=>FRANCE.includes(c));
 const niveauDe=t=>{if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
 const TRIOS=[[],[],[],[]];
