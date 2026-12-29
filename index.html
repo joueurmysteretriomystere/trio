@@ -90,6 +90,7 @@ button:disabled{opacity:.6}
 .aEx{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:min(270px,72vw)}.aEx li{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#1c1c1c;border-radius:10px;padding:11px 14px;font-weight:600}.aEx small{display:block;font-weight:400;color:var(--soft);font-size:12.5px}.aEx b{white-space:nowrap}.aEx .or b{color:var(--go)}
 .aDu{display:flex;align-items:center;gap:20px}.aDu>div{display:grid;justify-items:center;gap:10px}.aDu strong,.aTe strong{font:700 46px/1 "Space Grotesk",sans-serif}.aDu .or strong,.aTe .or strong{color:var(--go)}.aDu em{font-style:normal;color:var(--soft)}
 .aTe{display:flex;gap:14px}.aTe>div{width:68px;height:122px;border:2px solid #777;border-radius:13px;display:grid;place-content:center;justify-items:center;gap:8px}.aTe .or{border-color:var(--go)}.aTe small{color:var(--soft)}
+.aCt{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:min(270px,64vw)}.aCt li{display:flex;align-items:center;gap:10px;background:#1c1c1c;border-radius:10px;padding:8px 14px;font-weight:600;text-align:left}.aCt span{flex:1}.aCt b,.aCt strong{font-family:"Space Grotesk",sans-serif;font-weight:700}.aCt i{font-style:normal;font-size:13px;width:14px;text-align:center;color:#9a9a9a}.aCt .up{color:#3ddc84}.aCt .dn{color:#ff7a7a}.aCt .or strong{color:var(--go)}
 #aideP{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}#aideP i{width:8px;height:8px;border-radius:50%;background:#444}#aideP .on{background:var(--go)}#aideOk{display:block;width:calc(100% - 48px);margin:0 24px}
 @media(max-width:350px){.aRo{gap:7px}.aCl svg{width:56px}.aEx{width:100%}}@media(max-height:600px){.aVi{height:150px}.aTe>div{height:104px}}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
@@ -549,25 +550,27 @@ $('suppr').onclick=async()=>{
   try{await rpc('supprimer_compte');await sb.auth.signOut({scope:'local'})}catch{$('compteMsg').textContent=dire()}
 };
 
-// ---------- « Comment jouer » : trois petits écrans ----------
+// ---------- « Comment jouer » : de petits écrans ----------
 const mac=(t,c='')=>`<b class="mac ${c}">${t}</b>`,clubsA=L=>`<div class="aCl">${L.map(c=>ecusson(CODE[c])).join('')}</div>`;
 const AIDES={
   duel:[
     [`${clubsA(['psg','fcb','mil'])}<strong class="gros">60 sec</strong>`,'Trois clubs, un chrono','Citez un maximum de joueurs passés par au moins deux des trois clubs. Plus le niveau est élevé, moins ils sont connus.'],
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
-    [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.']],
+    [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
+    [`<ol class="aCt">${[['Vincent','75 %','▲','up'],['Karim','60 %','▼','dn'],['Zoé','50 %','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Chaque duel terminé compte. Classez les joueurs par % de victoires ou par total de points, au général ou par niveau. Les flèches montrent qui monte ou descend.']],
   multi:[
     [`<div class="aRo">${mac('VI','or')}${mac('KA')}${mac('ZO')}${mac('TO')}</div><strong class="gros code">ABC23</strong>`,'Réunissez vos amis','De 2 à 8 joueurs, chacun sur son téléphone. Partagez le code et votez pour le niveau. Le capitaine lance la partie.'],
     [`<div class="aTe">${[8,5,11].map((n,i)=>`<div class="${i===2?'or':''}"><small>0:42</small><strong>${n}</strong></div>`).join('')}</div>`,"L'arène",'Tout le monde joue le même trio en même temps, pendant 60 secondes. Le meilleur score gagne. Le Multiplex ne compte pas dans le classement général.'],
     [`<div class="aRo">${mac('VI','out')}${mac('KA','or')}${mac('ZO')}</div><strong class="gros">10 sec</strong>`,"La qualif'","Chacun son tour, 10 secondes pour une bonne réponse, avec autant d'essais que vous voulez. Sinon, vous êtes éliminé. Le dernier en jeu gagne."]]};
-let aideN=0;
+let aideN=0,aideT=3;
 function ouvrirAide(q){
-  $('aideL').innerHTML=AIDES[q].map(([v,t,p],i)=>`<li aria-label="${i+1} sur 3"><div class="aVi" aria-hidden="true">${v}</div><h2>${t}</h2><p>${p}</p></li>`).join('');
+  aideT=AIDES[q].length;
+  $('aideL').innerHTML=AIDES[q].map(([v,t,p],i)=>`<li aria-label="${i+1} sur ${AIDES[q].length}"><div class="aVi" aria-hidden="true">${v}</div><h2>${t}</h2><p>${p}</p></li>`).join('');
   $('aide').showModal();$('aideL').scrollLeft=0;pointAide(0);
 }
-function pointAide(n){aideN=n;$('aideP').innerHTML=[0,1,2].map(i=>`<i class="${i===n?'on':''}"></i>`).join('');$('aideOk').textContent=n<2?'Suivant':"C'est compris"}
+function pointAide(n){aideN=n;$('aideP').innerHTML=Array.from({length:aideT},(_,i)=>`<i class="${i===n?'on':''}"></i>`).join('');$('aideOk').textContent=n<aideT-1?'Suivant':"C'est compris"}
 $('aideL').onscroll=()=>{const n=Math.round($('aideL').scrollLeft/$('aideL').clientWidth);if(n!==aideN)pointAide(n)};
-$('aideOk').onclick=()=>aideN<2?$('aideL').scrollTo({left:(aideN+1)*$('aideL').clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}):$('aide').close();
+$('aideOk').onclick=()=>aideN<aideT-1?$('aideL').scrollTo({left:(aideN+1)*$('aideL').clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}):$('aide').close();
 $('aideX').onclick=()=>$('aide').close();$('aide').onclick=e=>{if(e.target===$('aide'))$('aide').close()};
 $('aideD').onclick=()=>ouvrirAide('duel');$('aideM').onclick=()=>ouvrirAide('multi');
 
