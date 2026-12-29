@@ -30,55 +30,13 @@ bor ['Q172476', 577, 553, 599, 760]
 str ['Q126334', 601, 565, 571, 750]
 mon ['Q19513', 524, 447, 509, 652]
 au moins deux clubs : 4381
-  nouvel essai 1 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 10.95 seconds lagged.', 'host': 'wdqs1016', 'lag': 10.95, 'type': 'wikibase-queryservice', 'query
-  nouvel essai 2 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 10.95 seconds lagged.', 'host': 'wdqs1016', 'lag': 10.95, 'type': 'wikibase-queryservice', 'query
-  nouvel essai 3 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 11.4 seconds lagged.', 'host': 'wdqs1016', 'lag': 11.4, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 4 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 11.4 seconds lagged.', 'host': 'wdqs1016', 'lag': 11.4, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 5 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 10.233333333333 seconds lagged.', 'host': 'wdqs1018', 'lag': 10.233333333333333, 'type': 'wikibas
-  nouvel essai 6 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 10.1 seconds lagged.', 'host': 'wdqs1018', 'lag': 10.1, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 7 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 9.0166666666667 seconds lagged.', 'host': 'wdqs1016', 'lag': 9.016666666666667, 'type': 'wikibase
-  nouvel essai 8 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 8.9666666666667 seconds lagged.', 'host': 'wdqs1018', 'lag': 8.966666666666667, 'type': 'wikibase
-  nouvel essai 9 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 8.3333333333333 seconds lagged.', 'host': 'wdqs1018', 'lag': 8.333333333333334, 'type': 'wikibase
-  nouvel essai 10 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 8.5666666666667 seconds lagged.', 'host': 'wdqs1018', 'lag': 8.566666666666666, 'type': 'wikibase
-  nouvel essai 11 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 8.9 seconds lagged.', 'host': 'wdqs1018', 'lag': 8.9, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 12 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 8.2 seconds lagged.', 'host': 'wdqs1013', 'lag': 8.2, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 13 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 8.0666666666667 seconds lagged.', 'host': 'wdqs1013', 'lag': 8.066666666666666, 'type': 'wikibase
-  nouvel essai 14 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1022: 7.8 seconds lagged.', 'host': 'wdqs1022', 'lag': 7.8, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 15 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 6.8166666666667 seconds lagged.', 'host': 'wdqs1018', 'lag': 6.816666666666666, 'type': 'wikibase
-  nouvel essai 16 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 7.6 seconds lagged.', 'host': 'wdqs1013', 'lag': 7.6, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 17 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 8.0333333333333 seconds lagged.', 'host': 'wdqs1013', 'lag': 8.033333333333333, 'type': 'wikibase
-  nouvel essai 18 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 8.3333333333333 seconds lagged.', 'host': 'wdqs1013', 'lag': 8.333333333333334, 'type': 'wikibase
-  nouvel essai 19 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 7.7833333333333 seconds lagged.', 'host': 'wdqs1020', 'lag': 7.783333333333333, 'type': 'wikibase
-  nouvel essai 20 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 8.4666666666667 seconds lagged.', 'host': 'wdqs1020', 'lag': 8.466666666666667, 'type': 'wikibase
-  nouvel essai 21 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 5.5333333333333 seconds lagged.', 'host': 'wdqs1020', 'lag': 5.533333333333333, 'type': 'wikibase
 0
 500
 1000
 1500
 2000
-  nouvel essai 1 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 5.3333333333333 seconds lagged.', 'host': 'wdqs1013', 'lag': 5.333333333333333, 'type': 'wikibase
-  nouvel essai 2 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 5.3333333333333 seconds lagged.', 'host': 'wdqs1013', 'lag': 5.333333333333333, 'type': 'wikibase
-  nouvel essai 3 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 5.3333333333333 seconds lagged.', 'host': 'wdqs1013', 'lag': 5.333333333333333, 'type': 'wikibase
-  nouvel essai 4 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 5.8166666666667 seconds lagged.', 'host': 'wdqs1013', 'lag': 5.816666666666666, 'type': 'wikibase
-  nouvel essai 5 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 5.8166666666667 seconds lagged.', 'host': 'wdqs1013', 'lag': 5.816666666666666, 'type': 'wikibase
-  nouvel essai 6 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1013: 6.1166666666667 seconds lagged.', 'host': 'wdqs1013', 'lag': 6.116666666666666, 'type': 'wikibase
-  nouvel essai 7 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 7 seconds lagged.', 'host': 'wdqs1020', 'lag': 7, 'type': 'wikibase-queryservice', 'queryserviceL
-  nouvel essai 8 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 7.2333333333333 seconds lagged.', 'host': 'wdqs1020', 'lag': 7.233333333333333, 'type': 'wikibase
-  nouvel essai 9 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1012: 6.25 seconds lagged.', 'host': 'wdqs1012', 'lag': 6.25, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 10 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1012: 6.0666666666667 seconds lagged.', 'host': 'wdqs1012', 'lag': 6.066666666666666, 'type': 'wikibase
-  nouvel essai 11 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1012: 5.4833333333333 seconds lagged.', 'host': 'wdqs1012', 'lag': 5.483333333333333, 'type': 'wikibase
-  nouvel essai 12 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 5.6 seconds lagged.', 'host': 'wdqs1016', 'lag': 5.6, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 13 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 6.2 seconds lagged.', 'host': 'wdqs1020', 'lag': 6.2, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 14 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 7.1 seconds lagged.', 'host': 'wdqs1020', 'lag': 7.1, 'type': 'wikibase-queryservice', 'queryserv
-  nouvel essai 15 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 7.5333333333333 seconds lagged.', 'host': 'wdqs1020', 'lag': 7.533333333333333, 'type': 'wikibase
-  nouvel essai 16 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 8.4333333333333 seconds lagged.', 'host': 'wdqs1020', 'lag': 8.433333333333334, 'type': 'wikibase
-  nouvel essai 17 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1020: 8.15 seconds lagged.', 'host': 'wdqs1020', 'lag': 8.15, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 18 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1019: 6.5666666666667 seconds lagged.', 'host': 'wdqs1019', 'lag': 6.566666666666666, 'type': 'wikibase
-  nouvel essai 19 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1019: 5.4166666666667 seconds lagged.', 'host': 'wdqs1019', 'lag': 5.416666666666667, 'type': 'wikibase
-  nouvel essai 20 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 6.15 seconds lagged.', 'host': 'wdqs1016', 'lag': 6.15, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 21 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 6.1333333333333 seconds lagged.', 'host': 'wdqs1016', 'lag': 6.133333333333334, 'type': 'wikibase
-  nouvel essai 22 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 5.5333333333333 seconds lagged.', 'host': 'wdqs1016', 'lag': 5.533333333333333, 'type': 'wikibase
-  nouvel essai 23 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1022: 6.25 seconds lagged.', 'host': 'wdqs1022', 'lag': 6.25, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 24 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1016: 6.15 seconds lagged.', 'host': 'wdqs1016', 'lag': 6.15, 'type': 'wikibase-queryservice', 'queryse
-  nouvel essai 25 RuntimeError({'code': 'maxlag', 'info': 'Waiting for wdqs1018: 6.7166666666667 seconds lagged.', 'host': 'wdqs1018', 'lag': 6.716666666666667, 'type': 'wikibase
-échec : https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22018443%7CQ1929070%7CQ16236318%7CQ719842%7CQ84366169%7CQ76
+2500
+3000
+3500
+4000
+joueurs : 4367
