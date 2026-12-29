@@ -78,6 +78,8 @@ button:disabled{opacity:.6}
 #qFile{list-style:none;margin:0;padding:3px 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#qFile li{display:grid;justify-items:center;gap:3px;min-width:0}#qFile b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#000;font:700 14px Inter,sans-serif}#qFile .joue b{background:var(--go);box-shadow:0 0 0 2px #000,0 0 0 4px var(--go)}#qFile .out{opacity:.35}#qFile .out b{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}#qFile .out span{text-decoration:line-through}#qFile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.2}
 #qForm{display:flex;gap:8px}#qForm[hidden]{display:none}#qForm input{flex:1;min-width:0}#qForm button{flex:none;padding:0 14px;font-size:16px}#qForm button:disabled{background:#333;color:#aaa;opacity:1}#qSay{min-height:1.5em;font-weight:600;margin:0}#qSay.bon{color:#3ddc84}#qSay.non{color:#ff7a7a}#qList em{font-style:normal;color:var(--go)}.rang strong.petit{font-size:17px!important;white-space:nowrap}
 #qualif.compte .top,#qualif.compte .bar{display:none}#qualif.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#qualif.compte .trio::before{width:190px}#qualif.compte .trio::after{display:none}#qualif.compte .trio strong{font:700 170px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--go);animation:bat .9s ease-out}
+[data-mac]{overflow:hidden}[data-mac] img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}#monCompte:has(img){background:none}#monCompte[aria-current=page]:has(img),#bande .chef b:has(img){box-shadow:0 0 0 2px #000,0 0 0 5px var(--go)}
+.teteP{display:flex;align-items:center;gap:16px}.teteP h2{margin:0;overflow-wrap:anywhere}.teteP>div{min-width:0}#macP{flex:none;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#000;font:700 26px Inter,sans-serif;opacity:1}.phL{display:flex;flex-wrap:wrap;gap:0 16px}.phL button{padding:0;min-height:36px;font-size:15px}.phL [hidden]{display:none}#phMsg{margin:-10px 0 0;color:var(--soft)}#phMsg:empty{display:none}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -146,7 +148,8 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
 </section>
 <dialog id="fete" aria-labelledby="feteT"><div id="feteB"></div><h2 id="feteT"></h2><p id="feteP"></p><button id="feteOk">Continuer</button></dialog>
 <section id="compte" hidden style="display:grid;gap:22px">
-  <h2 id="compteT"></h2>
+  <div class="teteP"><button id="macP"></button><div><h2 id="compteT"></h2><div class="phL"><button id="phMettre" class="lien">Ajouter une photo</button><button id="phOter" class="lien">Retirer</button><button id="phSignal" class="lien">Signaler la photo</button></div></div></div>
+  <input type="file" id="phF" accept="image/*" hidden><p id="phMsg" role="status"></p>
   <section id="face" hidden><h3 id="faceT"></h3><div class="faceS" id="faceS"></div>
     <div id="histo" hidden><h4>Vos derniers duels</h4><ul class="rang" id="histoL"></ul><button class="lien" id="histoTout">Voir tout</button></div>
     <button id="defier"></button></section>
@@ -435,15 +438,42 @@ $('authForm').onsubmit=async e=>{
 async function entrer(){
   try{moi=await rpc('mon_pseudo')}catch{ecranAuth('connexion');$('formMsg').textContent=dire();return}
   if(!moi){await sb.auth.signOut();return}
-  $('mdp').value='';$('monCompte').textContent=[...moi.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase();$('monCompte').setAttribute('aria-label','Mes statistiques, '+moi);
+  $('mdp').value='';$('monCompte').dataset.mac=moi;$('monCompte').innerHTML=rond(moi);chercherPhotos([moi],true);$('monCompte').setAttribute('aria-label','Mes statistiques, '+moi);
   chargerRangs();if(!await reprendreApero()){if(attente)await ouvrir(attente);else menu()}verifierBadge();
 }
+// ---------- Macarons : la photo du joueur, sinon les deux premières lettres du pseudo ----------
+const PHOTOS={},initiales=p=>esc([...p.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase()); // pseudo -> image, '' si aucune
+const rond=p=>PHOTOS[p]?`<img src="${PHOTOS[p]}" alt="">`:initiales(p);
+const remplir=()=>{for(const m of document.querySelectorAll('[data-mac]'))m.innerHTML=rond(m.dataset.mac)};
+async function chercherPhotos(noms,encore){
+  const L=[...new Set(noms)].filter(p=>p&&(encore||!(p in PHOTOS)));if(!L.length)return;for(const p of L)PHOTOS[p]??='';
+  try{const R=await rpc('photos_de',{ps:L});for(const p of L)PHOTOS[p]=/^data:image\/jpeg;base64,[\w+/=]+$/.test(R?.[p])?R[p]:'';remplir()}catch{for(const p of L)if(!PHOTOS[p])delete PHOTOS[p]}
+}
+// Carré de 192 points, centré, un peu plus haut sur les portraits. Le réencodage retire la position GPS et les autres informations cachées.
+async function reduire(f){
+  const u=URL.createObjectURL(f);
+  try{
+    const i=new Image();i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight,c=Math.min(w,h),t=document.createElement('canvas');t.width=t.height=192;
+    const x=t.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,192,192);x.imageSmoothingQuality='high';x.drawImage(i,(w-c)/2,(h-c)*.35,c,c,0,0,192,192);
+    for(let q=.85;q>.2;q-=.15){const d=t.toDataURL('image/jpeg',q);if(d.length<=45000)return d}
+  }finally{URL.revokeObjectURL(u)}
+  throw 0;
+}
+function tetePhoto(pseudo){
+  const soi=pseudo===moi,a=!!PHOTOS[pseudo];$('macP').dataset.mac=pseudo;$('macP').innerHTML=rond(pseudo);$('macP').disabled=!soi;$('macP').setAttribute('aria-label',soi?'Choisir ma photo':'Photo de '+pseudo);
+  $('phMettre').hidden=!soi;$('phMettre').textContent=a?'Changer la photo':'Ajouter une photo';$('phOter').hidden=!soi||!a;$('phSignal').hidden=soi||!a;
+}
+$('macP').onclick=$('phMettre').onclick=()=>$('phF').click();
+const enregistrer=async img=>{$('phMsg').textContent='Enregistrement…';try{await rpc('poser_photo',{img});PHOTOS[moi]=img||'';remplir();tetePhoto(moi);$('phMsg').textContent=img?'Photo enregistrée. Les autres joueurs inscrits la verront.':'Photo retirée.'}catch{$('phMsg').textContent=dire()}};
+$('phF').onchange=async()=>{const f=$('phF').files[0];$('phF').value='';if(!f)return;let d;try{d=await reduire(f)}catch{return $('phMsg').textContent="Cette image n'a pas pu être lue. Essayez une autre photo."}enregistrer(d)};
+$('phOter').onclick=()=>enregistrer(null);
+$('phSignal').onclick=async()=>{const p=fiche;try{await rpc('signaler_photo',{p});PHOTOS[p]='';remplir();if(fiche===p){tetePhoto(p);$('phMsg').textContent='Merci. Vous ne verrez plus cette photo.'}}catch{$('phMsg').textContent=dire()}};
 let connecte=null;
 sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{ // setTimeout : évite un blocage de la bibliothèque
   if(ev==='PASSWORD_RECOVERY'){recup=true;connecte=s?.user.id;return ecranAuth('nouveau')}
   if(recup)return;
   if(s){if(connecte!==s.user.id){connecte=s.user.id;entrer()}}
-  else{connecte=null;moi=null;clearInterval(tick);sortirArene();ecranAuth(ev==='SIGNED_OUT'?'connexion':'inscription')}
+  else{connecte=null;moi=null;for(const p in PHOTOS)delete PHOTOS[p];clearInterval(tick);sortirArene();ecranAuth(ev==='SIGNED_OUT'?'connexion':'inscription')}
 },0));
 
 // Badges : nombre de victoires, nom, couleur claire, couleur foncée. Les trois derniers sont taillés comme des pierres.
@@ -474,7 +504,7 @@ $('monCompte').onclick=()=>{
   ouvrirFiche(moi)};
 async function ouvrirFiche(pseudo){
   const soi=pseudo===moi;fiche=soi?null:pseudo;
-  for(const x of['stats','face','histo','general'])$(x).hidden=true;$('compteT').textContent=pseudo;$('statMsg').textContent='Chargement…';vue('compte');
+  for(const x of['stats','face','histo','general'])$(x).hidden=true;$('compteT').textContent=pseudo;$('phMsg').textContent='';tetePhoto(pseudo);chercherPhotos([pseudo],true).then(()=>{if((fiche||moi)===pseudo)tetePhoto(pseudo)});$('statMsg').textContent='Chargement…';vue('compte');
   try{
     const s=await rpc('fiche_joueur',{p:pseudo});if((fiche||moi)!==pseudo)return; // une autre fiche a été ouverte entre-temps
     if(!s){$('statMsg').textContent="Ce joueur n'existe plus.";return}
@@ -648,6 +678,7 @@ async function sonder(){
     const t0=Date.now(),e=await rpc('etat_apero',{k}),t1=Date.now();if(k!==apero)return;
     if(!e){sortirArene();if(['arene','podium','qualif'].includes(ici)){ongletApero();$('aperoMsg').textContent="Cette partie n'existe plus."}return}
     const d=t1-t0,m={v:e.maintenant-(t0+t1)/2,d};if(!ecart||d<=ecart.d)ecart=m; // la mesure la plus rapide est la plus juste
+    if(!etat)chercherPhotos(e.joueurs.map(j=>j.pseudo),true);else chercherPhotos(e.joueurs.map(j=>j.pseudo));
     etat=e;suivre();
   }catch{}finally{occupe=false}
 }
@@ -671,7 +702,7 @@ function montrer(){
 }
 
 // L'arène : un macaron par joueur
-const macarons=J=>J.map(j=>`<li class="${j.chef?'chef':''}${j.la?'':' loin'}"><b aria-hidden="true">${esc([...j.pseudo.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase())}</b><span>${esc(j.pseudo)}</span>${j.vote!=null?'<i role="img" aria-label="a voté">✓</i>':''}</li>`).join('');
+const macarons=J=>J.map(j=>`<li class="${j.chef?'chef':''}${j.la?'':' loin'}"><b aria-hidden="true" data-mac="${esc(j.pseudo)}">${rond(j.pseudo)}</b><span>${esc(j.pseudo)}</span>${j.vote!=null?'<i role="img" aria-label="a voté">✓</i>':''}</li>`).join('');
 let vuA='';
 function dessiner(){
   const J=etat.joueurs,moiA=J.find(j=>j.moi),chef=J.find(j=>j.chef),votes=J.filter(j=>j.vote!=null).length,cle=JSON.stringify([J,etat.chef,etat.code,etat.bilan]);
@@ -752,7 +783,6 @@ async function reprendreApero(){ // invitation reçue, ou page rechargée pendan
 // ---------- La qualif' : chacun son tour, 10 secondes, on sort quand le temps est écoulé ----------
 let qTick=0,qEnvoye=-1,qCoup=-1,qTrioVu='',qRefus=new Set();
 const enQualif=()=>etat?.mode==='qualif',qMoi=()=>etat.joueurs.find(j=>j.moi);
-const initiales=p=>esc([...p.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase());
 const nomJ=i=>P[i]?P[i].nom:'Ce joueur';
 const pourquoi=j=>j.rang===1?'Dernier en jeu':j.raison==='parti'?'A quitté la partie':'Temps écoulé';
 function ouvrirQualif(){
@@ -763,7 +793,7 @@ function dessinerQualif(){
   const J=etat.joueurs,m=qMoi(),tour=etat.tour===m.pseudo;
   // file de passage : ceux qui jouent encore dans l'ordre, puis les éliminés
   const vivants=etat.ordre.map(p=>J.find(j=>j.pseudo===p)).filter(Boolean),out=J.filter(j=>j.rang).sort((a,b)=>a.rang-b.rang);
-  $('qFile').innerHTML=vivants.map(j=>`<li class="${j.pseudo===etat.tour?'joue':''}"><b aria-hidden="true">${initiales(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span></li>`).join('')+out.map(j=>`<li class="out"><b aria-hidden="true">${initiales(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span></li>`).join('');
+  $('qFile').innerHTML=vivants.map(j=>`<li class="${j.pseudo===etat.tour?'joue':''}"><b aria-hidden="true" data-mac="${esc(j.pseudo)}">${rond(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span></li>`).join('')+out.map(j=>`<li class="out"><b aria-hidden="true" data-mac="${esc(j.pseudo)}">${rond(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span></li>`).join('');
   $('qForm').hidden=!!m.rang;$('qualif').classList.toggle('moi',tour);
   $('qList').innerHTML=[...etat.cites].reverse().filter(c=>P[c.id]).map(c=>li(c.id,etat.trio).replace(/<b>.*<\/b>/,`<b>${esc(c.pseudo||'')}</b>`)).join('');
   if(etat.coup!==qCoup){
