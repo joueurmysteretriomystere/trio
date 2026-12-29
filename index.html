@@ -73,6 +73,7 @@ button:disabled{opacity:.6}
 #game.compte .top,#game.compte .bar{display:none}#game.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#game.compte .trio::before{width:190px}#game.compte .trio::after{display:none}
 #game.compte .trio strong{font:800 170px/1 "Space Grotesk",sans-serif;color:var(--go);animation:bat .9s ease-out}@keyframes bat{from{transform:scale(1.35);opacity:.2}35%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#game.compte .trio strong{animation:none}}
 .triA{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}.triA button{min-height:44px;padding:4px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a}.triA button[aria-pressed=true]{background:#333;color:#fff}.triA[hidden],#bilanA[hidden]{display:none}#bilanA{display:grid;gap:12px}#bilanA h3{margin:8px 0 0}#podR{color:var(--soft);font-size:15px;margin:-6px 0 0}#podR:empty{display:none}#podL li,#bilanL li{gap:10px}#podL li>b,#bilanL li>b{width:1.1em}
+#choix{display:grid;gap:12px;margin-top:-8px}#choix[hidden],#choixJ[hidden],#auSort[hidden]{display:none}#choixJ{max-height:330px;overflow:auto}#choixJ strong{font:600 15px Inter,sans-serif;color:var(--go)}#choixMsg{text-align:center;color:var(--soft)}#choixMsg:empty{display:none}#defis li:has(.res){background:var(--deep)}#defis li .res{background:none;color:#fff}#defis li .res small{color:var(--soft)}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -264,6 +265,12 @@ details .found{padding-bottom:14px}details li{padding:4px 0!important}
   <div class="duel" id="board"></div>
   <button id="revanche" hidden>Revanche</button>
   <a class="btn" id="wa" target="_blank" rel="noopener">Défier un ami sur WhatsApp</a>
+  <div id="choix" hidden>
+    <button id="auRang" class="ghost" aria-expanded="false" aria-controls="choixJ">Un joueur du classement</button>
+    <ol class="rang" id="choixJ" hidden></ol>
+    <button id="auSort" class="ghost">Adversaire aléatoire</button>
+    <p id="choixMsg" role="status"></p>
+  </div>
   <button id="copy" class="lien">Copier le lien</button>
   <p id="copied" role="status"></p>
   <div class="cols" id="lists"></div>
@@ -441,7 +448,8 @@ $('feteOk').onclick=()=>$('fete').close();
 
 // ---------- Compte ----------
 const menu=()=>{nouveau();rpc('mes_duels').then(D=>{ // défis reçus, affichés dès l'accueil
-  $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>${NIVEAUX[niveauDe(d.trio)][0]}, score à battre : ${pts(d.s1)}</small></span></button></li>`).join('');
+  $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>${NIVEAUX[niveauDe(d.trio)][0]}, score à battre : ${pts(d.s1)}</small></span></button></li>`).join('')
+    +D.filter(d=>d.nouveau).slice(0,3).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>${esc(d.nom2)} a joué contre vous<small>${+d.s1>+d.s2?'Victoire':+d.s1<+d.s2?'Défaite':'Égalité'}, touchez pour voir le duel</small></span><strong>${d.s1} - ${d.s2}</strong></button></li>`).join('');
   $('defis').hidden=ici!=='niveau'||!!contre||!$('defis').innerHTML}).catch(()=>{})};
 $('retour').onclick=()=>avant==='niveau'&&!contre&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
 $('monCompte').onclick=()=>{
@@ -485,6 +493,13 @@ $('suppr').onclick=async()=>{
 // ---------- Duel ----------
 const tri3=n=>`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
 function tirer(){const av=trio&&[...trio].sort((a,b)=>a-b).join();const L=TRIOS[niv];let t;do t=L[Math.random()*L.length|0];while(t.join()===av);trio=[...t].sort(()=>Math.random()-.5)}
+let attendu=false; // un adversaire attend déjà sur ce trio
+async function choisirTrio(){
+  attendu=false;const n=niv;let t=null;
+  if(!contre)t=await Promise.race([rpc('trio_ouvert',{niv}).catch(()=>null),new Promise(r=>setTimeout(r,1500))]);
+  if(ici!=='niveau'||n!==niv)return;
+  if(t?.length===3){trio=t;attendu=true}else tirer();accueil();
+}
 function accueil(){
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
   $('trioHome').innerHTML=trioHTML(trio);$('other').hidden=!!defi;$('homeMsg').textContent='';
@@ -497,10 +512,11 @@ async function ouvrir(id){
   oublier();$('menuMsg').textContent='';
   if(!d){nouveau();$('menuMsg').textContent="Ce duel n'existe pas ou n'est pas encore prêt.";return}
   trio=d.trio;
-  if(d.fini||d.role===1)return bilan(d);
+  if(d.fini&&d.role===1)rpc('vu_duel',{k:d.id}).catch(()=>{});
+  if(d.fini||d.role===1){if(d.id!==duel)attendu=false;return bilan(d)}
   if(d.role===0&&!d.pour_moi&&!d.nom2){nouveau();$('menuMsg').textContent='Ce duel est réservé à '+d.cible+'.';return}
   if(d.role===2||d.nom2){nouveau();$('menuMsg').textContent=d.role===2?'Partie interrompue : le résultat sera visible dans une minute et demie dans vos duels.':'Ce duel a déjà été relevé par '+d.nom2+'.';return}
-  defi=d;accueil();
+  attendu=false;defi=d;accueil();
 }
 async function jouer(){
   $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=trioHTML(trio);$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
@@ -532,9 +548,24 @@ async function finir(){
   if(refus.size)rpc('noter_refus',{t:trio,noms:[...refus]}).catch(()=>{}); // anonyme, pour corriger les oublis
   for(let n=0;n<4;n++)try{
     await rpc('terminer_duel',{k:duel,ids:found}).catch(x=>{if(x?.code!=='P0001')throw x}); // déjà enregistré : on affiche
-    const d=await rpc('voir_duel',{k:duel});if(d){defi=null;bilan(d);feter();return verifierBadge()}break;
+    const d=await rpc('voir_duel',{k:duel});if(d){if(defi||contre)attendu=false;defi=null;bilan(d);feter();return verifierBadge()}break;
   }catch{await new Promise(r=>setTimeout(r,1500))}
   defi=null;nouveau();$('menuMsg').textContent="Le score n'a pas pu être enregistré : la connexion a été perdue.";
+}
+// Après la partie : ami sur WhatsApp, joueur du classement ou adversaire aléatoire
+function choixAdversaire(d){
+  const libre=!d.fini&&d.role===1&&!d.cible&&!d.nom2;$('choix').hidden=!libre;$('choixJ').hidden=true;$('choixJ').innerHTML='';$('choixMsg').textContent='';if(!libre)return;
+  $('auSort').hidden=d.hasard;$('auSort').disabled=$('auRang').disabled=false;$('auSort').textContent=attendu?"Affronter l'adversaire qui attend":'Adversaire aléatoire';$('auRang').setAttribute('aria-expanded',false);
+  if(d.hasard)$('choixMsg').textContent="Recherche lancée. Vous affronterez le prochain joueur qui cherche un adversaire sur ce trio. Le résultat s'affichera à l'ouverture du jeu.";
+  const refaire=async id=>{const n=await rpc('voir_duel',{k:id});if(n&&ici==='end'){attendu=false;bilan(n);if(n.fini)verifierBadge()}else if(!n)throw 0};
+  const rate=x=>{$('auSort').disabled=$('auRang').disabled=false;$('choixMsg').textContent=x?.message==='defi deja envoye'?'Ce joueur a déjà un défi de votre part en attente.':x?.message==='duel indisponible'?"Ce duel vient d'être relevé. Rouvrez-le depuis le classement.":dire()};
+  $('auSort').onclick=async()=>{$('auSort').disabled=$('auRang').disabled=true;$('choixMsg').textContent='Recherche…';try{await refaire(await rpc('chercher_adversaire',{k:d.id})||d.id)}catch(x){rate(x)}};
+  $('auRang').onclick=async()=>{
+    if(!$('choixJ').hidden){$('choixJ').hidden=true;$('auRang').setAttribute('aria-expanded',false);return}
+    try{const L=(await rpc('classement',{tri:'pct',niv:null})).map((j,i)=>({...j,r:i+1})).filter(j=>!j.moi);
+      $('choixJ').innerHTML=L.map(j=>`<li><button class="ligne" data-p="${esc(j.pseudo)}"><b>${j.r}</b><span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span></span><strong>Défier</strong></button></li>`).join('')||'<li>Aucun autre joueur pour le moment.</li>';
+      $('choixJ').hidden=false;$('auRang').setAttribute('aria-expanded',true)}catch(x){rate(x)}};
+  $('choixJ').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;try{await rpc('proposer_duel',{k:d.id,contre:b.dataset.p});await refaire(d.id)}catch(x){b.disabled=false;rate(x)}};
 }
 function bilan(d){
   trio=d.trio;const clubs=trio.map(c=>CLUBS[c][1]).join(', '),bloc=(n,s,w)=>`<div class="${w?'win':''}"><span class="big">${s}</span>${esc(n)}</div>`;let msg;
@@ -544,12 +575,13 @@ function bilan(d){
     msg=`Trio Mystère (${clubs})\n${d.nom1} ${d.s1} - ${d.s2} ${d.nom2}\nLe détail du duel :`;$('wa').textContent='Envoyer le résultat sur WhatsApp';
   }else{
     $('verdict').textContent=d.s1?`${pts(d.s1)}, ${d.r1.length} ${d.r1.length>1?'joueurs trouvés':'joueur trouvé'}`:'Aucun point cette fois';
-    $('board').innerHTML=bloc(d.nom1,d.s1,true)+bloc(d.nom2?d.nom2+' joue en ce moment':d.cible||'Votre ami','?');
+    $('board').innerHTML=bloc(d.nom1,d.s1,true)+bloc(d.nom2?d.nom2+' joue en ce moment':d.cible||'Adversaire','?');
     msg=`${d.nom1} te défie à Trio Mystère !\nNiveau ${NIVEAUX[niveauDe(trio)][0]}\n${clubs} : ${pts(d.s1)} en 60 secondes. À toi de faire mieux :`;$('wa').textContent=d.cible?'Prévenir '+d.cible+' sur WhatsApp':'Défier un ami sur WhatsApp';
   }
   const url=lien(d.id);$('wa').href='https://wa.me/?text='+encodeURIComponent(msg+'\n'+url);
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copied').textContent='Lien copié.'}catch{$('copied').textContent=url}};$('copied').textContent=!d.fini&&d.cible?d.cible+" verra votre défi sur son écran d'accueil.":'';
   $('clubsFin').textContent=NIVEAUX[niveauDe(trio)][0]+' : '+clubs;
+  choixAdversaire(d);
   const autre=d.fini?[null,d.nom2,d.nom1][d.role]:null;
   $('revanche').hidden=!autre;$('revanche').onclick=()=>nouveau(autre);$('wa').className=autre?'btn ghost':'btn';
   const J=[[d.nom1,d.r1]];if(d.fini)J.push([d.nom2,d.r2]);
@@ -714,7 +746,7 @@ async function classement(){
     $('rangVide').hidden=!!L.length;$('rangVide').textContent="Aucun duel terminé pour l'instant. Soyez le premier à défier un ami.";
     $('rangL').innerHTML=L.map((j,i)=>`<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}"><b>${i+1}</b>${evolution(j,i+1,av[tri+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong>${tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`).join('');
     $('duelsT').hidden=!D.length;
-    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('');
+    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('');
   }catch{$('rangVide').textContent=dire()}
 }
 $('histoTout').onclick=()=>{$('histoL').className='rang tout';$('histoTout').hidden=true};
@@ -722,8 +754,8 @@ for(const l of['duelsL','histoL','defis'])$(l).onclick=e=>{const b=e.target.clos
 $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dataset.p)};
 const nouveau=c=>{$('menuMsg').textContent='';contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
 $('nivL').innerHTML=NIVEAUX.map((n,i)=>`<button value="${i}"><span>${n[0]}<small>${n[1]}</small></span>${tri3(i)}</button>`).join('');
-$('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;tirer();accueil()}};$('autreNiv').onclick=()=>nouveau(contre);
-$('start').onclick=jouer;$('other').onclick=()=>{tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
+$('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
+$('start').onclick=jouer;$('other').onclick=()=>{attendu=false;tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
 // Au retour dans l'app, les nouveaux défis apparaissent sans recharger
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=null;classement()};
 $('form').onsubmit=proposer;$('stop').onclick=finir;$('logo').onclick=()=>{if(moi){$('menuMsg').textContent='';menu()}};
