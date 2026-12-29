@@ -334,6 +334,9 @@ h1{font-size:34px}h2{font-size:30px}h3{font-size:20px}
 #votes button{font-size:clamp(10.8px,3.35vw,16px);letter-spacing:-.03em;padding-inline:2px!important}#votes{gap:6px}
 .codeB strong{letter-spacing:.08em}#partA{font-size:17px}
 @media(max-width:350px){.club,.play .club,#trioHome .club{font-size:12.5px}}
+/* Même logo partout : le petit triangle de l'en-tête est celui de l'écran de démarrage */
+#tete .lp{display:none!important}#tete:not(.accueil) .lg{display:block!important}
+#tete:not(.accueil) #logo{gap:2px;letter-spacing:-.015em;font-size:17px}#tete:not(.accueil) #logo svg{width:32px}#tete:not(.accueil) #logo span{line-height:1;transform:translateY(5.5px)}
 </style>
 <script src="joueurs.js?v=8cf5bef4"></script>
 <script>
