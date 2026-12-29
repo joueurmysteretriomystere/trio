@@ -354,7 +354,7 @@ const P=RAW.split('\n').map((l,i)=>{
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
 // Niveau d'un trio : 100 % Ligue 1 si les trois clubs sont français, sinon selon le nombre de joueurs connus (les 883 premiers de la liste).
-const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % Ligue 1','Trois clubs français'],['2 clubs, 1 pays','Deux clubs et une nationalité']];
+const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % Ligue 1','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité']];
 const connus=t=>CONNUS.filter(p=>nb(p,t)>1),francais=t=>t.every(c=>FRANCE.includes(c));
 const avecPays=t=>t.some(c=>c>=PAYS),niveauDe=t=>{if(avecPays(t))return 4;if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
 const TRIOS=[[],[],[],[],TRIOS_PAYS.split(' ').map(x=>x.split('.').map(Number))];
@@ -581,7 +581,7 @@ const AIDES={
   duel:[
     [`${clubsA(['psg','fcb','mil'])}<strong class="gros">60 sec</strong>`,'Trois clubs, un chrono','Citez un maximum de joueurs passés par au moins deux des trois clubs. Plus le niveau est élevé, moins ils sont connus.'],
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
-    [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'2 clubs, 1 pays',"Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
+    [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'Copa Del Mundo',"Deux clubs et un pays. Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
     [`<ol class="aCt">${[['Vincent','75 %','▲','up'],['Karim','60 %','▼','dn'],['Zoé','50 %','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Chaque duel terminé compte. Classez les joueurs par % de victoires ou par total de points, au général ou par niveau. Il faut 10 duels joués pour entrer dans le classement par %.']],
   multi:[
@@ -601,7 +601,8 @@ $('aideX').onclick=()=>$('aide').close();$('aide').onclick=e=>{if(e.target===$('
 $('aideD').onclick=()=>ouvrirAide('duel');$('aideM').onclick=()=>ouvrirAide('multi');
 
 // ---------- Duel ----------
-const tri3=n=>n===4?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[['#1d4fb5','#e0243c'],['#a01c34','#f6b21f']].map(([a,b],i)=>{const x=11+i*22;return`<path d="M${x} 1.8L${x-9.3} 18H${x}z" fill="${a}"/><path d="M${x} 1.8L${x+9.3} 18H${x}z" fill="${b}"/>`}).join('')}<circle cx="55" cy="10" r="9" fill="#2b8fe6"/><path d="M48.2 5.6q2.2-3 5.6-3.4l1.6 1.6-1.4 2.2-2.2.6-.4 2.4-2 .4zM50.4 10.4l3.4.4 1.4 2.2-1.6 3.4-1 1.2q-2.2-2.6-2.4-4.4zM57.6 5.4l3.2-1.2q2.6 2.6 3 5.4l-1.4 3.6-2.2.8-1-2.8-2.2-1.4z" fill="#43c463"/></svg>`:n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
+const ORDRE=[0,1,2,4,3]; // ordre d'affichage des niveaux ; leurs numéros, eux, ne changent pas
+const tri3=n=>n===4?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="#ffe14a" stroke="#ffe14a" stroke-width="2" stroke-linejoin="round"/>`).join('')}<circle cx="55" cy="10" r="9" fill="#2b8fe6"/><path d="M48.2 5.6q2.2-3 5.6-3.4l1.6 1.6-1.4 2.2-2.2.6-.4 2.4-2 .4zM50.4 10.4l3.4.4 1.4 2.2-1.6 3.4-1 1.2q-2.2-2.6-2.4-4.4zM57.6 5.4l3.2-1.2q2.6 2.6 3 5.4l-1.4 3.6-2.2.8-1-2.8-2.2-1.4z" fill="#43c463"/></svg>`:n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
 let VUS=[]; // trios de mes 40 dernières parties, du plus récent au plus ancien
 const cleT=t=>[...t].sort((a,b)=>a-b).join();
 // Tire un trio au hasard en évitant les récents. S'il n'en reste aucun, les plus anciens redeviennent possibles.
@@ -785,7 +786,7 @@ function dessiner(){
   if(cle===vuA&&ici==='arene')return;vuA=cle;
   const Q=enQualif();$('codeT').textContent=Q?"Code de la qualif'":"Code de l'arène";$('bilanT').textContent=Q?"Classement de la qualif'":"Classement de l'arène";$('triB').children[1].textContent=Q?'Réponses par partie':'Points moyens';
   $('codeA').textContent=etat.code;$('manche').textContent=etat.manche>1?'Manche '+etat.manche:'';$('nbA').textContent=J.length+' / 8';$('bande').innerHTML=macarons(J);$('arene').classList.toggle('plein',J.length>4);
-  $('votes').innerHTML=TRIOS.map((_,i)=>{const n=J.filter(j=>j.vote===i).length;return`<button value="${i}" aria-pressed="${moiA.vote===i}"><span>${NIVEAUX[i][0]}</span><b aria-label="${n} vote${n>1?'s':''}">${n}</b></button>`}).join('');
+  $('votes').innerHTML=ORDRE.map(i=>{const n=J.filter(j=>j.vote===i).length;return`<button value="${i}" aria-pressed="${moiA.vote===i}"><span>${NIVEAUX[i][0]}</span><b aria-label="${n} vote${n>1?'s':''}">${n}</b></button>`}).join('');
   $('bilanA').hidden=!etat.bilan.length;const tA=triA==='moy'?'moy':'v';marquer('triB',tA);$('bilanL').innerHTML=bilanHTML(tA);
   $('go').hidden=!etat.chef;$('go').disabled=J.length<2||!votes;
   $('goMsg').textContent=etat.chef?(J.length<2?'Partagez le code : il faut au moins deux joueurs.':!votes?'Votez pour un niveau avant de lancer.':'Lancez quand tout le monde est là.'):`En attente du capitaine, ${chef.pseudo}.`;
@@ -933,7 +934,7 @@ $('legende').innerHTML=BADGES.map(b=>`<span>${badge(b[0])}${b[0]}</span>`).join(
 let tri='pct';try{if(localStorage.getItem('trio-tri')==='pts')tri='pts'}catch{}
 for(const b of document.querySelectorAll('#tri button'))b.onclick=()=>{tri=b.value;try{localStorage.setItem('trio-tri',tri)}catch{};classement()};
 let nivC=null; // niveau affiché dans le classement, null = tous
-$('nivC').innerHTML=['Tous',...NIVEAUX.map(n=>n[0])].map((n,i)=>`<button value="${i-1}">${n}</button>`).join('');
+$('nivC').innerHTML=[-1,...ORDRE].map(i=>`<button value="${i}">${i<0?'Tous':NIVEAUX[i][0]}</button>`).join('');
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
 let rangTout=false;
 // Version courte, six joueurs : les trois premiers, puis moi entre celui de devant et celui de derrière
@@ -965,7 +966,7 @@ $('histoTout').onclick=()=>{$('histoL').className='rang tout';$('histoTout').hid
 for(const l of['duelsL','histoL','defis'])$(l).onclick=e=>{const b=e.target.closest('button');if(b)ouvrir(b.dataset.id)};
 $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dataset.p)};
 const nouveau=c=>{$('menuMsg').textContent='';contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
-$('nivL').innerHTML=NIVEAUX.map((n,i)=>`<button value="${i}"><span>${n[0]}<small>${n[1]}</small></span>${tri3(i)}</button>`).join('');
+$('nivL').innerHTML=ORDRE.map(i=>`<button value="${i}"><span>${NIVEAUX[i][0]}<small>${NIVEAUX[i][1]}</small></span>${tri3(i)}</button>`).join('');
 $('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
 $('start').onclick=jouer;$('other').onclick=()=>{attendu=false;tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
 // Au retour dans l'app, les nouveaux défis apparaissent sans recharger
