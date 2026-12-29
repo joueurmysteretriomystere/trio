@@ -69,7 +69,7 @@ button:disabled{opacity:.6}
 .codeB{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);border-radius:10px;padding:12px 16px}.codeB div{font-weight:600;color:var(--soft)}.codeB strong{display:block;font:800 42px/1 "Space Grotesk",sans-serif;color:var(--go);letter-spacing:.12em}
 #manche{font:600 14px Inter,sans-serif;color:var(--soft)}
 #votes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}#votes button{flex-direction:column;justify-content:space-between;text-align:center;background:var(--deep);color:#fff;min-height:74px;padding:8px 4px;font-size:18px;line-height:1.05;gap:4px}#votes span{flex:1;display:grid;place-items:center}#votes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--go)}#votes b{color:var(--go);font-size:24px;line-height:1}
-#arene{--g:clamp(9px,calc((100svh - 520px)/6),36px)}#arene.plein{--g:clamp(6px,calc((100svh - 565px)/5),32px)}#arene h3{font-size:20px;line-height:1.1;margin:0 0 calc(var(--g)*-.4)}#arene .codeB{padding:8px 8px 8px 14px}#arene .codeB strong{font-size:34px}#arene .codeB div{font-size:14px;line-height:1.25}#partA{width:auto;flex:none;min-height:46px;padding:0 16px;font-size:20px}#bande{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0}#bande li{position:relative;width:25%;display:grid;justify-items:center;gap:5px;min-width:0}#bande b{width:54px;height:54px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:800 22px "Space Grotesk",sans-serif}#bande .chef b{background:var(--go)}#bande .loin{opacity:.45}#bande span{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.2;font-weight:600}#bande i{position:absolute;top:-3px;left:calc(50% + 13px);width:20px;height:20px;border-radius:50%;background:#3ddc84;color:#000;font:800 13px/20px Inter,sans-serif;text-align:center;box-shadow:0 0 0 3px #000}#goMsg{font-size:15px;line-height:1.2;margin:0}#go{min-height:50px}@media(max-height:600px){#arene.plein #bande{row-gap:6px}#arene.plein #bande b{width:42px;height:42px;font-size:18px}#arene.plein #votes button{min-height:62px;padding:6px 4px;gap:0}}.bas{display:flex;justify-content:space-between}
+#arene{--g:clamp(9px,calc((100svh - 520px)/6),36px)}#arene.plein{--g:clamp(6px,calc((100svh - 565px)/5),32px)}#arene h3{font-size:20px;line-height:1.1;margin:0 0 calc(var(--g)*-.4)}#arene .codeB{padding:8px 8px 8px 14px}#arene .codeB strong{font-size:34px}#arene .codeB div{font-size:14px;line-height:1.25}#partA{width:auto;flex:none;min-height:46px;padding:0 16px;font-size:20px}#bande{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0}#bande li{position:relative;width:25%;display:grid;justify-items:center;gap:5px;min-width:0}#bande b{width:54px;height:54px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font:800 22px "Space Grotesk",sans-serif}#bande .chef b{background:var(--go)}#bande .loin{opacity:.45}#bande span{max-width:100%;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.2;font-weight:600}#bande i{position:absolute;top:-3px;left:calc(50% + 13px);width:20px;height:20px;border-radius:50%;background:#3ddc84;color:#000;font:800 13px/20px Inter,sans-serif;text-align:center;box-shadow:0 0 0 3px #000}#goMsg{font-size:15px;line-height:1.2;margin:0}#go{min-height:50px}@media(max-height:600px){#arene.plein #bande{row-gap:6px}#arene.plein #bande b{width:42px;height:42px;font-size:18px}}.bas{display:flex;justify-content:space-between}
 #game.compte .top,#game.compte .bar{display:none}#game.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#game.compte .trio::before{width:190px}#game.compte .trio::after{display:none}
 #game.compte .trio strong{font:800 170px/1 "Space Grotesk",sans-serif;color:var(--go);animation:bat .9s ease-out}@keyframes bat{from{transform:scale(1.35);opacity:.2}35%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#game.compte .trio strong{animation:none}}
 .triA{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}.triA button{min-height:44px;padding:4px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a}.triA button[aria-pressed=true]{background:#333;color:#fff}.triA[hidden],#bilanA[hidden]{display:none}#bilanA{display:grid;gap:12px}#bilanA h3{margin:8px 0 0}#podR{color:var(--soft);font-size:15px;margin:-6px 0 0}#podR:empty{display:none}#podL li,#bilanL li{gap:10px}#podL li>b,#bilanL li>b{width:1.1em}
@@ -95,6 +95,7 @@ button:disabled{opacity:.6}
 #rank{gap:11px!important}#rangL{gap:5px!important}#rangL li{margin:0}#rangL .ligne{min-height:46px;padding:3px 14px}#rangL .ligne>b{font-size:25px}#rangL .nom{font-size:16px;line-height:1.2}#rangL small{line-height:1.2;font-size:13px}#rangL .ligne>strong{font-size:21px}#rangL li.trou{background:none!important;justify-content:center;color:#888;line-height:12px;height:12px;min-height:0;padding:0}#rangL li.sep{padding:4px 0 0}#rangPlus{min-height:30px;padding:0}#rangPlus[hidden]{display:none}
 #aideP{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}#aideP i{width:8px;height:8px;border-radius:50%;background:#444}#aideP .on{background:var(--go)}#aideOk{display:block;width:calc(100% - 48px);margin:0 24px}
 @media(max-width:350px){.aRo{gap:7px}.aCl svg{width:56px}.aEx{width:100%}}@media(max-height:600px){.aVi{height:150px}.aTe>div{height:104px}}
+#nivL{gap:9px!important}#rank #nivC button{min-height:40px}.aEx.un{margin-top:4px}.aEx.un li{padding:9px 14px}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -111,7 +112,7 @@ button:disabled{opacity:.6}
 #guess.bon{animation:bon .5s}#guess.non{animation:non .5s}@keyframes bon{0%{background:#3ecf72}}@keyframes non{0%{background:#ff5c5c}}
 #clubsFin{color:var(--soft);margin-top:-10px}#end .lien,#stop{justify-self:center}
 #tri{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}#tri button{min-height:44px;padding:6px;font:600 15px Inter,system-ui,sans-serif;background:none;color:#9a9a9a}#tri button[aria-pressed=true]{background:#333;color:#fff}
-#nivC{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:-4px}#nivC button{grid-column:span 2}#nivC button:nth-child(n+4){grid-column:span 3}#nivC button{min-height:44px;padding:4px 2px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a;border:1px solid #333}#nivC button[aria-pressed=true]{color:var(--go);border-color:var(--go)}
+#nivC{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:-4px}#nivC button{grid-column:span 2}#nivC button{min-height:44px;padding:4px 2px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a;border:1px solid #333}#nivC button[aria-pressed=true]{color:var(--go);border-color:var(--go)}
 /* Onglets */#tete:not(.accueil) nav button{font-size:15px!important}
 /* En-tête sobre, sur tous les écrans sauf l'accueil */
 #tete:not(.accueil){justify-items:start;gap:14px}
@@ -257,7 +258,7 @@ small{font-size:14px;color:var(--soft)}
   <div style="display:grid;gap:8px"><p id="nivMsg"></p><h2 id="title">Votre trio</h2>
   <p id="lead">Citez un maximum de joueurs passés par au moins deux de ces trois clubs.</p></div>
   <div class="trio" id="trioHome"></div>
-  <div class="rules"><div><b>60 sec</b>pour répondre</div><div><b>1 point</b>pour deux clubs</div><div><b>3 points</b>pour les trois clubs</div></div>
+  <div class="rules"><div><b>60 sec</b>pour répondre</div><div><b>1 point</b><span id="r1">pour deux clubs</span></div><div><b>3 points</b><span id="r3">pour les trois clubs</span></div></div>
   <div class="row"><button id="start">Lancer le chrono</button><button id="other" class="ghost">Changer de trio</button></div>
   <p id="homeMsg" role="status"></p>
   <button id="autreNiv" class="lien" style="justify-self:center">Changer de niveau</button>
@@ -326,21 +327,21 @@ h1{font-size:34px}h2{font-size:30px}h3{font-size:20px}
 .club,.play .club{font-weight:700;font-size:14px;letter-spacing:-.01em;line-height:1.2}#trioHome .club{font-size:15px}
 .club svg text{font-family:Inter,sans-serif;font-weight:800;font-size:27px;letter-spacing:-.03em}
 .found b{font-weight:700;font-size:16px}.found span{font-size:16px}
-#nivL button{font-size:21px;font-weight:700;min-height:88px}#nivL small{font:400 14px/1.45 Inter,sans-serif;letter-spacing:0;margin-top:3px}
+#nivL button{font-size:20px;font-weight:700;min-height:74px;padding:10px 18px}#nivL small{font:400 14px/1.45 Inter,sans-serif;letter-spacing:0;margin-top:3px}
 #tete nav button{font-weight:600;letter-spacing:-.01em;font-size:14px!important}
 #monCompte{font-family:Inter,sans-serif;font-weight:700;font-size:17px;letter-spacing:0}
 .lien{font-weight:600;font-size:16px}
 #tete nav button,h4{font-family:Inter,system-ui,sans-serif!important}
 #clock{font-variant-numeric:tabular-nums}
 .taux strong{font-size:clamp(42px,13.6vw,56px);white-space:nowrap}
-#votes button{font-size:clamp(10.8px,3.35vw,16px);letter-spacing:-.03em;padding-inline:2px!important}#votes{gap:6px}
+#votes{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-columns:auto;gap:6px}#votes button{grid-column:span 2;flex-direction:row;min-height:44px;padding:4px 8px!important;font-size:clamp(10.5px,3.25vw,15px);letter-spacing:-.025em;text-align:left;gap:3px}#votes button:nth-child(n+4){grid-column:span 3}#votes span{place-items:center start}#arene #votes b{font-size:20px}#arene{--g:clamp(8px,calc((100svh - 548px)/6),34px)}#arene.plein{--g:clamp(5px,calc((100svh - 592px)/5),30px)}
 .codeB strong{letter-spacing:.08em}#partA{font-size:17px}
 @media(max-width:350px){.club,.play .club,#trioHome .club{font-size:12.5px}}
 /* Même logo partout : le petit triangle de l'en-tête est celui de l'écran de démarrage */
 #tete .lp{display:none!important}#tete:not(.accueil) .lg{display:block!important}
 #tete:not(.accueil) #logo{gap:2px;letter-spacing:-.015em;font-size:17px}#tete:not(.accueil) #logo svg{width:32px}#tete:not(.accueil) #logo span{line-height:1;transform:translateY(5.5px)}
 </style>
-<script src="joueurs.js?v=8cf5bef4"></script>
+<script src="joueurs.js?v=b177fa12"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -353,10 +354,10 @@ const P=RAW.split('\n').map((l,i)=>{
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
 // Niveau d'un trio : 100 % Ligue 1 si les trois clubs sont français, sinon selon le nombre de joueurs connus (les 883 premiers de la liste).
-const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % Ligue 1','Trois clubs français']];
+const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % Ligue 1','Trois clubs français'],['2 clubs, 1 pays','Deux clubs et une nationalité']];
 const connus=t=>CONNUS.filter(p=>nb(p,t)>1),francais=t=>t.every(c=>FRANCE.includes(c));
-const niveauDe=t=>{if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
-const TRIOS=[[],[],[],[]];
+const avecPays=t=>t.some(c=>c>=PAYS),niveauDe=t=>{if(avecPays(t))return 4;if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
+const TRIOS=[[],[],[],[],TRIOS_PAYS.split(' ').map(x=>x.split('.').map(Number))];
 const chaque=(C,f)=>{for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++)for(let c=b+1;c<C.length;c++)f([C[a],C[b],C[c]])};
 const paires=([a,b,c],L)=>Math.min(...[[a,b],[b,c],[a,c]].map(([x,y])=>L.filter(p=>p.clubs.includes(x)&&p.clubs.includes(y)).length));
 chaque([...Array(EUROPE).keys()],t=>{if(francais(t))return;const k=connus(t);
@@ -376,7 +377,19 @@ function chercher(txt){
   return P.filter((p,i)=>d[i]<=max&&d[i]===best);
 }
 let uid=0;
+const DRAPEAUX={ // simplifiés, sur un carré de 100
+  fra:'<path fill="#1f3f96" d="M0 0h34v100H0z"/><path fill="#fff" d="M33 0h34v100H33z"/><path fill="#e1202f" d="M66 0h34v100H66z"/>',
+  ita:'<path fill="#118a43" d="M0 0h34v100H0z"/><path fill="#fff" d="M33 0h34v100H33z"/><path fill="#d3202f" d="M66 0h34v100H66z"/>',
+  esp:'<path fill="#c8102e" d="M0 0h100v100H0z"/><path fill="#ffc72c" d="M0 27h100v46H0z"/>',
+  por:'<path fill="#d3202f" d="M0 0h100v100H0z"/><path fill="#0b7a3b" d="M0 0h40v100H0z"/><circle cx="40" cy="50" r="17" fill="#ffd23f"/><path fill="#fff" stroke="#d3202f" stroke-width="4" d="M32 41h16v11q0 7-8 10q-8-3-8-10z"/>',
+  bre:'<path fill="#139a48" d="M0 0h100v100H0z"/><path fill="#ffdc02" d="M50 14L92 50L50 86L8 50z"/><circle cx="50" cy="50" r="18" fill="#1d3a8a"/><path d="M33 47q18-5 34 8" fill="none" stroke="#fff" stroke-width="4"/>',
+  arg:'<path fill="#75b5e4" d="M0 0h100v100H0z"/><path fill="#fff" d="M0 32h100v36H0z"/><circle cx="50" cy="50" r="10" fill="#f2b233"/>',
+  ned:'<path fill="#b81f32" d="M0 0h100v34H0z"/><path fill="#fff" d="M0 33h100v34H0z"/><path fill="#21468b" d="M0 66h100v34H0z"/>',
+  ang:'<path fill="#fff" d="M0 0h100v100H0z"/><path fill="#d3202f" d="M41 0h18v100H41zM0 41h100v18H0z"/>',
+  all:'<path fill="#151515" d="M0 0h100v34H0z"/><path fill="#d3202f" d="M0 33h100v34H0z"/><path fill="#ffce1f" d="M0 66h100v34H0z"/>'};
+function drapeau(c){const id='e'+uid++;return`<svg viewBox="0 0 100 120" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="60" r="44"/></clipPath><g clip-path="url(#${id})"><g transform="translate(4 14) scale(.92)">${DRAPEAUX[CLUBS[c][0]]}</g></g><circle cx="50" cy="60" r="44" fill="none" stroke="#fff" stroke-width="4"/></svg>`}
 function ecusson(c){
+  if(c>=PAYS)return drapeau(c);
   const[, ,sig,a,b,t,m]=CLUBS[c],id='e'+uid++,forme='M8 10Q50 -2 92 10V62Q92 96 50 116Q8 96 8 62Z';
   const f={uni:'',pal:`<rect x="34" width="32" height="120" fill="${b}"/>`,chef:`<rect width="100" height="32" fill="${b}"/>`,moitie:`<rect y="76" width="100" height="50" fill="${b}"/>`,
     biais:`<path d="M0 84L100 24V130H0Z" fill="${b}"/>`,raies:[8,40,72].map(x=>`<rect x="${x+8}" width="14" height="120" fill="${b}"/>`).join(''),bords:`<path d="M0 0H20V120H0ZM80 0H100V120H80Z" fill="${b}"/>`}[m];
@@ -568,6 +581,7 @@ const AIDES={
   duel:[
     [`${clubsA(['psg','fcb','mil'])}<strong class="gros">60 sec</strong>`,'Trois clubs, un chrono','Citez un maximum de joueurs passés par au moins deux des trois clubs. Plus le niveau est élevé, moins ils sont connus.'],
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
+    [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'2 clubs, 1 pays',"Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
     [`<ol class="aCt">${[['Vincent','75 %','▲','up'],['Karim','60 %','▼','dn'],['Zoé','50 %','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Chaque duel terminé compte. Classez les joueurs par % de victoires ou par total de points, au général ou par niveau. Il faut 10 duels joués pour entrer dans le classement par %.']],
   multi:[
@@ -587,12 +601,12 @@ $('aideX').onclick=()=>$('aide').close();$('aide').onclick=e=>{if(e.target===$('
 $('aideD').onclick=()=>ouvrirAide('duel');$('aideM').onclick=()=>ouvrirAide('multi');
 
 // ---------- Duel ----------
-const tri3=n=>n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
+const tri3=n=>n===4?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="#ffe14a" stroke="#ffe14a" stroke-width="2" stroke-linejoin="round"/>`).join('')}<g fill="none" stroke="#fff" stroke-width="1.7"><circle cx="55" cy="10.5" r="8"/><ellipse cx="55" cy="10.5" rx="3.4" ry="8"/><path d="M47 10.5h16"/></g></svg>`:n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
 let VUS=[]; // trios de mes 40 dernières parties, du plus récent au plus ancien
 const cleT=t=>[...t].sort((a,b)=>a-b).join();
 // Tire un trio au hasard en évitant les récents. S'il n'en reste aucun, les plus anciens redeviennent possibles.
 function tirerParmi(L,vus){
-  for(let n=vus.length;n>=0;n=n>4?n-5:n?0:-1){const s=new Set(vus.slice(0,n)),R=L.filter(t=>!s.has(cleT(t)));if(R.length)return[...R[Math.random()*R.length|0]].sort(()=>Math.random()-.5)}
+  for(let n=vus.length;n>=0;n=n>4?n-5:n?0:-1){const s=new Set(vus.slice(0,n)),R=L.filter(t=>!s.has(cleT(t)));if(R.length)return[...R[Math.random()*R.length|0]].sort(()=>Math.random()-.5).sort((a,b)=>(a>=PAYS)-(b>=PAYS))}
 }
 function tirer(){trio=tirerParmi(TRIOS[niv],trio?[cleT(trio),...VUS]:VUS)}
 let attendu=false; // un adversaire attend déjà sur ce trio
@@ -603,11 +617,16 @@ async function choisirTrio(){
   if(ici!=='niveau'||n!==niv)return;
   if(t?.length===3){trio=t;attendu=true}else tirer();accueil();
 }
+const consigne=t=>{ // « 2 clubs, 1 pays » a sa propre règle
+  if(!avecPays(t))return'Citez un maximum de joueurs passés par au moins deux de ces trois clubs.';
+  const[a,b]=t.filter(c=>c<PAYS).map(c=>CLUBS[c][1]),n=CLUBS[t.find(c=>c>=PAYS)][2];return`Citez des joueurs ${n} passés par ${a} ou ${b}, et tous ceux passés par ces deux clubs.`;
+},pasBon=t=>avecPays(t)?'ne compte pas pour ce trio':'pas deux de ces clubs';
 function accueil(){
+  $('r1').textContent=avecPays(trio)?'deux sur trois':'pour deux clubs';$('r3').textContent=avecPays(trio)?'les trois à la fois':'pour les trois clubs';
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
   $('trioHome').innerHTML=trioHTML(trio);$('other').hidden=!!defi;$('homeMsg').textContent='';
   $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio';
-  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+'Citez un maximum de joueurs passés par au moins deux de ces trois clubs. Une fois lancé, le duel ne peut pas être rejoué.';
+  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+consigne(trio)+' Une fois lancé, le duel ne peut pas être rejoué.';
   $('start').textContent=defi?'Relever le défi':'Lancer le chrono';vue('home');
 }
 async function ouvrir(id){
@@ -641,10 +660,10 @@ function proposer(e){
   deja.add(n0);
   const ok=r.filter(p=>val(p,trio)&&!found.includes(p.i)).sort((a,b)=>val(b,trio)-val(a,trio))[0];
   signal(!!ok);
-  if(ok){found.push(ok.i);const v=val(ok,trio),n=total(found,trio);$('pts').textContent=n;$('ptsw').textContent=n>1?'points':'point';$('list').insertAdjacentHTML('afterbegin',li(ok.i,trio));$('say').textContent=`${ok.nom} : +${v}${v===3?', les trois clubs !':''}`}
+  if(ok){found.push(ok.i);const v=val(ok,trio),n=total(found,trio);$('pts').textContent=n;$('ptsw').textContent=n>1?'points':'point';$('list').insertAdjacentHTML('afterbegin',li(ok.i,trio));$('say').textContent=`${ok.nom} : +${v}${v===3?avecPays(trio)?', le pays et les deux clubs !':', les trois clubs !':''}`}
   else if(r.some(p=>found.includes(p.i)))$('say').textContent='Déjà cité : '+r.find(p=>found.includes(p.i)).nom;
-  else if(r.length){refus.add(norm(r[0].nom));$('say').textContent=r[0].nom+' : pas deux de ces clubs'}
-  else{refus.add(n0.slice(0,40).trim());$('say').textContent=`« ${q} » : non trouvé pour deux de ces clubs`}
+  else if(r.length){refus.add(norm(r[0].nom));$('say').textContent=r[0].nom+' : '+pasBon(trio)}
+  else{refus.add(n0.slice(0,40).trim());$('say').textContent=`« ${q} » : non trouvé pour ce trio`}
 }
 async function finir(){
   if(!fin)return;clearInterval(tick);fin=0;if(partie==='apero'){$('guess').blur();$('say').className='';$('say').textContent='Enregistrement du score…';return finirApero()}$('guess').blur();$('say').className='';$('say').textContent='Enregistrement du score…';
@@ -894,7 +913,7 @@ $('qForm').onsubmit=e=>{
   $('qGuess').value=''; // mauvaise réponse : on retente tant qu'il reste du temps
   if(!x){qRefus.add(norm(q).slice(0,40).trim());return dire2('non',`« ${q} » : nom non reconnu, réessayez !`)}
   if(val(P[x.id],etat.trio))return dire2('non',nomJ(x.id)+' : déjà cité, réessayez !');
-  qRefus.add(norm(P[x.id].nom));dire2('non',nomJ(x.id)+' : pas deux de ces clubs, réessayez !');
+  qRefus.add(norm(P[x.id].nom));dire2('non',nomJ(x.id)+' : '+pasBon(etat.trio)+', réessayez !');
 };
 $('qQuitter').onclick=()=>$('quitterA').onclick();
 
