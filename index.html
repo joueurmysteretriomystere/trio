@@ -74,6 +74,10 @@ button:disabled{opacity:.6}
 #game.compte .trio strong{font:800 170px/1 "Space Grotesk",sans-serif;color:var(--go);animation:bat .9s ease-out}@keyframes bat{from{transform:scale(1.35);opacity:.2}35%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#game.compte .trio strong{animation:none}}
 .triA{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}.triA button{min-height:44px;padding:4px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a}.triA button[aria-pressed=true]{background:#333;color:#fff}.triA[hidden],#bilanA[hidden]{display:none}#bilanA{display:grid;gap:12px}#bilanA h3{margin:8px 0 0}#podR{color:var(--soft);font-size:15px;margin:-6px 0 0}#podR:empty{display:none}#podL li,#bilanL li{gap:10px}#podL li>b,#bilanL li>b{width:1.1em}
 #choix{display:grid;gap:12px;margin-top:-8px}#choix[hidden],#choixJ[hidden],#auSort[hidden],#auRang[hidden],#wa[hidden],#copy[hidden]{display:none}#choixJ{max-height:330px;overflow:auto}#choixJ strong{font:600 15px Inter,sans-serif;color:var(--go)}#choixMsg{text-align:center;color:var(--soft)}#choixMsg:empty{display:none}#defis li:has(.res){background:var(--deep)}#defis li .res{background:none;color:#fff}#defis li .res small{color:var(--soft)}
+#qualif .top{align-items:center;gap:12px}#qualif .top .big{font-size:52px}#qTour{margin:0;font-size:26px;line-height:1.1;overflow-wrap:anywhere}#qualif.moi #qTour{color:var(--go)}#qualif .bar i{background:#666}#qualif.moi .bar i{background:var(--go)}#qualif.moi.urgent .bar i{background:#ff5a5a}#qualif.moi.urgent #qClock{color:#ff5a5a}
+#qFile{list-style:none;margin:0;padding:3px 0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#qFile li{display:grid;justify-items:center;gap:3px;min-width:0}#qFile b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#000;font:700 14px Inter,sans-serif}#qFile .joue b{background:var(--go);box-shadow:0 0 0 2px #000,0 0 0 4px var(--go)}#qFile .out{opacity:.35}#qFile .out b{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}#qFile .out span{text-decoration:line-through}#qFile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.2}
+#qForm{display:flex;gap:8px}#qForm[hidden]{display:none}#qForm input{flex:1;min-width:0}#qForm button{flex:none;padding:0 14px;font-size:16px}#qForm button:disabled{background:#333;color:#aaa;opacity:1}#qSay{min-height:1.5em;font-weight:600;margin:0}#qSay.bon{color:#3ddc84}#qSay.non{color:#ff7a7a}#qList em{font-style:normal;color:var(--go)}.rang strong.petit{font-size:17px!important;white-space:nowrap}
+#qualif.compte .top,#qualif.compte .bar{display:none}#qualif.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#qualif.compte .trio::before{width:190px}#qualif.compte .trio::after{display:none}#qualif.compte .trio strong{font:700 170px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--go);animation:bat .9s ease-out}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -187,21 +191,33 @@ small{font-size:14px;color:var(--soft)}
 
 <section id="apero" hidden style="display:grid;gap:18px">
   <h2>Mode apéro</h2>
-  <p>Jouez à plusieurs, de 2 à 8, en même temps et chacun sur son téléphone. Ces parties ne comptent pas dans le classement.</p>
+  <div id="modes" class="triA" role="group" aria-label="Type de partie"><button value="arene">L'arène</button><button value="qualif">La qualif'</button></div>
+  <p id="modeP"></p>
+  <p style="color:var(--soft)">De 2 à 8 joueurs. Ne compte pas dans le classement général.</p>
   <button id="creer">Créer une arène</button>
   <div class="ou">ou</div>
   <form id="codeForm" novalidate><input id="codeIn" aria-label="Code de l'arène" placeholder="Code reçu" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Rejoindre</button></form>
   <p id="aperoMsg" role="status"></p>
 </section>
 <section id="arene" hidden style="display:grid;gap:var(--g)">
-  <div class="codeB"><div>Code de l'arène, <span id="nbA"></span><strong id="codeA"></strong></div><a class="btn" id="partA" target="_blank" rel="noopener" href="https://wa.me/">Inviter</a></div>
+  <div class="codeB"><div><span id="codeT">Code de l'arène</span>, <span id="nbA"></span><strong id="codeA"></strong></div><a class="btn" id="partA" target="_blank" rel="noopener" href="https://wa.me/">Inviter</a></div>
   <ul id="bande" aria-label="Joueurs présents"></ul>
   <h3>Votez pour le niveau <small id="manche"></small></h3>
   <div id="votes"></div>
   <p id="goMsg" role="status"></p>
   <button id="go">Lancer la partie</button>
-  <div class="bas"><button id="copA" class="lien">Copier le lien</button><button id="quitterA" class="lien">Quitter l'arène</button></div>
-  <div id="bilanA" hidden><h3>Classement de l'arène</h3><div id="triB" class="triA" role="group" aria-label="Classer par"><button value="v">Parties gagnées</button><button value="moy">Points moyens</button></div><ol class="rang" id="bilanL"></ol></div>
+  <div class="bas"><button id="copA" class="lien">Copier le lien</button><button id="quitterA" class="lien">Quitter la partie</button></div>
+  <div id="bilanA" hidden><h3 id="bilanT">Classement de l'arène</h3><div id="triB" class="triA" role="group" aria-label="Classer par"><button value="v">Parties gagnées</button><button value="moy">Points moyens</button></div><ol class="rang" id="bilanL"></ol></div>
+</section>
+<section id="qualif" class="play" hidden style="display:grid;gap:10px">
+  <div class="top"><h2 id="qTour" aria-live="assertive"></h2><span class="big" id="qClock">10</span></div>
+  <div class="bar"><i id="qFill"></i></div>
+  <ol id="qFile" aria-label="Ordre de passage"></ol>
+  <div class="trio" id="qTrio"></div>
+  <form id="qForm"><input id="qGuess" aria-label="Nom du joueur" placeholder="Nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send"><button id="qOk">Passer la balle</button></form>
+  <p id="qSay" role="status"></p>
+  <ul class="found" id="qList"></ul>
+  <button id="qQuitter" class="lien" style="justify-self:center">Quitter la partie</button>
 </section>
 <section id="podium" hidden style="display:grid;gap:16px">
   <h1 id="podT"></h1><p id="podC"></p>
@@ -212,7 +228,7 @@ small{font-size:14px;color:var(--soft)}
   <button id="rejouer">Nouvelle manche</button>
   <div id="podD"></div>
   <details id="miss2"><summary id="miss2T"></summary><ul class="found" id="miss2L"></ul></details>
-  <button id="quitterP" class="lien" style="justify-self:center">Quitter l'arène</button>
+  <button id="quitterP" class="lien" style="justify-self:center">Quitter la partie</button>
 </section>
 <section id="niveau" hidden style="display:grid;gap:16px">
   <h2 id="nivT"></h2><p id="nivP">Choisissez le niveau</p>
@@ -366,9 +382,9 @@ const oublier=()=>{attente=null;try{localStorage.removeItem('trio-defi')}catch{}
 let ici='niveau',avant='niveau';
 const vue=v=>{document.body.classList.remove('ouvre');
   const perso=v==='compte'||v==='reglages';if(perso&&!['compte','reglages'].includes(ici))avant=ici;ici=v;
-  for(const s of['auth','apero','arene','podium','niveau','home','game','end','rank','compte','reglages'])$(s).hidden=s!==v;
-  $('tete').hidden=v==='game'||perso;$('stop').hidden=partie==='apero';$('defis').hidden=v!=='niveau'||!!contre||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='auth'?'accueil':'';
-  $('menu').hidden=!moi||v==='auth';$('monCompte').hidden=!moi||v==='game';
+  for(const s of['auth','apero','qualif','arene','podium','niveau','home','game','end','rank','compte','reglages'])$(s).hidden=s!==v;
+  $('tete').hidden=v==='game'||v==='qualif'||perso;$('stop').hidden=partie==='apero';$('defis').hidden=v!=='niveau'||!!contre||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='auth'?'accueil':'';
+  $('menu').hidden=!moi||v==='auth';$('monCompte').hidden=!moi||v==='game'||v==='qualif';
   for(const[b,s]of[['tabDuel','home'],['tabRang','rank'],['tabApero','apero'],['monCompte',fiche?'':'compte']])v===s||(s==='home'&&v==='niveau')||(s==='apero'&&(v==='arene'||v==='podium'))?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
   scrollTo(0,0)};
 
@@ -604,29 +620,33 @@ const ERRA={'arene introuvable':"Ce code n'existe pas ou n'est plus valable.",'a
 const direA=x=>ERRA[x?.message]||dire();
 const garder=k=>{apero=k;try{k?sessionStorage.setItem('trio-arene',k):sessionStorage.removeItem('trio-arene')}catch{}};
 
+let modeA='arene';try{if(sessionStorage.getItem('trio-mode-apero')==='qualif')modeA='qualif'}catch{}
+const MODES={arene:["Tout le monde joue en même temps pendant 60 secondes, chacun sur son téléphone. Le meilleur score gagne.",'Créer une arène'],qualif:["Chacun son tour, 10 secondes pour citer un joueur passé par au moins deux des trois clubs. Une erreur, un joueur déjà cité ou le temps écoulé, et vous êtes éliminé. Le dernier en jeu gagne.","Créer une qualif'"]};
+function choisirMode(m){modeA=m;try{sessionStorage.setItem('trio-mode-apero',m)}catch{};marquer('modes',m);$('modeP').textContent=MODES[m][0];$('creer').textContent=MODES[m][1];$('aperoMsg').textContent=''}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b)choisirMode(b.value)};
 function ongletApero(){
   $('menuMsg').textContent='';if(apero&&etat)return montrer();
-  $('codeIn').value=invite||'';$('aperoMsg').textContent='';vue('apero');
+  choisirMode(modeA);$('codeIn').value=invite||'';vue('apero');
 }
 async function entrerArene(k){
   garder(k);oublierInvite();etat=null;ecart=null;partieVue=0;await sonder();
-  if(etat)montrer();else{garder(null);vue('apero');$('aperoMsg').textContent="Impossible d'entrer dans l'arène. Réessayez."}
-  clearInterval(sonde);sonde=setInterval(sonder,1500);
+  if(etat)montrer();else{garder(null);choisirMode(modeA);vue('apero');$('aperoMsg').textContent="Impossible d'entrer. Réessayez."}
+  clearInterval(sonde);let bat=0;sonde=setInterval(()=>{if(++bat%2===0||(enQualif()&&etat.debut&&!etat.fini))sonder()},700); // plus rapide quand la balle circule
 }
-$('creer').onclick=async()=>{$('creer').disabled=true;try{await entrerArene(await rpc('creer_apero'))}catch(x){$('aperoMsg').textContent=direA(x)}finally{$('creer').disabled=false}};
+$('creer').onclick=async()=>{$('creer').disabled=true;try{await entrerArene(await rpc(modeA==='qualif'?'creer_qualif':'creer_apero'))}catch(x){$('aperoMsg').textContent=direA(x)}finally{$('creer').disabled=false}};
 $('codeForm').onsubmit=async e=>{
   e.preventDefault();const k=$('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(k.length!==5)return $('aperoMsg').textContent='Le code contient 5 lettres ou chiffres.';
   try{await rpc('rejoindre_apero',{k});await entrerArene(k)}catch(x){oublierInvite();$('aperoMsg').textContent=direA(x)}
 };
-function sortirArene(){clearInterval(sonde);garder(null);etat=null;if(partie==='apero'&&ici==='game'){clearInterval(tick);fin=0}partie='duel'}
+function sortirArene(){clearInterval(sonde);clearInterval(qTick);garder(null);etat=null;if(partie==='apero'&&ici==='game'){clearInterval(tick);fin=0}partie='duel'}
 $('quitterA').onclick=$('quitterP').onclick=async()=>{const k=apero;sortirArene();ongletApero();try{await rpc('quitter_apero',{k})}catch{}};
 
 async function sonder(){
   if(!apero||occupe||(document.hidden&&etat))return;occupe=true;const k=apero;
   try{
     const t0=Date.now(),e=await rpc('etat_apero',{k}),t1=Date.now();if(k!==apero)return;
-    if(!e){sortirArene();if(['arene','podium'].includes(ici)){ongletApero();$('aperoMsg').textContent="Cette arène n'existe plus."}return}
+    if(!e){sortirArene();if(['arene','podium','qualif'].includes(ici)){ongletApero();$('aperoMsg').textContent="Cette partie n'existe plus."}return}
     const d=t1-t0,m={v:e.maintenant-(t0+t1)/2,d};if(!ecart||d<=ecart.d)ecart=m; // la mesure la plus rapide est la plus juste
     etat=e;suivre();
   }catch{}finally{occupe=false}
@@ -634,11 +654,18 @@ async function sonder(){
 const depart=()=>etat.debut-ecart.v;
 function suivre(){
   const enJeu=etat.debut&&!etat.fini,moiA=etat.joueurs.find(j=>j.moi);
+  if(enQualif()&&(enJeu||ici==='qualif')){
+    if(ici==='game'&&partie==='duel')return;
+    if(enJeu)return ici==='qualif'&&partieVue===etat.manche?dessinerQualif():ouvrirQualif();
+    if(qRefus.size){rpc('noter_refus',{t:etat.trio||trio,noms:[...qRefus]}).catch(()=>{});qRefus=new Set()}
+    return montrer();
+  }
   if(enJeu&&partieVue!==etat.manche&&!moiA.rendu&&Date.now()<depart()+58000&&!(ici==='game'&&partie==='duel'))return lancerPartieApero();
   if(ici==='arene'&&!etat.debut)dessiner();
   else if(ici==='podium'||(ici==='arene'&&etat.debut&&ici!=='game'))montrer();
 }
 function montrer(){
+  if(enQualif()&&etat.debut&&!etat.fini)return ouvrirQualif();
   if(etat.debut){dessinerPodium();if(ici!=='podium')vue('podium')}
   else{dessiner();if(ici!=='arene')vue('arene')}
 }
@@ -649,6 +676,7 @@ let vuA='';
 function dessiner(){
   const J=etat.joueurs,moiA=J.find(j=>j.moi),chef=J.find(j=>j.chef),votes=J.filter(j=>j.vote!=null).length,cle=JSON.stringify([J,etat.chef,etat.code,etat.bilan]);
   if(cle===vuA&&ici==='arene')return;vuA=cle;
+  const Q=enQualif();$('codeT').textContent=Q?"Code de la qualif'":"Code de l'arène";$('bilanT').textContent=Q?"Classement de la qualif'":"Classement de l'arène";$('triB').children[1].textContent=Q?'Réponses par partie':'Points moyens';
   $('codeA').textContent=etat.code;$('manche').textContent=etat.manche>1?'Manche '+etat.manche:'';$('nbA').textContent=J.length+' / 8';$('bande').innerHTML=macarons(J);$('arene').classList.toggle('plein',J.length>4);
   $('votes').innerHTML=TRIOS.map((_,i)=>{const n=J.filter(j=>j.vote===i).length;return`<button value="${i}" aria-pressed="${moiA.vote===i}"><span>${NIVEAUX[i][0]}</span><b aria-label="${n} vote${n>1?'s':''}">${n}</b></button>`}).join('');
   $('bilanA').hidden=!etat.bilan.length;const tA=triA==='moy'?'moy':'v';marquer('triB',tA);$('bilanL').innerHTML=bilanHTML(tA);
@@ -661,7 +689,7 @@ $('go').onclick=async()=>{$('go').disabled=true;
   try{await rpc('lancer_apero',{k:apero,trios:Object.fromEntries(TRIOS.map((L,i)=>[i,hasard(L)]))});await sonder()}catch(x){$('goMsg').textContent=direA(x);$('go').disabled=false}};
 const lienA=()=>ICI+'?apero='+etat.code;
 $('partA').onclick=()=>{};
-const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(`Mode apéro sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
+const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(enQualif()?`La qualif' sur Trio Mystère : 10 secondes chacun, un seul restera !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:`Mode apéro sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
 $('partA').addEventListener('pointerdown',majPartage);$('partA').addEventListener('focus',majPartage);
 $('copA').onclick=async()=>{try{await navigator.clipboard.writeText(lienA());$('copA').textContent='Lien copié'}catch{$('copA').textContent=lienA()}setTimeout(()=>$('copA').textContent='Copier le lien',3000)};
 
@@ -692,7 +720,7 @@ function bilanHTML(mode){
     return L.map(l=>({x:l.x,rang:L.findIndex(o=>o.c[0]===l.c[0]&&o.c[1]===l.c[1])+1}));
   },av=Object.fromEntries(rangs('j0','v0','p0').map(l=>[l.x.pseudo,l.rang]));
   return rangs('j','v','p').map(({x,rang})=>{const moy=virgule(x.p/x.j),g=x.v+(x.v>1?' gagnées':' gagnée');
-    return`<li class="${x.moi?'moi':''}"><b>${rang}</b>${evolution({pseudo:x.pseudo,duels:x.j0},rang,av)}<span>${esc(x.pseudo)}<small>${mode==='v'?`${moy} ${x.p/x.j>=2?'points':'point'} en moyenne`:`${g} sur ${x.j}`}</small></span><strong>${mode==='v'?`${x.v} / ${x.j}`:moy}</strong></li>`}).join('');
+    return`<li class="${x.moi?'moi':''}"><b>${rang}</b>${evolution({pseudo:x.pseudo,duels:x.j0},rang,av)}<span>${esc(x.pseudo)}<small>${mode==='v'?`${moy} ${enQualif()?x.p/x.j>=2?'réponses':'réponse':x.p/x.j>=2?'points':'point'} en moyenne`:`${g} sur ${x.j}`}</small></span><strong>${mode==='v'?`${x.v} / ${x.j}`:moy}</strong></li>`}).join('');
 }
 const REGLES={manche:'',v:'Parties gagnées sur parties jouées dans cette arène.',moy:'Points marqués par partie, en moyenne, dans cette arène.'};
 function choisirTri(e){const b=e.target.closest('button');if(!b)return;triA=b.value;try{sessionStorage.setItem('trio-tri-arene',triA)}catch{};vuP=vuA='';if(ici==='podium')dessinerPodium();else dessiner()}
@@ -702,13 +730,13 @@ let vuP='';
 function dessinerPodium(){
   const cle=JSON.stringify([etat.manche,etat.fini,etat.chef,etat.bilan,etat.joueurs.map(j=>[j.pseudo,j.rendu,j.score])]);if(cle===vuP&&ici==='podium')return;vuP=cle;
   const T=etat.trio,clubs=NIVEAUX[etat.niveau][0]+' : '+T.map(c=>CLUBS[c][1]).join(', ');$('podC').textContent=clubs;$('podD').hidden=$('miss2').hidden=!etat.fini;$('rejouer').hidden=!(etat.chef&&etat.fini);
-  $('triP').hidden=!etat.fini;$('triP').children[0].textContent='Manche '+etat.manche;marquer('triP',triA);$('podR').textContent=etat.fini?REGLES[triA]:'';
+  $('triP').hidden=!etat.fini;$('triP').children[0].textContent='Manche '+etat.manche;marquer('triP',triA);$('triP').children[2].textContent=enQualif()?'Réponses par partie':'Points moyens';$('podR').textContent=!etat.fini?'':!enQualif()?REGLES[triA]:triA==='v'?'Qualifs gagnées sur qualifs jouées.':triA==='moy'?'Bonnes réponses par partie, en moyenne.':'';
   $('podMsg').textContent=!etat.fini?'Les derniers scores arrivent…':etat.chef?'':'Le capitaine peut lancer une nouvelle manche.';
   if(!etat.fini){$('podT').textContent='Temps écoulé !';$('podL').innerHTML=etat.joueurs.map(j=>`<li class="${j.moi?'moi':''}"><span>${esc(j.pseudo)}</span><strong>${j.rendu?'Prêt':'…'}</strong></li>`).join('');return}
-  const J=[...etat.joueurs].sort((a,b)=>b.score-a.score),top=J.filter(j=>j.score===J[0].score);
-  $('podT').textContent=J[0].score===0?'Personne ne marque !':top.length>1?'Égalité en tête !':J[0].pseudo+' gagne la manche !';
-  $('podL').innerHTML=triA!=='manche'?bilanHTML(triA):J.map(j=>`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${j.rep.length} ${j.rep.length>1?'joueurs trouvés':'joueur trouvé'}</small></span><strong>${pts(j.score)}</strong></li>`).join('');
-  $('podD').innerHTML=J.map(j=>`<details><summary>Les réponses de ${esc(j.pseudo)}</summary><ul class="found">${j.rep.filter(i=>P[i]).map(i=>li(i,T)).join('')||'<li>Aucune réponse</li>'}</ul></details>`).join('');
+  const Q=enQualif(),mot=n=>n+(n>1?' réponses':' réponse'),J=[...etat.joueurs].sort((a,b)=>Q?a.rang-b.rang:b.score-a.score),top=J.filter(j=>j.score===J[0].score);
+  $('podT').textContent=Q?(J[0].moi?"Vous remportez la qualif'\u00a0!":J[0].pseudo+" remporte la qualif'\u00a0!"):J[0].score===0?'Personne ne marque !':top.length>1?'Égalité en tête !':J[0].pseudo+' gagne la manche !';
+  $('podL').innerHTML=triA!=='manche'?bilanHTML(triA):Q?J.map(j=>`<li class="${j.moi?'moi':''}"><b>${j.rang}</b><span>${esc(j.pseudo)}<small>${esc(pourquoi(j))}</small></span><strong class="petit">${mot(j.score)}</strong></li>`).join(''):J.map(j=>`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${j.rep.length} ${j.rep.length>1?'joueurs trouvés':'joueur trouvé'}</small></span><strong>${pts(j.score)}</strong></li>`).join('');
+  $('podD').innerHTML=J.map(j=>`<details><summary>Les réponses de ${esc(j.pseudo)}</summary><ul class="found">${j.rep.filter(i=>P[i]).map(i=>Q?li(i,T).replace(/<b>.*<\/b>/,''):li(i,T)).join('')||'<li>Aucune réponse</li>'}</ul></details>`).join('');
   const vus=new Set(J.flatMap(j=>j.rep)),m=P.filter(p=>val(p,T)&&!vus.has(p.i)).sort((x,y)=>val(y,T)-val(x,T));
   $('miss2T').textContent=`Voir d'autres réponses (${m.length} possibles)`;$('miss2L').innerHTML=m.slice(0,60).map(p=>li(p.i,T)).join('');
 }
@@ -716,10 +744,70 @@ $('rejouer').onclick=async()=>{$('rejouer').disabled=true;try{await rpc('rejouer
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&apero)sonder()});
 async function reprendreApero(){ // invitation reçue, ou page rechargée pendant une arène
   let k=null;try{k=sessionStorage.getItem('trio-arene')}catch{}
-  if(invite){const c=invite.toUpperCase();try{await rpc('rejoindre_apero',{k:c});await entrerArene(c)}catch(x){oublierInvite();vue('apero');$('aperoMsg').textContent=direA(x)}return true}
+  if(invite){const c=invite.toUpperCase();try{await rpc('rejoindre_apero',{k:c});await entrerArene(c)}catch(x){oublierInvite();choisirMode(modeA);vue('apero');$('aperoMsg').textContent=direA(x)}return true}
   if(k){await entrerArene(k);return !!etat}
   return false;
 }
+
+// ---------- La qualif' : chacun son tour, 10 secondes, on sort à la première erreur ----------
+let qTick=0,qEnvoye=-1,qCoup=-1,qTrioVu='',qRefus=new Set();
+const enQualif=()=>etat?.mode==='qualif',qMoi=()=>etat.joueurs.find(j=>j.moi);
+const initiales=p=>esc([...p.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase());
+const nomJ=i=>P[i]?P[i].nom:'Ce joueur';
+const pourquoi=j=>j.rang===1?'Dernier en jeu':j.raison==='temps'?'Temps écoulé':j.raison==='deja'?nomJ(j.faute)+', déjà cité':j.raison==='faux'?nomJ(j.faute)+', pas deux de ces clubs':'A quitté la partie';
+function ouvrirQualif(){
+  trio=etat.trio;partieVue=etat.manche;qEnvoye=qCoup=-1;qTrioVu='';qRefus=new Set();$('qGuess').value='';$('qSay').className='';$('qSay').textContent='';
+  if($('fete').open)$('fete').close();vue('qualif');dessinerQualif();$('qGuess').focus();clearInterval(qTick);qTick=setInterval(tempsQualif,100);tempsQualif();
+}
+function dessinerQualif(){
+  const J=etat.joueurs,m=qMoi(),tour=etat.tour===m.pseudo;
+  // file de passage : ceux qui jouent encore dans l'ordre, puis les éliminés
+  const vivants=etat.ordre.map(p=>J.find(j=>j.pseudo===p)).filter(Boolean),out=J.filter(j=>j.rang).sort((a,b)=>a.rang-b.rang);
+  $('qFile').innerHTML=vivants.map(j=>`<li class="${j.pseudo===etat.tour?'joue':''}"><b aria-hidden="true">${initiales(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span></li>`).join('')+out.map(j=>`<li class="out"><b aria-hidden="true">${initiales(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span></li>`).join('');
+  $('qForm').hidden=!!m.rang;$('qualif').classList.toggle('moi',tour);
+  $('qList').innerHTML=[...etat.cites].reverse().filter(c=>P[c.id]).map(c=>li(c.id,etat.trio).replace(/<b>.*<\/b>/,`<b>${esc(c.pseudo||'')}</b>`)).join('');
+  if(etat.coup!==qCoup){
+    const d=etat.dernier;if(d&&etat.coup>0){const soi=d.pseudo===m.pseudo;$('qSay').className=d.raison==='ok'?'bon':'non';
+      $('qSay').textContent=d.raison==='ok'?`${soi?'Bien joué':d.pseudo} : ${nomJ(d.id)}`:`${soi?'Vous êtes éliminé':d.pseudo+' est éliminé'} : ${pourquoi({raison:d.raison,faute:d.id}).replace(/^A quitté/,'a quitté').replace(/^Temps/,'temps')}`}
+    if(tour&&qCoup!==etat.coup)try{navigator.vibrate?.(150)}catch{}
+    qCoup=etat.coup;
+  }
+}
+function tempsQualif(){
+  if(!etat||ici!=='qualif')return clearInterval(qTick);
+  const n=Date.now(),av=etat.debut-ecart.v-n,t0=etat.tourDebut-ecart.v,m=qMoi(),tour=etat.tour===m.pseudo;
+  $('qualif').classList.toggle('compte',av>0);
+  const cle=av>0?'n'+Math.min(5,Math.ceil(av/1000)):etat.trio.join();
+  if(cle!==qTrioVu){qTrioVu=cle;$('qTrio').innerHTML=av>0?`<strong>${cle.slice(1)}</strong>`:trioHTML(etat.trio)}
+  if(av>0){$('qSay').textContent=`Niveau ${NIVEAUX[etat.niveau][0]}. ${tour?'Vous commencez !':etat.tour+' commence.'} Touchez le champ pour préparer votre clavier.`;return}
+  const decouverte=etat.coup===0&&n<t0,r=Math.min(10000,Math.max(0,t0+10000-n));
+  $('qClock').textContent=Math.ceil(r/1000);$('qFill').style.width=r/100+'%';$('qualif').classList.toggle('urgent',r<=3000);
+  $('qTour').textContent=decouverte?(tour?'Vous commencez…':etat.tour+' commence…'):tour?'À vous !':'Au tour de '+etat.tour;
+  if(decouverte){$('qSay').className='';$('qSay').textContent=`Découvrez le trio. Départ dans ${Math.ceil((t0-n)/1000)}…`}
+  else if(etat.coup===0&&$('qSay').textContent.startsWith('Découvrez'))$('qSay').textContent=''
+  $('qOk').disabled=!tour||decouverte||qEnvoye===etat.coup;
+  if(tour&&!decouverte&&r===0&&qEnvoye!==etat.coup){const x=lireQualif();envoyerQualif(x&&x.bon?x.id:null)} // une bonne réponse déjà écrite est envoyée au buzzer
+}
+// Réponse écrite : bonne, mauvaise, ou nom non reconnu (null)
+function lireQualif(){
+  const q=$('qGuess').value.trim();if(!q)return null;const r=chercher(q),pris=new Set(etat.cites.map(c=>c.id)),ok=r.filter(p=>val(p,etat.trio)).sort((a,b)=>val(b,etat.trio)-val(a,etat.trio)),libre=ok.find(p=>!pris.has(p.i));
+  return libre?{id:libre.i,bon:true}:ok.length?{id:ok[0].i}:r.some(p=>p.keys.has(norm(q)))?{id:r[0].i}:null; // une faute de frappe n'élimine pas
+}
+async function envoyerQualif(id){
+  const k=apero,c=etat.coup;qEnvoye=c;$('qGuess').value='';$('qOk').disabled=true;
+  if(id!=null&&!val(P[id],etat.trio))qRefus.add(norm(P[id].nom));
+  for(let n=0;n<3;n++)try{await rpc('repondre_qualif',{k,c,rep:id});break}catch{await new Promise(r=>setTimeout(r,500))}
+  if(k===apero){occupe=false;sonder()}
+}
+$('qForm').onsubmit=e=>{
+  e.preventDefault();$('qGuess').focus();if(!etat||!enQualif()||etat.fini)return;const q=$('qGuess').value.trim();if(!q)return;
+  const tour=etat.tour===qMoi().pseudo,dire2=(c,t)=>{$('qSay').className=c;$('qSay').textContent=t};
+  if(!tour||$('qOk').disabled)return tour?0:dire2('','Votre réponse est prête, attendez votre tour.');
+  const x=lireQualif();
+  if(!x){qRefus.add(norm(q).slice(0,40).trim());return dire2('non',`« ${q} » : nom non reconnu, corrigez vite !`)}
+  envoyerQualif(x.id);
+};
+$('qQuitter').onclick=()=>$('quitterA').onclick();
 
 // ---------- Classement ----------
 // Rangs vus à l'ouverture précédente. Recharger la page ne compte pas comme une nouvelle ouverture.
