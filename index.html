@@ -246,7 +246,7 @@ small{font-size:14px;color:var(--soft)}
   <p id="podMsg" role="status"></p>
   <button id="rejouer">Nouvelle manche</button>
   <div id="podD"></div>
-  <details id="miss2"><summary id="miss2T"></summary><ul class="found" id="miss2L"></ul></details>
+  <div id="miss2" class="manq"></div>
   <button id="quitterP" class="lien" style="justify-self:center">Quitter la partie</button>
 </section>
 <section id="niveau" hidden style="display:grid;gap:16px">
@@ -309,7 +309,7 @@ details .found{padding-bottom:14px}details li{padding:4px 0!important}
   <button id="copy" class="lien">Copier le lien</button>
   <p id="copied" role="status"></p>
   <div class="cols" id="lists"></div>
-  <details id="miss"><summary id="missT"></summary><ul class="found" id="missL"></ul></details>
+  <div id="miss" class="manq"></div>
   <button id="again" class="ghost">Jouer un nouveau trio</button>
 </section>
 <small id="note">Écussons dessinés pour le jeu, ce ne sont pas les logos officiels. Un joueur compte s'il a disputé au moins un match officiel avec l'équipe première, prêts compris. Liste établie avec Wikidata et Wikipédia, elle peut comporter des oublis.</small>
@@ -340,6 +340,8 @@ h1{font-size:34px}h2{font-size:30px}h3{font-size:20px}
 /* Même logo partout : le petit triangle de l'en-tête est celui de l'écran de démarrage */
 #tete .lp{display:none!important}#tete:not(.accueil) .lg{display:block!important}
 #tete:not(.accueil) #logo{gap:2px;letter-spacing:-.015em;font-size:17px}#tete:not(.accueil) #logo svg{width:32px}#tete:not(.accueil) #logo span{line-height:1;transform:translateY(5.5px)}
+.manq{display:grid;gap:10px}.manq:empty{display:none}.manq[hidden]{display:none}
+.manq h2{font-size:26px;margin-bottom:10px}
 </style>
 <script src="joueurs.js?v=b177fa12"></script>
 <script>
@@ -713,8 +715,28 @@ function bilan(d){
   const J=[[d.nom1,d.r1]];if(d.fini)J.push([d.nom2,d.r2]);
   $('lists').innerHTML=J.map(([n,r])=>`<div><h2>Les réponses de ${esc(n)}</h2><ul class="found">${r.filter(i=>P[i]).map(i=>li(i,trio)).join('')||'<li>Aucune réponse</li>'}</ul></div>`).join('');
   const vus=new Set(J.flatMap(j=>j[1])),m=P.filter(p=>val(p,trio)&&!vus.has(p.i)).sort((x,y)=>val(y,trio)-val(x,trio));
-  $('miss').open=false;$('missT').textContent=`Voir d'autres réponses (${m.length} possibles)`;$('missL').innerHTML=m.slice(0,60).map(p=>li(p.i,trio)).join('');
+  manquees('miss',m,trio,'d'+d.id,'duel');
   vue('end');
+}
+
+// ---------- Réponses manquées : 3 offertes, le reste derrière un bouton ----------
+// Le jour venu, la pub se branche ici et seulement ici : renvoyer false si le joueur l'abandonne,
+// true si elle est vue ou si aucune pub n'est disponible.
+const avantListe=async()=>true;
+let OUV=[];try{OUV=JSON.parse(localStorage.getItem('trio-listes'))||[]}catch{}
+function manquees(id,m,t,cle,lieu){
+  const B=$(id),reste=m.length-3,ligne=L=>L.map(p=>li(p.i,t)).join('');
+  if(!m.length){B.innerHTML='';return}
+  const dessiner=()=>{
+    const ouvert=reste<1||OUV.includes(cle);
+    B.innerHTML=`<h2>Vous auriez pu citer</h2><ul class="found">${ligne(ouvert?m:m.slice(0,3))}</ul>`+(ouvert?'':`<button class="ghost">Voir ${reste>1?`les ${reste} autres joueurs`:"l'autre joueur"}</button>`);
+    const b=B.querySelector('button');if(!b)return;
+    b.onclick=async()=>{b.disabled=true;let ok=true;try{ok=await avantListe()}catch{}
+      if(!ok){b.disabled=false;return}
+      if(!OUV.includes(cle)){OUV=[...OUV,cle].slice(-100);try{localStorage.setItem('trio-listes',JSON.stringify(OUV))}catch{};rpc('compter_liste',{l:lieu}).catch(()=>{})}
+      if(b.isConnected)dessiner()};
+  };
+  dessiner();
 }
 
 // ---------- Mode apéro : partie à plusieurs, jusqu'à 8 joueurs ----------
@@ -845,7 +867,7 @@ function dessinerPodium(){
   $('podL').innerHTML=triA!=='manche'?bilanHTML(triA):Q?J.map(j=>`<li class="${j.moi?'moi':''}"><b>${j.rang}</b><span>${esc(j.pseudo)}<small>${esc(pourquoi(j))}</small></span><strong class="petit">${mot(j.score)}</strong></li>`).join(''):J.map(j=>`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${j.rep.length} ${j.rep.length>1?'joueurs trouvés':'joueur trouvé'}</small></span><strong>${pts(j.score)}</strong></li>`).join('');
   $('podD').innerHTML=J.map(j=>`<details><summary>Les réponses de ${esc(j.pseudo)}</summary><ul class="found">${j.rep.filter(i=>P[i]).map(i=>Q?li(i,T).replace(/<b>.*<\/b>/,''):li(i,T)).join('')||'<li>Aucune réponse</li>'}</ul></details>`).join('');
   const vus=new Set(J.flatMap(j=>j.rep)),m=P.filter(p=>val(p,T)&&!vus.has(p.i)).sort((x,y)=>val(y,T)-val(x,T));
-  $('miss2T').textContent=`Voir d'autres réponses (${m.length} possibles)`;$('miss2L').innerHTML=m.slice(0,60).map(p=>li(p.i,T)).join('');
+  manquees('miss2',m,T,'a'+etat.code+etat.manche+T.join('-'),'multiplex');
 }
 $('rejouer').onclick=async()=>{$('rejouer').disabled=true;try{await rpc('rejouer_apero',{k:apero});await sonder();if(etat)montrer()}catch(x){$('podMsg').textContent=direA(x)}finally{$('rejouer').disabled=false}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&apero)sonder()});
