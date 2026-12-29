@@ -621,7 +621,7 @@ const direA=x=>ERRA[x?.message]||dire();
 const garder=k=>{apero=k;try{k?sessionStorage.setItem('trio-arene',k):sessionStorage.removeItem('trio-arene')}catch{}};
 
 let modeA='arene';try{if(sessionStorage.getItem('trio-mode-apero')==='qualif')modeA='qualif'}catch{}
-const MODES={arene:["Tout le monde joue en même temps pendant 60 secondes, chacun sur son téléphone. Le meilleur score gagne.",'Créer une arène'],qualif:["Chacun son tour, 10 secondes pour citer un joueur passé par au moins deux des trois clubs. Une erreur, un joueur déjà cité ou le temps écoulé, et vous êtes éliminé. Le dernier en jeu gagne.","Créer une qualif'"]};
+const MODES={arene:["Tout le monde joue en même temps pendant 60 secondes, chacun sur son téléphone. Le meilleur score gagne.",'Créer une arène'],qualif:["Chacun son tour, 10 secondes pour citer un joueur passé par au moins deux des trois clubs. Autant d'essais que vous voulez, mais sans bonne réponse à temps, vous êtes éliminé. Le dernier en jeu gagne.","Créer une qualif'"]};
 function choisirMode(m){modeA=m;try{sessionStorage.setItem('trio-mode-apero',m)}catch{};marquer('modes',m);$('modeP').textContent=MODES[m][0];$('creer').textContent=MODES[m][1];$('aperoMsg').textContent=''}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)choisirMode(b.value)};
 function ongletApero(){
@@ -749,12 +749,12 @@ async function reprendreApero(){ // invitation reçue, ou page rechargée pendan
   return false;
 }
 
-// ---------- La qualif' : chacun son tour, 10 secondes, on sort à la première erreur ----------
+// ---------- La qualif' : chacun son tour, 10 secondes, on sort quand le temps est écoulé ----------
 let qTick=0,qEnvoye=-1,qCoup=-1,qTrioVu='',qRefus=new Set();
 const enQualif=()=>etat?.mode==='qualif',qMoi=()=>etat.joueurs.find(j=>j.moi);
 const initiales=p=>esc([...p.replace(/[ _-]/g,'')].slice(0,2).join('').toUpperCase());
 const nomJ=i=>P[i]?P[i].nom:'Ce joueur';
-const pourquoi=j=>j.rang===1?'Dernier en jeu':j.raison==='temps'?'Temps écoulé':j.raison==='deja'?nomJ(j.faute)+', déjà cité':j.raison==='faux'?nomJ(j.faute)+', pas deux de ces clubs':'A quitté la partie';
+const pourquoi=j=>j.rang===1?'Dernier en jeu':j.raison==='parti'?'A quitté la partie':'Temps écoulé';
 function ouvrirQualif(){
   trio=etat.trio;partieVue=etat.manche;qEnvoye=qCoup=-1;qTrioVu='';qRefus=new Set();$('qGuess').value='';$('qSay').className='';$('qSay').textContent='';
   if($('fete').open)$('fete').close();vue('qualif');dessinerQualif();$('qGuess').focus();clearInterval(qTick);qTick=setInterval(tempsQualif,100);tempsQualif();
@@ -795,8 +795,8 @@ function lireQualif(){
 }
 async function envoyerQualif(id){
   const k=apero,c=etat.coup;qEnvoye=c;$('qGuess').value='';$('qOk').disabled=true;
-  if(id!=null&&!val(P[id],etat.trio))qRefus.add(norm(P[id].nom));
-  for(let n=0;n<3;n++)try{await rpc('repondre_qualif',{k,c,rep:id});break}catch{await new Promise(r=>setTimeout(r,500))}
+  let ok=false;for(let n=0;n<3&&!ok;n++)try{await rpc('repondre_qualif',{k,c,rep:id});ok=true}catch{await new Promise(r=>setTimeout(r,500))}
+  if(!ok&&id!=null)qEnvoye=-1;
   if(k===apero){occupe=false;sonder()}
 }
 $('qForm').onsubmit=e=>{
@@ -804,8 +804,11 @@ $('qForm').onsubmit=e=>{
   const tour=etat.tour===qMoi().pseudo,dire2=(c,t)=>{$('qSay').className=c;$('qSay').textContent=t};
   if(!tour||$('qOk').disabled)return tour?0:dire2('','Votre réponse est prête, attendez votre tour.');
   const x=lireQualif();
-  if(!x){qRefus.add(norm(q).slice(0,40).trim());return dire2('non',`« ${q} » : nom non reconnu, corrigez vite !`)}
-  envoyerQualif(x.id);
+  if(x?.bon)return envoyerQualif(x.id);
+  $('qGuess').value=''; // mauvaise réponse : on retente tant qu'il reste du temps
+  if(!x){qRefus.add(norm(q).slice(0,40).trim());return dire2('non',`« ${q} » : nom non reconnu, réessayez !`)}
+  if(val(P[x.id],etat.trio))return dire2('non',nomJ(x.id)+' : déjà cité, réessayez !');
+  qRefus.add(norm(P[x.id].nom));dire2('non',nomJ(x.id)+' : pas deux de ces clubs, réessayez !');
 };
 $('qQuitter').onclick=()=>$('quitterA').onclick();
 
