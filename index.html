@@ -73,7 +73,7 @@ button:disabled{opacity:.6}
 #game.compte .top,#game.compte .bar{display:none}#game.compte .trio{display:grid;grid-template-columns:1fr;place-items:center;height:250px;padding:0}#game.compte .trio::before{width:190px}#game.compte .trio::after{display:none}
 #game.compte .trio strong{font:800 170px/1 "Space Grotesk",sans-serif;color:var(--go);animation:bat .9s ease-out}@keyframes bat{from{transform:scale(1.35);opacity:.2}35%{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){#game.compte .trio strong{animation:none}}
 .triA{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}.triA button{min-height:44px;padding:4px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a}.triA button[aria-pressed=true]{background:#333;color:#fff}.triA[hidden],#bilanA[hidden]{display:none}#bilanA{display:grid;gap:12px}#bilanA h3{margin:8px 0 0}#podR{color:var(--soft);font-size:15px;margin:-6px 0 0}#podR:empty{display:none}#podL li,#bilanL li{gap:10px}#podL li>b,#bilanL li>b{width:1.1em}
-#choix{display:grid;gap:12px;margin-top:-8px}#choix[hidden],#choixJ[hidden],#auSort[hidden]{display:none}#choixJ{max-height:330px;overflow:auto}#choixJ strong{font:600 15px Inter,sans-serif;color:var(--go)}#choixMsg{text-align:center;color:var(--soft)}#choixMsg:empty{display:none}#defis li:has(.res){background:var(--deep)}#defis li .res{background:none;color:#fff}#defis li .res small{color:var(--soft)}
+#choix{display:grid;gap:12px;margin-top:-8px}#choix[hidden],#choixJ[hidden],#auSort[hidden],#auRang[hidden],#wa[hidden],#copy[hidden]{display:none}#choixJ{max-height:330px;overflow:auto}#choixJ strong{font:600 15px Inter,sans-serif;color:var(--go)}#choixMsg{text-align:center;color:var(--soft)}#choixMsg:empty{display:none}#defis li:has(.res){background:var(--deep)}#defis li .res{background:none;color:#fff}#defis li .res small{color:var(--soft)}
 #podC{color:var(--soft);margin-top:-8px}#podD{display:grid;gap:8px}
 #nivL{display:grid;gap:10px}#nivL button{justify-content:space-between;text-align:left;background:var(--deep);color:#fff;min-height:84px;padding:14px 18px;font-size:28px}#nivL small{display:block;font:400 15px/1.4 Inter,sans-serif;color:var(--soft)}#nivL button:active{background:#333}
 .tri3{flex:none}#nivMsg{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--go)}
@@ -514,7 +514,7 @@ async function ouvrir(id){
   trio=d.trio;
   if(d.fini&&d.role===1)rpc('vu_duel',{k:d.id}).catch(()=>{});
   if(d.fini||d.role===1){if(d.id!==duel)attendu=false;return bilan(d)}
-  if(d.role===0&&!d.pour_moi&&!d.nom2){nouveau();$('menuMsg').textContent='Ce duel est réservé à '+d.cible+'.';return}
+  if(d.role===0&&!d.pour_moi&&!d.nom2){nouveau();$('menuMsg').textContent=d.cible?'Ce duel est réservé à '+d.cible+'.':"Ce duel n'est plus disponible.";return}
   if(d.role===2||d.nom2){nouveau();$('menuMsg').textContent=d.role===2?'Partie interrompue : le résultat sera visible dans une minute et demie dans vos duels.':'Ce duel a déjà été relevé par '+d.nom2+'.';return}
   attendu=false;defi=d;accueil();
 }
@@ -554,9 +554,12 @@ async function finir(){
 }
 // Après la partie : ami sur WhatsApp, joueur du classement ou adversaire aléatoire
 function choixAdversaire(d){
-  const libre=!d.fini&&d.role===1&&!d.cible&&!d.nom2;$('choix').hidden=!libre;$('choixJ').hidden=true;$('choixJ').innerHTML='';$('choixMsg').textContent='';if(!libre)return;
-  $('auSort').hidden=d.hasard;$('auSort').disabled=$('auRang').disabled=false;$('auSort').textContent=attendu?"Affronter l'adversaire qui attend":'Adversaire aléatoire';$('auRang').setAttribute('aria-expanded',false);
+  const libre=!d.fini&&d.role===1&&!d.cible&&!d.nom2;$('choix').hidden=!libre;$('wa').hidden=$('copy').hidden=!!d.hasard;$('wa').onclick=null;$('choixJ').hidden=true;$('choixJ').innerHTML='';$('choixMsg').textContent='';if(!libre)return;
+  $('auSort').hidden=$('auRang').hidden=d.hasard||d.ami;$('auSort').disabled=$('auRang').disabled=false;$('auSort').textContent=attendu?"Affronter l'adversaire qui attend":'Adversaire aléatoire';$('auRang').setAttribute('aria-expanded',false);
   if(d.hasard)$('choixMsg').textContent="Recherche lancée. Vous affronterez le prochain joueur qui cherche un adversaire sur ce trio. Le résultat s'affichera à l'ouverture du jeu.";
+  // Un seul choix possible : inviter un ami retire les deux autres, le lien reste pour le renvoyer
+  const inviter=()=>{if(d.ami)return;d.ami=true;$('auSort').hidden=$('auRang').hidden=$('choixJ').hidden=true;$('choixMsg').textContent='';rpc('choisir_ami',{k:d.id}).catch(()=>{})};
+  $('wa').onclick=inviter;const copier=$('copy').onclick;$('copy').onclick=()=>{inviter();return copier()};
   const refaire=async id=>{const n=await rpc('voir_duel',{k:id});if(n&&ici==='end'){attendu=false;bilan(n);if(n.fini)verifierBadge()}else if(!n)throw 0};
   const rate=x=>{$('auSort').disabled=$('auRang').disabled=false;$('choixMsg').textContent=x?.message==='defi deja envoye'?'Ce joueur a déjà un défi de votre part en attente.':x?.message==='duel indisponible'?"Ce duel vient d'être relevé. Rouvrez-le depuis le classement.":dire()};
   $('auSort').onclick=async()=>{$('auSort').disabled=$('auRang').disabled=true;$('choixMsg').textContent='Recherche…';try{await refaire(await rpc('chercher_adversaire',{k:d.id})||d.id)}catch(x){rate(x)}};
