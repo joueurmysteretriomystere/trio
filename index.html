@@ -474,7 +474,7 @@ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{ // setTimeout : évite un blo
   if(ev==='PASSWORD_RECOVERY'){recup=true;connecte=s?.user.id;return ecranAuth('nouveau')}
   if(recup)return;
   if(s){if(connecte!==s.user.id){connecte=s.user.id;entrer()}}
-  else{connecte=null;moi=null;for(const p in PHOTOS)delete PHOTOS[p];clearInterval(tick);sortirArene();ecranAuth(ev==='SIGNED_OUT'?'connexion':'inscription')}
+  else{connecte=null;moi=null;VUS=[];for(const p in PHOTOS)delete PHOTOS[p];clearInterval(tick);sortirArene();ecranAuth(ev==='SIGNED_OUT'?'connexion':'inscription')}
 },0));
 
 // Badges : nombre de victoires, nom, couleur claire, couleur foncée. Les trois derniers sont taillés comme des pierres.
@@ -540,11 +540,18 @@ $('suppr').onclick=async()=>{
 
 // ---------- Duel ----------
 const tri3=n=>n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
-function tirer(){const av=trio&&[...trio].sort((a,b)=>a-b).join();const L=TRIOS[niv];let t;do t=L[Math.random()*L.length|0];while(t.join()===av);trio=[...t].sort(()=>Math.random()-.5)}
+let VUS=[]; // trios de mes 40 dernières parties, du plus récent au plus ancien
+const cleT=t=>[...t].sort((a,b)=>a-b).join();
+// Tire un trio au hasard en évitant les récents. S'il n'en reste aucun, les plus anciens redeviennent possibles.
+function tirerParmi(L,vus){
+  for(let n=vus.length;n>=0;n=n>4?n-5:n?0:-1){const s=new Set(vus.slice(0,n)),R=L.filter(t=>!s.has(cleT(t)));if(R.length)return[...R[Math.random()*R.length|0]].sort(()=>Math.random()-.5)}
+}
+function tirer(){trio=tirerParmi(TRIOS[niv],trio?[cleT(trio),...VUS]:VUS)}
 let attendu=false; // un adversaire attend déjà sur ce trio
 async function choisirTrio(){
   attendu=false;const n=niv;let t=null;
-  if(!contre)t=await Promise.race([rpc('trio_ouvert',{niv}).catch(()=>null),new Promise(r=>setTimeout(r,1500))]);
+  const vite=p=>Promise.race([p.catch(()=>null),new Promise(r=>setTimeout(r,1500))]);let V;
+  [t,V]=await Promise.all([contre?null:vite(rpc('trio_ouvert',{niv})),vite(rpc('trios_recents'))]);if(V)VUS=V;
   if(ici!=='niveau'||n!==niv)return;
   if(t?.length===3){trio=t;attendu=true}else tirer();accueil();
 }
@@ -717,8 +724,7 @@ function dessiner(){
 }
 $('votes').onclick=async e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('votes').children)x.setAttribute('aria-pressed',x===b);try{await rpc('voter_apero',{k:apero,n:+b.value})}catch(x){$('goMsg').textContent=direA(x)}sonder()};
 $('go').onclick=async()=>{$('go').disabled=true;
-  const hasard=L=>[...L[Math.random()*L.length|0]].sort(()=>Math.random()-.5);
-  try{await rpc('lancer_apero',{k:apero,trios:Object.fromEntries(TRIOS.map((L,i)=>[i,hasard(L)]))});await sonder()}catch(x){$('goMsg').textContent=direA(x);$('go').disabled=false}};
+  try{const V=await rpc('trios_recents',{k:apero}).catch(()=>[])||[];await rpc('lancer_apero',{k:apero,trios:Object.fromEntries(TRIOS.map((L,i)=>[i,tirerParmi(L,V)]))});await sonder()}catch(x){$('goMsg').textContent=direA(x);$('go').disabled=false}};
 const lienA=()=>ICI+'?apero='+etat.code;
 $('partA').onclick=()=>{};
 const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(enQualif()?`La qualif' sur Trio Mystère : 10 secondes chacun, un seul restera !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:`Mode apéro sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
