@@ -63,7 +63,7 @@ input{width:100%;min-height:52px;font:600 18px Inter,sans-serif;border:0;border-
 .ligne{width:100%;display:flex;gap:14px;background:none;color:#fff;text-align:left;font-family:Inter,sans-serif;padding:12px 16px}
 button:disabled{opacity:.6}
 #tete nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#modeX{display:grid}#modeX p{text-wrap:balance;grid-area:1/1;margin:0;visibility:hidden}#modeX p.ici{visibility:visible}#codeForm{display:flex;gap:8px}#codeIn{text-transform:uppercase;font:600 24px Inter,sans-serif;text-align:center}#codeIn::placeholder{font-size:17px;text-transform:none}#codeForm button{flex:none}
+#trioHome .club svg{width:56px;height:auto}#trioHome{padding-top:12px;padding-bottom:10px}#trioHome::before{width:96px}#modeX{display:grid}#modeX p{text-wrap:balance;grid-area:1/1;margin:0;visibility:hidden}#modeX p.ici{visibility:visible}#codeForm{display:flex;gap:8px}#codeIn{text-transform:uppercase;font:600 24px Inter,sans-serif;text-align:center}#codeIn::placeholder{font-size:17px;text-transform:none}#codeForm button{flex:none}
 #aperoMsg,#goMsg,#podMsg{font-weight:600;text-align:center}#aperoMsg:empty,#podMsg:empty{display:none}
 .ou{display:flex;align-items:center;gap:14px;color:var(--soft)}.ou::before,.ou::after{content:"";flex:1;border-top:1px solid #333}
 .codeB{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);border-radius:10px;padding:12px 16px}.codeB div{font-weight:600;color:var(--soft)}.codeB strong{display:block;font:800 42px/1 "Space Grotesk",sans-serif;color:var(--go);letter-spacing:.12em}
@@ -274,7 +274,7 @@ small{font-size:14px;color:var(--soft)}
   <p id="lead">Citez un maximum de joueurs passés par au moins deux de ces trois clubs.</p></div>
   <div class="trio" id="trioHome"></div>
   <div class="rules"><div><b>60 sec</b>pour répondre</div><div><b>1 point</b><span id="r1">pour deux clubs</span></div><div><b>3 points</b><span id="r3">pour les trois clubs</span></div></div>
-  <div class="row"><button id="start">Lancer le chrono</button><button id="other" class="ghost">Changer de trio</button></div>
+  <div class="row"><button id="start">Lancer le chrono</button></div>
   <p id="homeMsg" role="status"></p>
   <button id="autreNiv" class="lien" style="justify-self:center">Changer de niveau</button>
 </section>
@@ -677,16 +677,14 @@ async function choisirTrio(){
   if(ici!=='niveau'||n!==niv)return;
   if(t?.length===3){trio=t;attendu=true}else tirer();accueil();
 }
-const consigne=t=>{ // « 2 clubs, 1 pays » a sa propre règle
-  if(!avecPays(t))return'Citez un maximum de joueurs passés par au moins deux de ces trois clubs.';
-  const[a,b]=t.filter(c=>c<PAYS).map(c=>CLUBS[c][1]),n=CLUBS[t.find(c=>c>=PAYS)][2];return`Citez des joueurs ${n} passés par ${a} ou ${b}, et tous ceux passés par ces deux clubs.`;
-},pasBon=t=>avecPays(t)?'ne compte pas pour ce trio':'pas deux de ces clubs';
+const consigne=t=>`${avecPays(t)?'Citez des joueurs qui réunissent au moins deux des trois : deux clubs et un pays':'Citez un maximum de joueurs passés par au moins deux des trois clubs'}. Ils s'affichent au départ du chrono.`,pasBon=t=>avecPays(t)?'ne compte pas pour ce trio':'pas deux de ces clubs';
+const mystere=()=>`<div class="club">${blason('?','#2b2b2b','#2b2b2b','#ffe14a','uni')}Mystère</div>`.repeat(3); // les clubs ne se découvrent qu'au départ du chrono, pour les deux joueurs
 function accueil(){
   $('r1').textContent=avecPays(trio)?'deux sur trois':'pour deux clubs';$('r3').textContent=avecPays(trio)?'les trois à la fois':'pour les trois clubs';
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
-  $('trioHome').innerHTML=defi?`<div class="club">${blason('?','#2b2b2b','#2b2b2b','#ffe14a','uni')}Mystère</div>`.repeat(3):trioHTML(trio);$('other').hidden=!!defi;$('homeMsg').textContent='';
-  $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio';
-  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. ${avecPays(trio)?'Citez des joueurs qui réunissent au moins deux des trois mystères : deux clubs et un pays':'Citez un maximum de joueurs passés par au moins deux des trois clubs mystère'}. Ils s'affichent au lancement du chrono.`:consigne(trio))+' Une fois lancé, le duel ne peut pas être rejoué.';
+  $('trioHome').innerHTML=mystere();$('homeMsg').textContent='';
+  $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio mystère';
+  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+consigne(trio)+' Un seul essai.';
   $('start').textContent=defi?'Relever le défi':'Lancer le chrono';vue('home');
 }
 async function ouvrir(id){
@@ -701,11 +699,11 @@ async function ouvrir(id){
   attendu=false;defi=d;accueil();
 }
 async function jouer(){
-  $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=trioHTML(trio);$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
+  $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=mystere();$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
   fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus();
   try{if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
   catch(x){accueil();$('homeMsg').textContent=x?.message==='chemin ferme'?"Débloquez d'abord ce chemin pour y lancer un duel.":x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
-  $('say').textContent="C'est parti !";fin=Date.now()+60000;clearInterval(tick);tick=setInterval(temps,200);temps();
+  $('trioGame').innerHTML=trioHTML(trio);$('say').textContent="C'est parti !";fin=Date.now()+60000;clearInterval(tick);tick=setInterval(temps,200);temps();
 }
 function temps(){
   const r=Math.max(0,fin-Date.now()),s=Math.ceil(r/1000);
@@ -1128,7 +1126,7 @@ $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dat
 const nouveau=c=>{$('menuMsg').textContent='';contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez le niveau';$('nivP').hidden=!contre;vue('niveau')};
 dessinerNiv();
 $('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;ferme(niv)?ouvrirAchat(niv):choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
-$('start').onclick=jouer;$('other').onclick=()=>{attendu=false;tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
+$('start').onclick=jouer;$('again').onclick=menu;$('tabDuel').onclick=menu;
 // Au retour dans l'app, les nouveaux défis apparaissent sans recharger
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=null;rangTout=false;$('amiMsg').textContent='';ouvrirRang()};
 // Glisser le doigt de côté pour changer d'onglet. Pas pendant un trio, une partie ou une arène, pour ne rien perdre.
