@@ -63,7 +63,7 @@ input{width:100%;min-height:52px;font:600 18px Inter,sans-serif;border:0;border-
 .ligne{width:100%;display:flex;gap:14px;background:none;color:#fff;text-align:left;font-family:Inter,sans-serif;padding:12px 16px}
 button:disabled{opacity:.6}
 #tete nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#trioHome .club svg{width:56px;height:auto}#trioHome{padding-top:12px;padding-bottom:10px}#trioHome::before{width:96px}#versAdmin[hidden],#admM:empty{display:none}#admM{font-weight:600;margin:0}#admN{font:600 16px Inter,sans-serif;color:var(--soft);margin-left:6px}#admL li{padding:0;display:block}#admL small{overflow-wrap:anywhere}.admD{display:grid;gap:10px;padding:0 16px 16px}.admD p{margin:0;font-size:15px}.admD button{min-height:46px;font-size:16px}.admD .don{background:#1d5c37;color:#fff}.admD .rouge{background:#b3261e;color:#fff}#modeX{display:grid}#modeX p{text-wrap:balance;grid-area:1/1;margin:0;visibility:hidden}#modeX p.ici{visibility:visible}#codeForm{display:flex;gap:8px}#codeIn{text-transform:uppercase;font:600 24px Inter,sans-serif;text-align:center}#codeIn::placeholder{font-size:17px;text-transform:none}#codeForm button{flex:none}
+#trioHome .club svg{width:56px;height:auto}#trioHome{padding-top:12px;padding-bottom:10px}#trioHome::before{width:96px}#versAdmin[hidden],#admM:empty{display:none}#admM{font-weight:600;margin:0}#admN{font:600 16px Inter,sans-serif;color:var(--soft);margin-left:6px}#admL li{padding:0;display:block}#admL small{overflow-wrap:anywhere}.admD{display:grid;gap:10px;padding:0 16px 16px}.admD p{margin:0;font-size:15px}.admD button{min-height:46px;font-size:16px}.admD .don{background:#1d5c37;color:#fff}.admD .rouge{background:#b3261e;color:#fff}#quiz.clav:not([hidden]){position:fixed;z-index:5;top:var(--vt);left:0;right:0;height:var(--vh);max-width:720px;margin:auto;box-sizing:border-box;padding:8px 16px;background:#000;display:flex!important;flex-direction:column;gap:7px!important;overflow:hidden}#quiz.clav>*{flex:none}#quiz.clav .top{align-items:center;min-height:32px}#quiz.clav .top>div{display:flex;align-items:baseline;gap:10px}#quiz.clav #zTitre{font-size:20px}#quiz.clav .big{font-size:32px}#quiz.clav .bar{height:6px}#quiz.clav #zForm :is(input,button){min-height:46px;height:46px;padding-top:0;padding-bottom:0}#quiz.clav #zSay{min-height:1.3em;line-height:1.3;font-size:15px;margin:0}#quiz.clav #zClubs{flex:1 1 0;min-height:0;height:auto;overflow-y:auto;gap:6px;scrollbar-width:none}#quiz.clav #zClubs li:not(.n){font-size:15px}#quiz.clav #zClubs li.neuf{font-size:19px}#quiz.clav #zClubs li.neuf svg{width:30px}#quiz.clav #zClubs li.n{font-size:min(120px,calc(var(--vh)*.28))}#quiz.clav #zQuitter,#quiz.clav.fin #zClubs{display:none}#quiz.clav #zJ{flex-wrap:nowrap;gap:4px;justify-content:center;padding-top:6px}#quiz.clav #zJ li{width:auto;flex:0 1 56px}#quiz.clav #zJ b{width:32px;height:32px;font-size:12px}#quiz.clav #zJ span{font-size:11px;line-height:1.2}#quiz.clav #zJ em{left:calc(50% + 4px);font-size:10.5px;padding:0 5px}#quiz.clav.fin #zFin{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:5px}#quiz.clav #zNom{font-size:22px}#quiz.clav #zRang{flex:1 1 0;min-height:0;overflow-y:auto;gap:3px;align-content:start}#quiz.clav #zRang li{min-height:34px;padding:2px 12px;margin:0}#quiz.clav #zRang li>span{font-size:15px;line-height:1.1}#quiz.clav #zRang small{font-size:11.5px;line-height:1.15}#quiz.clav #zRang :is(li>b,strong){font-size:18px}#quiz.bas #zJ span{display:none}#quiz.bas #zClubs{gap:4px}#quiz.bas #zClubs li:not(.n){font-size:13px;padding:3px 8px 3px 5px;gap:5px}#quiz.bas #zClubs li:not(.n) svg{width:17px}#quiz.bas #zClubs li.neuf{font-size:15px}#modeX{display:grid}#modeX p{text-wrap:balance;grid-area:1/1;margin:0;visibility:hidden}#modeX p.ici{visibility:visible}#codeForm{display:flex;gap:8px}#codeIn{text-transform:uppercase;font:600 24px Inter,sans-serif;text-align:center}#codeIn::placeholder{font-size:17px;text-transform:none}#codeForm button{flex:none}
 #aperoMsg,#goMsg,#podMsg{font-weight:600;text-align:center}#aperoMsg:empty,#podMsg:empty{display:none}
 .ou{display:flex;align-items:center;gap:14px;color:var(--soft)}.ou::before,.ou::after{content:"";flex:1;border-top:1px solid #333}
 .codeB{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);border-radius:10px;padding:12px 16px}.codeB div{font-weight:600;color:var(--soft)}.codeB strong{display:block;font:800 42px/1 "Space Grotesk",sans-serif;color:var(--go);letter-spacing:.12em}
@@ -972,16 +972,16 @@ const enQuiz=()=>etat?.mode==='quiz',secs=ms=>(Math.max(0,ms)/1000).toLocaleStri
 let zTick=0,zN=0,zVu='',zTrouve=false,zEnvoi=false,zFinVue='';
 function ouvrirQuiz(){
   partieVue=etat.manche;zN=0;zVu=zFinVue='';if($('fete').open)$('fete').close();
-  $('zGuess').value='';vue('quiz');dessinerQuiz();$('zGuess').focus();clearInterval(zTick);zTick=setInterval(tempsQuiz,100);tempsQuiz();
+  $('zGuess').value='';vue('quiz');rangerClavier();dessinerQuiz();$('zGuess').focus();clearInterval(zTick);zTick=setInterval(tempsQuiz,100);tempsQuiz();
 }
 function dessinerQuiz(){
   const z=etat.quiz,m=etat.joueurs.find(j=>j.moi);if(!z)return;
-  if(z.n!==zN){zN=z.n;zVu=zFinVue='';zTrouve=zEnvoi=false;$('zClubs').innerHTML='';$('zGuess').value='';$('zSay').className='';$('zSay').textContent='';$('zNum').textContent=`Joueur ${z.n} / ${z.total}`}
+  if(z.n!==zN){zN=z.n;zVu=zFinVue='';zTrouve=zEnvoi=false;$('zClubs').innerHTML='';$('zClubs').scrollTop=0;$('zGuess').value='';$('zSay').className='';$('zSay').textContent='';$('zNum').textContent=`Joueur ${z.n} / ${z.total}`}
   const k=z.trouve.findIndex(t=>t.pseudo===m.pseudo);
   if(k>=0&&!z.fin){zTrouve=true;$('zSay').className='bon';$('zSay').textContent=`Trouvé en ${secs(z.trouve[k].ms)} ! ${ordinal(k+1)}${z.trouve[k].pts?', +'+pts(z.trouve[k].pts):''}`}
   $('zJ').innerHTML=etat.joueurs.map(j=>{const t=z.trouve.findIndex(x=>x.pseudo===j.pseudo);return`<li class="${t>=0?'ok':''}"><b aria-hidden="true" data-mac="${esc(j.pseudo)}">${rond(j.pseudo)}</b><span>${j.moi?'Vous':esc(j.pseudo)}</span>${t>=0?`<em>${ordinal(t+1)}</em>`:''}</li>`}).join('');
   $('quiz').classList.toggle('fin',!!z.fin);if(z.fin)$('quiz').classList.remove('urgent');
-  if(z.fin){const cle=z.n+'-'+z.fin;if(cle!==zFinVue){zFinVue=cle;resultatQuiz(z)}}
+  if(z.fin){const cle=z.n+'-'+z.fin;if(cle!==zFinVue){zFinVue=cle;resultatQuiz(z);voirMoi()}}
 }
 function rangsQuiz(z,c){const L=[...z.totaux].sort((a,b)=>b[c]-a[c]||a.pseudo.localeCompare(b.pseudo));return L.map(l=>({...l,rang:L.findIndex(o=>o[c]===l[c])+1}))}
 function resultatQuiz(z){ // le nom, puis le classement provisoire avec les flèches
@@ -997,10 +997,20 @@ function tempsQuiz(){
   if(av>0){const s=String(Math.min(5,Math.ceil(av/1000)));if(zVu!==s){zVu=s;$('zClubs').innerHTML=`<li class="n">${s}</li>`}$('zSay').textContent='Un joueur se cache derrière ses clubs. Touchez le champ pour préparer votre clavier.';return}
   if(z.fin){const r=Math.max(0,Math.ceil((z.fin+8000-n)/1000));$('zClock').textContent=r;$('zTitre').textContent=z.n<z.total?'Joueur suivant':'Résultat final';$('zFill').style.width=Math.min(100,Math.max(0,(z.fin+8000-n)/80))+'%';return}
   const vus=Math.max(0,Math.min(C.length,Math.floor(t/2000)+1)),cle=z.n+':'+vus,reste=C.length*2000+8000-t,dernier=t>=C.length*2000;
-  if(cle!==zVu){zVu=cle;$('zClubs').className=vus>5?'serre':'';$('zClubs').innerHTML=vus?C.slice(0,vus).map((c,i)=>`<li${i===vus-1?' class="neuf"':''}>${ecuNom(c)}<span>${esc(c)}</span></li>`).join(''):'';if(!zTrouve&&vus===1&&$('zSay').textContent.startsWith('Un joueur'))$('zSay').textContent=''}
+  if(cle!==zVu){zVu=cle;$('zClubs').className=vus>5?'serre':'';$('zClubs').innerHTML=vus?C.slice(0,vus).map((c,i)=>`<li${i===vus-1?' class="neuf"':''}>${ecuNom(c)}<span>${esc(c)}</span></li>`).join(''):'';$('zClubs').scrollTop=9999;if(!zTrouve&&vus===1&&$('zSay').textContent.startsWith('Un joueur'))$('zSay').textContent=''}
   $('zTitre').textContent=zTrouve?'Bien joué !':'Qui est-ce ?';$('zClock').textContent=dernier?Math.max(0,Math.ceil(reste/1000)):'';$('zFill').style.width=dernier?Math.max(0,reste/80)+'%':'100%';$('quiz').classList.toggle('urgent',dernier&&reste<=3000&&!zTrouve);
   if(reste<=0&&!zTrouve&&!zEnvoi&&$('zGuess').value.trim())essaiQuiz(true); // une bonne réponse déjà écrite part au buzzer
 }
+// Clavier ouvert : le quiz se range dans la partie de l'écran encore visible
+let vvMax={};
+function rangerClavier(){
+  const v=window.visualViewport;if(!v||v.scale>1.05)return;const w=Math.round(v.width);vvMax[w]=Math.max(vvMax[w]||0,v.height);
+  const q=$('quiz'),o=!q.hidden&&vvMax[w]-v.height>140,avantC=q.classList.contains('clav');
+  q.classList.toggle('clav',o);q.classList.toggle('bas',o&&v.height<350);if(o){q.style.setProperty('--vh',v.height+'px');q.style.setProperty('--vt',v.offsetTop+'px')}
+  if(o!==avantC)voirMoi();
+}
+function voirMoi(){if(!$('quiz').classList.contains('clav'))return;$('zClubs').scrollTop=9999;const l=$('zRang').querySelector('.moi'),f=$('zRang');if(l)f.scrollTop=l.offsetTop-f.offsetTop-(f.clientHeight-l.offsetHeight)/2}
+if(window.visualViewport)for(const e of['resize','scroll'])visualViewport.addEventListener(e,rangerClavier);
 async function essaiQuiz(buzzer){
   const q=$('zGuess').value.trim(),z=etat?.quiz;if(!q||!z||z.fin||zTrouve||zEnvoi||Date.now()+ecart.v<z.debut)return;
   const r=chercher(q),dire2=(c,t)=>{$('zSay').className=c;$('zSay').textContent=t};
