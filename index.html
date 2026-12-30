@@ -595,7 +595,7 @@ $('monCompte').onclick=()=>{
 function listerDuels(){ // en bas de mon profil : les cinq derniers, puis tout
   rpc('mes_duels').then(D=>{if(fiche)return;
     $('mesDuels').hidden=!D.length;$('duelsL').className='rang';$('duelsTout').hidden=D.length<6;$('duelsTout').textContent=`Voir tous mes duels (${D.length})`;
-    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":d.libere?'de votre choix':'d\'un ami')}<small>${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('')}).catch(()=>{});
+    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":d.libere?'de votre choix':'d\'un ami')}<small>${d.recu?NIVEAUX[niveauDe(d.trio)][0]:d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('')}).catch(()=>{});
 }
 async function ouvrirFiche(pseudo){
   const soi=pseudo===moi;fiche=soi?null:pseudo;
@@ -684,9 +684,9 @@ const consigne=t=>{ // « 2 clubs, 1 pays » a sa propre règle
 function accueil(){
   $('r1').textContent=avecPays(trio)?'deux sur trois':'pour deux clubs';$('r3').textContent=avecPays(trio)?'les trois à la fois':'pour les trois clubs';
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
-  $('trioHome').innerHTML=trioHTML(trio);$('other').hidden=!!defi;$('homeMsg').textContent='';
+  $('trioHome').innerHTML=defi?`<div class="club">${blason('?','#2b2b2b','#2b2b2b','#ffe14a','uni')}Mystère</div>`.repeat(3):trioHTML(trio);$('other').hidden=!!defi;$('homeMsg').textContent='';
   $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio';
-  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+consigne(trio)+' Une fois lancé, le duel ne peut pas être rejoué.';
+  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. ${avecPays(trio)?'Citez des joueurs qui réunissent au moins deux des trois mystères : deux clubs et un pays':'Citez un maximum de joueurs passés par au moins deux des trois clubs mystère'}. Ils s'affichent au lancement du chrono.`:consigne(trio))+' Une fois lancé, le duel ne peut pas être rejoué.';
   $('start').textContent=defi?'Relever le défi':'Lancer le chrono';vue('home');
 }
 async function ouvrir(id){
@@ -761,7 +761,7 @@ function bilan(d){
   }else{
     $('verdict').textContent=d.s1?`${pts(d.s1)}, ${d.r1.length} ${d.r1.length>1?'joueurs trouvés':'joueur trouvé'}`:'Aucun point cette fois';
     $('board').innerHTML=bloc(d.nom1,d.s1,true)+bloc(d.nom2?d.nom2+' joue en ce moment':d.cible||'Adversaire','?');
-    msg=`${d.nom1} te défie à Trio Mystère !\nNiveau ${NIVEAUX[niveauDe(trio)][0]}\n${clubs} : ${pts(d.s1)} en 60 secondes. À toi de faire mieux :`;$('wa').textContent=d.cible?'Prévenir '+d.cible+' sur WhatsApp':'Défier un ami sur WhatsApp';
+    const n=niveauDe(trio);msg=`${d.nom1} te défie à Trio Mystère !\nChemin : ${NIVEAUX[n][0]}${n<3?` (${NIVEAUX[n][1].toLowerCase()})`:''}\nRelève le défi :`;$('wa').textContent=d.cible?'Prévenir '+d.cible+' sur WhatsApp':'Défier un ami sur WhatsApp';
   }
   const url=lien(d.id);$('wa').href='https://wa.me/?text='+encodeURIComponent(msg+'\n'+url);
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copied').textContent='Lien copié.'}catch{$('copied').textContent=url}};$('copied').textContent=!d.fini&&d.cible?d.cible+" verra votre défi sur son écran d'accueil.":'';
