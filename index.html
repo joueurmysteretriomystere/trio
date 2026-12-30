@@ -1010,9 +1010,9 @@ function tempsQuiz(){
   if(av>0){const s=String(Math.min(5,Math.ceil(av/1000)));if(zVu!==s){zVu=s;$('zClubs').innerHTML=`<li class="n">${s}</li>`}$('zSay').textContent=z.n>1?'Un joueur arrive…':'Un joueur se cache derrière ses clubs. Touchez le champ pour préparer votre clavier.';return}
   if(z.fin&&z.n<z.total){$('zClock').textContent='';$('zTitre').textContent='Résultat';dessinerPret(z);return}
   if(z.fin){const r=Math.max(0,Math.ceil((z.fin+8000-n)/1000));$('zClock').textContent=r;$('zTitre').textContent='Résultat final';$('zFill').style.width=Math.min(100,Math.max(0,(z.fin+8000-n)/80))+'%';return}
-  const vus=Math.max(0,Math.min(C.length,Math.floor(t/2000)+1)),cle=z.n+':'+vus,reste=C.length*2000+8000-t,dernier=t>=C.length*2000;
+  const vus=Math.max(0,Math.min(C.length,Math.floor(t/2000)+1)),cle=z.n+':'+vus,reste=C.length*2000+10000-t,dernier=t>=C.length*2000;
   if(cle!==zVu){zVu=cle;$('zClubs').className=vus>5?'serre':'';$('zClubs').innerHTML=vus?C.slice(0,vus).map((c,i)=>`<li${i===vus-1?' class="neuf"':''}>${ecuNom(c)}<span>${esc(c)}</span></li>`).join(''):'';$('zClubs').scrollTop=9999;if(!zTrouve&&vus===1&&$('zSay').textContent.startsWith('Un joueur'))$('zSay').textContent=''}
-  $('zTitre').textContent=zTrouve?'Bien joué !':'Qui est-ce ?';$('zClock').textContent=dernier?Math.max(0,Math.ceil(reste/1000)):'';$('zFill').style.width=dernier?Math.max(0,reste/80)+'%':'100%';$('quiz').classList.toggle('urgent',dernier&&reste<=3000&&!zTrouve);
+  $('zTitre').textContent=zTrouve?'Bien joué !':'Qui est-ce ?';$('zClock').textContent=dernier?Math.max(0,Math.ceil(reste/1000)):'';$('zFill').style.width=dernier?Math.max(0,reste/100)+'%':'100%';$('quiz').classList.toggle('urgent',dernier&&reste<=3000&&!zTrouve);
   if(reste<=0&&!zTrouve&&!zEnvoi&&$('zGuess').value.trim())essaiQuiz(true); // une bonne réponse déjà écrite part au buzzer
 }
 // Clavier ouvert : le quiz se range dans la partie de l'écran encore visible
