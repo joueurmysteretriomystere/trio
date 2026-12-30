@@ -63,7 +63,7 @@ input{width:100%;min-height:52px;font:600 18px Inter,sans-serif;border:0;border-
 .ligne{width:100%;display:flex;gap:14px;background:none;color:#fff;text-align:left;font-family:Inter,sans-serif;padding:12px 16px}
 button:disabled{opacity:.6}
 #tete nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#codeForm{display:flex;gap:8px}#codeIn{text-transform:uppercase;font:600 24px Inter,sans-serif;text-align:center}#codeIn::placeholder{font-size:17px;text-transform:none}#codeForm button{flex:none}
+#modeX{display:grid}#modeX p{text-wrap:balance;grid-area:1/1;margin:0;visibility:hidden}#modeX p.ici{visibility:visible}#codeForm{display:flex;gap:8px}#codeIn{text-transform:uppercase;font:600 24px Inter,sans-serif;text-align:center}#codeIn::placeholder{font-size:17px;text-transform:none}#codeForm button{flex:none}
 #aperoMsg,#goMsg,#podMsg{font-weight:600;text-align:center}#aperoMsg:empty,#podMsg:empty{display:none}
 .ou{display:flex;align-items:center;gap:14px;color:var(--soft)}.ou::before,.ou::after{content:"";flex:1;border-top:1px solid #333}
 .codeB{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);border-radius:10px;padding:12px 16px}.codeB div{font-weight:600;color:var(--soft)}.codeB strong{display:block;font:800 42px/1 "Space Grotesk",sans-serif;color:var(--go);letter-spacing:.12em}
@@ -215,6 +215,7 @@ small{font-size:14px;color:var(--soft)}
 <section id="apero" hidden style="display:grid;gap:18px">
   <h2>Multiplex</h2>
   <div id="modes" class="triA" role="group" aria-label="Type de partie"><button value="arene">L'arène</button><button value="qualif">La qualif'</button><button value="quiz">Carrière quiz</button></div>
+  <div id="modeX" aria-live="polite"><p data-m="arene">Tous sur le même trio : 60 secondes pour citer le plus de joueurs possible. Pour s'affronter tous en même temps.</p><p data-m="qualif">Chacun son tour, 10 secondes pour citer un joueur du trio, sinon vous êtes éliminé. Pour ceux qui aiment la pression.</p><p data-m="quiz">Dix joueurs à deviner d'après leurs clubs, de plus en plus difficiles. Pour tester votre culture foot.</p></div>
   <button id="creer">Créer une arène</button>
   <div class="ou">ou</div>
   <form id="codeForm" novalidate><input id="codeIn" aria-label="Code de l'arène" placeholder="Code reçu" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Rejoindre</button></form>
@@ -806,7 +807,7 @@ const garder=k=>{apero=k;try{k?sessionStorage.setItem('trio-arene',k):sessionSto
 
 let modeA='arene';const MODES={arene:'Créer une arène',qualif:"Créer une qualif'",quiz:'Créer un quiz'},CREER={arene:'creer_apero',qualif:'creer_qualif',quiz:'creer_quiz'};
 try{const m=sessionStorage.getItem('trio-mode-apero');if(MODES[m])modeA=m}catch{}
-function choisirMode(m){modeA=m;try{sessionStorage.setItem('trio-mode-apero',m)}catch{};marquer('modes',m);$('creer').textContent=MODES[m];$('aperoMsg').textContent=''}
+function choisirMode(m){modeA=m;try{sessionStorage.setItem('trio-mode-apero',m)}catch{};marquer('modes',m);$('creer').textContent=MODES[m];for(const p of $('modeX').children)p.classList.toggle('ici',p.dataset.m===m);$('aperoMsg').textContent=''}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)choisirMode(b.value)};
 function ongletApero(){
   $('menuMsg').textContent='';if(apero&&etat)return montrer();
