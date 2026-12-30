@@ -645,7 +645,7 @@ const AIDES={
     [`<div class="aRo">${mac('VI','or')}${mac('KA')}${mac('ZO')}${mac('TO')}</div><strong class="gros code">ABC23</strong>`,'Réunissez vos amis','De 2 à 8 joueurs, chacun sur son téléphone. Partagez le code et votez pour le niveau. Le capitaine lance la partie.'],
     [`<div class="aTe">${[8,5,11].map((n,i)=>`<div class="${i===2?'or':''}"><small>0:42</small><strong>${n}</strong></div>`).join('')}</div>`,"L'arène",'Tout le monde joue le même trio en même temps, pendant 60 secondes. Le meilleur score gagne. Le Multiplex ne compte pas dans le classement général.'],
     [`<div class="aRo">${mac('VI','out')}${mac('KA','or')}${mac('ZO')}</div><strong class="gros">10 sec</strong>`,"La qualif'","Chacun son tour, 10 secondes pour une bonne réponse, avec autant d'essais que vous voulez. Sinon, vous êtes éliminé. Le dernier en jeu gagne."],
-    [`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière quiz',"Dix joueurs à deviner. Leurs clubs apparaissent un par un, dans l'ordre. Le plus rapide marque 2 points, le suivant 1. À partir de six joueurs : 3, 2 et 1."]]};
+    [`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière quiz',"Dix joueurs à deviner, de plus en plus difficiles. Leurs clubs apparaissent un par un. Le plus rapide marque 2 points, le suivant 1. À partir de six joueurs : 3, 2 et 1."]]};
 let aideN=0,aideT=3;
 function ouvrirAide(q){
   aideT=AIDES[q].length;
