@@ -769,7 +769,7 @@ Kevin Strootman:rom om ned
 Adem Ljajić:rom int
 Radja Nainggolan:rom int
 Michel Bastos:ol lil rom bre
-Mapou Yanga-Mbiwa/yanga mbiwa:rom ol mon fra
+Mapou Yanga-Mbiwa/yanga mbiwa/yanga/mapou:rom ol mon fra
 Iago Falque:tot rom juv esp
 Diego Perotti:sev rom arg
 Federico Fazio:sev tot rom arg
