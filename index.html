@@ -642,7 +642,7 @@ $('suppr').onclick=async()=>{
 };
 
 // ---------- Gestion des joueurs : visible du seul compte administrateur, et la base refuse tous les autres ----------
-const GESTES=false; // cadeaux et suppression : à activer une fois les fonctions posées dans la base
+const GESTES=true;
 let admL=[],admA=null,admS='',admT=0;
 const jourA=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'jamais';
 $('versAdmin').onclick=()=>{$('admQ').value='';admA=null;admL=[];$('admL').innerHTML='';vue('admin');listerAdmin()};
