@@ -91,7 +91,6 @@ button:disabled{opacity:.6}
 .aDu{display:flex;align-items:center;gap:20px}.aDu>div{display:grid;justify-items:center;gap:10px}.aDu strong,.aTe strong{font:700 46px/1 "Space Grotesk",sans-serif}.aDu .or strong,.aTe .or strong{color:var(--go)}.aDu em{font-style:normal;color:var(--soft)}
 .aTe{display:flex;gap:14px}.aTe>div{width:68px;height:122px;border:2px solid #777;border-radius:13px;display:grid;place-content:center;justify-items:center;gap:8px}.aTe .or{border-color:var(--go)}.aTe small{color:var(--soft)}
 .aCt{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:min(270px,64vw)}.aCt li{display:flex;align-items:center;gap:10px;background:#1c1c1c;border-radius:10px;padding:8px 14px;font-weight:600;text-align:left}.aCt span{flex:1}.aCt b,.aCt strong{font-family:"Space Grotesk",sans-serif;font-weight:700}.aCt i{font-style:normal;font-size:13px;width:14px;text-align:center;color:#9a9a9a}.aCt .up{color:#3ddc84}.aCt .dn{color:#ff7a7a}.aCt .or strong{color:var(--go)}
-.rang li.sep{background:none!important;padding:10px 0 0;color:var(--soft);font-size:15px;font-weight:600;min-height:0}
 #rank{gap:11px!important}#rangL{gap:5px!important}#rangL li{margin:0}#rangL .ligne{min-height:46px;padding:3px 14px}#rangL .ligne>b{font-size:25px}#rangL .nom{font-size:16px;line-height:1.2}#rangL small{line-height:1.2;font-size:13px}#rangL .ligne>strong{font-size:21px}#rangL li.trou{background:none!important;justify-content:center;color:#888;line-height:12px;height:12px;min-height:0;padding:0}#rangL li.sep{padding:4px 0 0}#rangPlus{min-height:30px;padding:0}#rangPlus[hidden]{display:none}
 #aideP{display:flex;justify-content:center;gap:8px;margin:20px 0 16px}#aideP i{width:8px;height:8px;border-radius:50%;background:#444}#aideP .on{background:var(--go)}#aideOk{display:block;width:calc(100% - 48px);margin:0 24px}
 @media(max-width:350px){.aRo{gap:7px}.aCl svg{width:56px}.aEx{width:100%}}@media(max-height:600px){.aVi{height:150px}.aTe>div{height:104px}}
@@ -111,7 +110,7 @@ button:disabled{opacity:.6}
 .urgent .big{color:#ff5c5c}.urgent #fill{background:#ff5c5c}#say.bon{color:#3ecf72}#say.non{color:#ff5c5c}
 #guess.bon{animation:bon .5s}#guess.non{animation:non .5s}@keyframes bon{0%{background:#3ecf72}}@keyframes non{0%{background:#ff5c5c}}
 #clubsFin{color:var(--soft);margin-top:-10px}#end .lien,#stop{justify-self:center}
-#tri{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);border-radius:10px;padding:4px}#tri button{min-height:44px;padding:6px;font:600 15px Inter,system-ui,sans-serif;background:none;color:#9a9a9a}#tri button[aria-pressed=true]{background:#333;color:#fff}
+
 #nivC{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:-4px}#nivC button{grid-column:span 2}#nivC button{min-height:44px;padding:4px 2px;font:600 14px/1.15 Inter,system-ui,sans-serif;background:none;color:#9a9a9a;border:1px solid #333}#nivC button[aria-pressed=true]{color:var(--go);border-color:var(--go)}
 /* Onglets */#tete:not(.accueil) nav button{font-size:15px!important}
 /* En-tête sobre, sur tous les écrans sauf l'accueil */
@@ -172,7 +171,7 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
   <div id="general" hidden><h3 id="generalT"></h3><p>Tous ses duels, contre tous les joueurs</p></div>
   <p id="statMsg" role="status"></p>
   <div id="stats" hidden style="display:grid;gap:26px">
-    <div class="taux"><div><strong id="pct"></strong>de duels gagnés</div><div><strong id="moy"></strong>bonnes réponses par duel</div></div>
+    <div class="taux"><div><strong id="totP"></strong><span id="totPw"></span></div><div><strong id="moy"></strong>bonnes réponses par duel</div></div>
     <div><div class="vnd" id="barre" aria-hidden="true"></div><div class="vndT" id="vnd"></div></div>
     <div id="prochain" hidden></div>
     <div><h3 id="topCT"></h3><div class="top3" id="topC"></div></div>
@@ -185,8 +184,7 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
   <p id="compteMsg" role="status"></p><a href="confidentialite.html">Page de confidentialité</a>
 </section>
 <section id="rank" aria-label="Classement" hidden style="display:grid;gap:16px">
-    <div id="tri" role="group" aria-label="Classer par"><button value="pct">% de victoires</button><button value="pts">Points</button></div>
-  <div id="nivC" role="group" aria-label="Niveau"></div>
+    <div id="nivC" role="group" aria-label="Niveau"></div>
   <p id="rangVide">Aucun duel terminé pour l'instant. Défiez un ami : le classement se remplit dès que son résultat est ouvert ici.</p>
   <ol class="rang" id="rangL"></ol>
   <button id="rangPlus" class="lien" style="justify-self:center" hidden></button>
@@ -317,7 +315,7 @@ details .found{padding-bottom:14px}details li{padding:4px 0!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-body,button,.btn,input,.club,.lien,.found b,.triA button,#tri button,#nivC button,small,#nivL small,#monCompte,#bande b,#votes button,#votes b{font-family:Inter,system-ui,sans-serif}
+body,button,.btn,input,.club,.lien,.found b,.triA button,#nivC button,small,#nivL small,#monCompte,#bande b,#votes button,#votes b{font-family:Inter,system-ui,sans-serif}
 button,.btn{font-weight:700;letter-spacing:-.01em;font-size:17px}
 h1,h2,h3,#logo,#logo span{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em}
 #tete:not(.accueil) #logo{font-size:16px;letter-spacing:.04em}
@@ -560,9 +558,9 @@ async function ouvrirFiche(pseudo){
       $('histoL').innerHTML=s.historique.map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${+d.moi>+d.lui?'Victoire':+d.moi<+d.lui?'Défaite':'Nul'}<small>${new Date(d.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}, ${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${+d.moi} - ${+d.lui}</strong></button></li>`).join('');
     }
     if(!+s.joues){$('statMsg').textContent=soi?'Vos statistiques apparaîtront après votre premier duel.':'Pas encore de statistiques.';return}
-    $('statMsg').textContent=T?'':soi?'Aucun duel terminé : le pourcentage arrivera quand un ami aura répondu.':'Aucun duel terminé.';$('stats').hidden=false;
+    $('statMsg').textContent=T?'':soi?'Aucun duel terminé : vos résultats arriveront quand un ami aura répondu.':'Aucun duel terminé.';$('stats').hidden=false;
     $('topCT').textContent=soi?'Mes meilleurs clubs':'Ses meilleurs clubs';$('topJT').textContent=soi?'Mes joueurs les plus cités':'Ses joueurs les plus cités';
-    $('pct').textContent=T?Math.round(V/T*100)+' %':'–';$('moy').textContent=(+s.moyenne).toLocaleString('fr-FR',{maximumFractionDigits:1});
+    $('totP').textContent=(+s.points||0).toLocaleString('fr-FR');$('totPw').textContent=+s.points>1?'points marqués':'point marqué';$('moy').textContent=(+s.moyenne).toLocaleString('fr-FR',{maximumFractionDigits:1});
     $('barre').innerHTML=[V,N,D].map(n=>`<i style="flex:${n} 0 0"></i>`).join('');
     $('vnd').innerHTML=[[V,'victoire'],[N,'nul'],[D,'défaite']].map(([n,l])=>`<div><b>${n}</b>${l}${n>1?'s':''}</div>`).join('');
     const pro=soi&&BADGES.find(b=>V<b[0]);$('prochain').hidden=!pro;
@@ -585,7 +583,7 @@ const AIDES={
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
     [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'Copa Del Mundo',"Deux clubs et un pays. Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
-    [`<ol class="aCt">${[['Vincent','75 %','▲','up'],['Karim','60 %','▼','dn'],['Zoé','50 %','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Chaque duel terminé compte. Classez les joueurs par % de victoires ou par total de points, au général ou par niveau. Il faut 10 duels joués pour entrer dans le classement par %.']],
+    [`<ol class="aCt">${[['Vincent','86 pts','▲','up'],['Karim','71 pts','▼','dn'],['Zoé','54 pts','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Les points de tous vos duels terminés s\'additionnent, même en cas de défaite. Le classement se consulte au général ou par niveau. À égalité, celui qui a le plus de victoires passe devant.']],
   multi:[
     [`<div class="aRo">${mac('VI','or')}${mac('KA')}${mac('ZO')}${mac('TO')}</div><strong class="gros code">ABC23</strong>`,'Réunissez vos amis','De 2 à 8 joueurs, chacun sur son téléphone. Partagez le code et votez pour le niveau. Le capitaine lance la partie.'],
     [`<div class="aTe">${[8,5,11].map((n,i)=>`<div class="${i===2?'or':''}"><small>0:42</small><strong>${n}</strong></div>`).join('')}</div>`,"L'arène",'Tout le monde joue le même trio en même temps, pendant 60 secondes. Le meilleur score gagne. Le Multiplex ne compte pas dans le classement général.'],
@@ -690,7 +688,7 @@ function choixAdversaire(d){
   $('auSort').onclick=async()=>{$('auSort').disabled=$('auRang').disabled=true;$('choixMsg').textContent='Recherche…';try{await refaire(await rpc('chercher_adversaire',{k:d.id})||d.id)}catch(x){rate(x)}};
   $('auRang').onclick=async()=>{
     if(!$('choixJ').hidden){$('choixJ').hidden=true;$('auRang').setAttribute('aria-expanded',false);return}
-    try{const L=(await rpc('classement',{tri:'pct',niv:null})).map((j,i)=>({...j,r:j.classe===false?'–':j.rang??i+1})).filter(j=>!j.moi);
+    try{const L=(await rpc('classement',{tri:'pts',niv:null})).map((j,i)=>({...j,r:j.rang??i+1})).filter(j=>!j.moi);
       $('choixJ').innerHTML=L.map(j=>`<li><button class="ligne" data-p="${esc(j.pseudo)}"><b>${j.r}</b><span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span></span><strong>Défier</strong></button></li>`).join('')||'<li>Aucun autre joueur pour le moment.</li>';
       $('choixJ').hidden=false;$('auRang').setAttribute('aria-expanded',true)}catch(x){rate(x)}};
   $('choixJ').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;try{await rpc('proposer_duel',{k:d.id,contre:b.dataset.p});await refaire(d.id)}catch(x){b.disabled=false;rate(x)}};
@@ -953,8 +951,6 @@ function evolution(j,rang,av){
   return`<i class="evo ${c}" role="img" aria-label="${t}"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg></i>`;
 }
 $('legende').innerHTML=BADGES.map(b=>`<span>${badge(b[0])}${b[0]}</span>`).join('');
-let tri='pct';try{if(localStorage.getItem('trio-tri')==='pts')tri='pts'}catch{}
-for(const b of document.querySelectorAll('#tri button'))b.onclick=()=>{tri=b.value;try{localStorage.setItem('trio-tri',tri)}catch{};classement()};
 let nivC=null; // niveau affiché dans le classement, null = tous
 $('nivC').innerHTML=[-1,...ORDRE].map(i=>`<button value="${i}">${i<0?'Tous':NIVEAUX[i][0]}</button>`).join('');
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
@@ -966,16 +962,15 @@ function abrege(L){
 }
 async function classement(){
   $('menuMsg').textContent='';
-  const demande=tri+nivC;for(const b of document.querySelectorAll('#nivC button'))b.setAttribute('aria-pressed',+b.value===(nivC??-1));
-  for(const b of document.querySelectorAll('#tri button'))b.setAttribute('aria-pressed',b.value===tri);
-  $('regle').textContent=(nivC===null?'':'Niveau '+NIVEAUX[nivC][0]+' seulement. ')+(tri==='pts'?'Total des points marqués dans tous les duels terminés.':'Pourcentage de duels gagnés, à partir de 10 duels joués'+(nivC===null?'':' dans ce niveau')+'. À égalité, celui qui a le plus de victoires passe devant.');
+  const demande=nivC;for(const b of document.querySelectorAll('#nivC button'))b.setAttribute('aria-pressed',+b.value===(nivC??-1));
+  $('regle').textContent=(nivC===null?'':'Niveau '+NIVEAUX[nivC][0]+' seulement. ')+'Total des points marqués dans tous les duels terminés. À égalité, celui qui a le plus de victoires passe devant.';
   vue('rank');$('rangVide').hidden=false;$('rangPlus').hidden=true;$('rangVide').textContent='Chargement…';$('rangL').innerHTML=$('duelsL').innerHTML='';
   try{
-    const[L,D,av]=await Promise.all([rpc('classement',{tri,niv:nivC}),rpc('mes_duels'),avantRangs]);if(demande!==tri+nivC)return;
+    const[L,D,av]=await Promise.all([rpc('classement',{tri:'pts',niv:nivC}),rpc('mes_duels'),avantRangs]);if(demande!==nivC)return;
     $('rangVide').hidden=!!L.length;$('rangVide').textContent="Aucun duel terminé pour l'instant. Soyez le premier à défier un ami.";
     const total=+(L[0]?.total??L.length),dessinerRang=()=>{
       const V=rangTout?L:abrege(L);
-      $('rangL').innerHTML=V.map((j,i)=>{const n=j.rang,avant=V[i-1],hors=j.classe===false;return`${avant&&n>avant.rang+1?'<li class="trou" aria-hidden="true">⋯</li>':''}${hors&&(!avant||avant.classe!==false)?'<li class="sep">Pas encore classés</li>':''}<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}">${hors?'<b>–</b><i class="evo"></i>':`<b>${n}</b>`+evolution(j,n,av[tri+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong${hors?' class="petit"':''}>${hors?`${+j.duels} / 10 duels`:tri==='pts'?pts(+j.points):+j.duels?+j.pourcentage+' %':'–'}</strong></button></li>`}).join('');
+      $('rangL').innerHTML=V.map((j,i)=>{const n=j.rang,avant=V[i-1];return`${avant&&n>avant.rang+1?'<li class="trou" aria-hidden="true">⋯</li>':''}<li class="${j.moi?'moi':''}"><button class="ligne" data-p="${esc(j.pseudo)}"><b>${n}</b>${evolution(j,n,av['pts'+(nivC??'')]||{})}<span><span class="nom">${esc(j.pseudo)}${badge(+j.victoires_total)}</span><small>${+j.victoires} / ${+j.nuls} / ${+j.defaites}</small></span><strong>${pts(+j.points)}</strong></button></li>`}).join('');
       $('rangPlus').hidden=total<=6;$('rangPlus').textContent=rangTout?'Réduire le classement':`Voir tout le classement (${total})`;
     };
     L.forEach((j,i)=>j.rang??=i+1);dessinerRang();
