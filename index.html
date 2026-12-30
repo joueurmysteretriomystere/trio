@@ -106,7 +106,7 @@ button:disabled{opacity:.6}
 #fete{width:min(340px,calc(100vw - 32px));border:2px solid var(--go);border-radius:16px;background:#111;color:#fff;padding:32px 24px 24px;text-align:center}#fete::backdrop{background:#000c}
 #fete .badge{width:120px;height:auto}#fete h2{margin:18px 0 6px}#fete button{width:100%;margin-top:22px}
 .nom{display:flex;align-items:center;gap:7px}.badge{flex:none}.nom .badge{width:18px}
-#rank:not([hidden]){flex:1;display:flex!important;flex-direction:column}#rangPlus{align-self:center}#regle{text-align:center;white-space:nowrap}@media(max-width:350px){#regle{font-size:12.5px}}@media(max-height:739px){#rangL .ligne{min-height:44px!important;padding-top:2px!important;padding-bottom:2px!important}#rank{gap:8px!important}}@media(max-height:680px){#rangL{gap:3px!important}#rank #nivC button{min-height:36px!important;padding-top:2px;padding-bottom:2px}#regle{line-height:1.2}#rank #rangPlus{min-height:24px}}html{touch-action:pan-y pinch-zoom}#rank #nivC{margin-bottom:6px}#badges{position:sticky;bottom:0;margin:auto 0 -40px;background:var(--bg);border-top:1px solid #2c2c2c;padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}@media(max-height:739px) and (min-width:340px){#badges{padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:6px}#legende span{display:flex!important;justify-content:center;align-items:center}}@media(max-width:350px){#rangL .ligne>strong{font-size:17px!important}}@media(min-height:740px){#rank{gap:18px!important}#rangL{gap:8px!important}#rangL .ligne{min-height:54px}}#legende{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-weight:600;font-size:14px}#legende span{display:grid;justify-items:center;gap:4px}
+#rank:not([hidden]){flex:1;display:flex!important;flex-direction:column}#rank.amis :is(#nivC,#rangVide,#rangL,#regle,#rangPlus,#badges){display:none!important}#rank:not(.amis) #amisZ{display:none}#rangM button{min-height:36px}#amisZ{display:grid;gap:14px}#amisZ p{margin:0}#amiMsg:empty{display:none}#amiMsg{font-weight:600}#amisT{color:var(--soft);font-size:15px}#amiForm{display:flex;gap:8px}#amiIn{flex:1;min-width:0}#amiForm button{flex:none;font-size:16px;padding:0 18px}#amisL li{padding:0 12px 0 0;gap:6px}#amisL .ligne{padding:10px 4px 10px 12px;gap:12px;min-width:0}#amisL .mac{width:42px;height:42px;flex:none;font-size:15px;font-style:normal;overflow:hidden}#amisL .mac img{width:100%;height:100%;object-fit:cover;display:block}#amisL .nom{font-size:16px;line-height:1.25}#amisL small{font-size:13px;line-height:1.3}#amisL .ligne strong{font-size:22px}#amisL .def{flex:none;width:86px;min-height:44px;padding:0;font-size:15px}#amisL .def:disabled{background:#333;color:#aaa;opacity:1}@media(max-width:350px){#amisL .def{width:74px;font-size:14px}#amisL .mac{width:34px;height:34px;font-size:13px}#amisL .ligne{gap:8px;padding-left:8px}#amisL .ligne strong{font-size:18px}}#rangPlus{align-self:center}#regle{text-align:center;white-space:nowrap}@media(max-width:350px){#regle{font-size:12.5px}}@media(max-height:739px){#rangL .ligne{min-height:39px!important;padding-top:1px!important;padding-bottom:1px!important}#rangM button{min-height:30px!important}#rangM{padding:3px!important}#rank{gap:5px!important}#rank #nivC button{min-height:38px}#rank.amis{gap:14px!important}}@media(max-height:680px){#rangL{gap:3px!important}#rank #nivC button{min-height:36px!important;padding-top:2px;padding-bottom:2px}#regle{line-height:1.2}#rank #rangPlus{min-height:24px}}html{touch-action:pan-y pinch-zoom}#rank #nivC{margin-bottom:6px}#badges{position:sticky;bottom:0;margin:auto 0 -40px;background:var(--bg);border-top:1px solid #2c2c2c;padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}@media(max-height:739px) and (min-width:340px){#badges{padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:6px}#legende span{display:flex!important;justify-content:center;align-items:center}}@media(max-width:350px){#rangL .ligne>strong{font-size:17px!important}}@media(min-height:740px){#rank{gap:13px!important}#rangL{gap:8px!important}#rangL .ligne{min-height:48px}}#legende{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-weight:600;font-size:14px}#legende span{display:grid;justify-items:center;gap:4px}
 .urgent .big{color:#ff5c5c}.urgent #fill{background:#ff5c5c}#say.bon{color:#3ecf72}#say.non{color:#ff5c5c}
 #guess.bon{animation:bon .5s}#guess.non{animation:non .5s}@keyframes bon{0%{background:#3ecf72}}@keyframes non{0%{background:#ff5c5c}}
 #clubsFin{color:var(--soft);margin-top:-10px}#end .lien,#stop{justify-self:center}
@@ -163,7 +163,7 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
 </section>
 <dialog id="aide" aria-label="Comment jouer"><button id="aideX" aria-label="Fermer">&times;</button><ol id="aideL"></ol><div id="aideP" aria-hidden="true"></div><button id="aideOk">Suivant</button></dialog><dialog id="fete" aria-labelledby="feteT"><div id="feteB"></div><h2 id="feteT"></h2><p id="feteP"></p><button id="feteOk">Continuer</button></dialog>
 <section id="compte" hidden style="display:grid;gap:22px">
-  <div class="teteP"><button id="macP"></button><div><h2 id="compteT"></h2><div class="phL"><button id="phMettre" class="lien">Ajouter une photo</button><button id="phOter" class="lien">Retirer</button><button id="phSignal" class="lien">Signaler la photo</button></div></div></div>
+  <div class="teteP"><button id="macP"></button><div><h2 id="compteT"></h2><div class="phL"><button id="phMettre" class="lien">Ajouter une photo</button><button id="phOter" class="lien">Retirer</button><button id="phAmi" class="lien" hidden></button><button id="phSignal" class="lien">Signaler la photo</button></div></div></div>
   <input type="file" id="phF" accept="image/*" hidden><p id="phMsg" role="status"></p>
   <section id="face" hidden><h3 id="faceT"></h3><div class="faceS" id="faceS"></div>
     <div id="histo" hidden><h4>Vos derniers duels</h4><ul class="rang" id="histoL"></ul><button class="lien" id="histoTout">Voir tout</button></div>
@@ -185,7 +185,9 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
   <p id="compteMsg" role="status"></p><a href="confidentialite.html">Page de confidentialité</a>
 </section>
 <section id="rank" aria-label="Classement" hidden style="display:grid;gap:16px">
-    <div id="nivC" role="group" aria-label="Niveau"></div>
+    <div id="rangM" class="triA" role="group" aria-label="Classement affiché"><button value="tous">Tous les joueurs</button><button value="amis">Mes amis</button></div>
+  <div id="amisZ"><form id="amiForm" novalidate><input id="amiIn" aria-label="Pseudo de l'ami à ajouter" placeholder="Pseudo d'un ami" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Ajouter</button></form><p id="amiMsg" role="status"></p><p id="amisT"></p><ul class="rang" id="amisL"></ul></div>
+  <div id="nivC" role="group" aria-label="Niveau"></div>
   <p id="rangVide">Aucun duel terminé pour l'instant. Défiez un ami : le classement se remplit dès que son résultat est ouvert ici.</p>
   <ol class="rang" id="rangL"></ol>
   <small id="regle"></small>
@@ -535,7 +537,7 @@ const menu=()=>{nouveau();rpc('mes_duels').then(D=>{ // défis reçus, affichés
     +D.filter(d=>d.libere).slice(0,2).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>Aucun adversaire trouvé<small>Touchez pour choisir qui défier</small></span><strong>${pts(d.s1)}</strong></button></li>`).join('')
     +D.filter(d=>d.nouveau).slice(0,3).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>${esc(d.nom2)} a joué contre vous<small>${+d.s1>+d.s2?'Victoire':+d.s1<+d.s2?'Défaite':'Égalité'}, touchez pour voir le duel</small></span><strong>${d.s1} - ${d.s2}</strong></button></li>`).join('');
   $('defis').hidden=ici!=='niveau'||!!contre||!$('defis').innerHTML}).catch(()=>{})};
-$('retour').onclick=()=>avant==='niveau'&&!contre&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
+$('retour').onclick=()=>avant==='rank'&&modeR==='amis'&&ici!=='reglages'?ouvrirRang():avant==='niveau'&&!contre&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
 $('monCompte').onclick=()=>{
   if(ici==='compte'&&!fiche){$('suppr').textContent='Supprimer mon compte';$('compteMsg').textContent='';return vue('reglages')} // second appui : réglages du compte
   ouvrirFiche(moi)};
@@ -546,13 +548,14 @@ function listerDuels(){ // en bas de mon profil : les cinq derniers, puis tout
 }
 async function ouvrirFiche(pseudo){
   const soi=pseudo===moi;fiche=soi?null:pseudo;
-  for(const x of['stats','face','histo','general','mesDuels'])$(x).hidden=true;if(soi)listerDuels();$('compteT').textContent=pseudo;$('phMsg').textContent='';tetePhoto(pseudo);chercherPhotos([pseudo],true).then(()=>{if((fiche||moi)===pseudo)tetePhoto(pseudo)});$('statMsg').textContent='Chargement…';vue('compte');
+  for(const x of['stats','face','histo','general','mesDuels','phAmi'])$(x).hidden=true;if(soi)listerDuels();$('compteT').textContent=pseudo;$('phMsg').textContent='';tetePhoto(pseudo);chercherPhotos([pseudo],true).then(()=>{if((fiche||moi)===pseudo)tetePhoto(pseudo)});$('statMsg').textContent='Chargement…';vue('compte');
   try{
     const s=await rpc('fiche_joueur',{p:pseudo});if((fiche||moi)!==pseudo)return; // une autre fiche a été ouverte entre-temps
     if(!s){$('statMsg').textContent="Ce joueur n'existe plus.";return}
     $('compteT').innerHTML=esc(s.pseudo)+badge(+s.victoires);
     const V=+s.victoires,N=+s.nuls,D=+s.defaites,T=V+N+D,fois=n=>n+(n>1?' réponses':' réponse');
     if(!soi){
+      boutonAmi(s.pseudo,s.ami);
       const g=+s.gagnes,e=+s.egaux,p=+s.perdus;
       $('faceT').textContent='Vous contre '+s.pseudo;$('generalT').textContent=s.pseudo+' en général';$('general').hidden=false;$('histoL').className='rang';$('histoTout').hidden=s.historique.length<4;
       $('faceS').innerHTML=g+e+p?`<span>Vous</span><strong>${g} - ${p}</strong><span>${esc(s.pseudo)}</span><small>${g+e+p} ${g+e+p>1?'duels':'duel'} entre vous${e?`, dont ${e} ${e>1?'nuls':'nul'}`:''}</small>`:`<small>Vous n'avez pas encore joué contre ${esc(s.pseudo)}.</small>`;
@@ -587,7 +590,7 @@ const AIDES={
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
     [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'Copa Del Mundo',"Deux clubs et un pays. Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
-    [`<ol class="aCt">${[['Vincent','86 pts','▲','up'],['Karim','71 pts','▼','dn'],['Zoé','54 pts','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Les points de tous vos duels terminés s\'additionnent, même en cas de défaite. Le classement se consulte au général ou par niveau. À égalité, celui qui a le plus de victoires passe devant.']],
+    [`<ol class="aCt">${[['Vincent','86 pts','▲','up'],['Karim','71 pts','▼','dn'],['Zoé','54 pts','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Tous vos points en duel s\'additionnent, même en cas de défaite. À égalité, le plus de victoires passe devant. « Mes amis » montre vos résultats contre ceux que vous ajoutez.']],
   multi:[
     [`<div class="aRo">${mac('VI','or')}${mac('KA')}${mac('ZO')}${mac('TO')}</div><strong class="gros code">ABC23</strong>`,'Réunissez vos amis','De 2 à 8 joueurs, chacun sur son téléphone. Partagez le code et votez pour le niveau. Le capitaine lance la partie.'],
     [`<div class="aTe">${[8,5,11].map((n,i)=>`<div class="${i===2?'or':''}"><small>0:42</small><strong>${n}</strong></div>`).join('')}</div>`,"L'arène",'Tout le monde joue le même trio en même temps, pendant 60 secondes. Le meilleur score gagne. Le Multiplex ne compte pas dans le classement général.'],
@@ -959,6 +962,32 @@ let nivC=null; // niveau affiché dans le classement, null = tous
 $('nivC').innerHTML=[-1,...ORDRE].map(i=>`<button value="${i}">${i<0?'Tous':NIVEAUX[i][0]}</button>`).join('');
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
 let rangTout=false;
+// ---------- Mes amis : ma liste, visible par moi seul ----------
+let modeR='tous',amisN=0;
+const ouvrirRang=()=>{$('rank').classList.toggle('amis',modeR==='amis');marquer('rangM',modeR);return modeR==='amis'?amis():classement()};
+$('rangM').onclick=e=>{const b=e.target.closest('button');if(b&&b.value!==modeR){modeR=b.value;$('amiMsg').textContent='';ouvrirRang()}};
+const direAmi=x=>({'joueur introuvable':"Aucun joueur ne porte ce pseudo. Vérifiez l'orthographe.",'soi meme':'Ce pseudo est le vôtre.','deja ami':'Ce joueur est déjà dans vos amis.','liste pleine':'Votre liste est pleine : 100 amis maximum.'})[x?.message]||dire(x);
+async function amis(){
+  const n=++amisN;$('menuMsg').textContent='';vue('rank');if(!$('amisL').innerHTML)$('amisT').textContent='Chargement…';
+  try{
+    const L=await rpc('mes_amis');if(n!==amisN)return;
+    const S=k=>L.reduce((t,a)=>t+ +a[k],0),g=S('gagnes'),e=S('egaux'),p=S('perdus'),mot=(q,m)=>`${q} ${m}${q>1?'s':''}`;
+    $('amisT').textContent=!L.length?'Ajoutez un ami avec son pseudo, ou depuis sa fiche dans le classement. Vous verrez ici vos résultats contre lui.':g+e+p?`Contre vos amis : ${mot(g,'victoire')}, ${mot(e,'nul')}, ${mot(p,'défaite')}`:'Lancez un premier duel contre vos amis.';
+    $('amisL').innerHTML=L.map(a=>{const v=+a.gagnes,q=+a.egaux,d=+a.perdus,nom=esc(a.pseudo);
+      return`<li><button class="ligne" data-p="${nom}"><i class="mac" data-mac="${nom}">${rond(a.pseudo)}</i><span><span class="nom">${nom}</span><small>${a.recu?'Vous défie !':!(v+q+d)?'Pas encore joué':(v>d?'Vous menez':v<d?'Vous êtes mené':'À égalité')+(q?`, ${mot(q,'nul')}`:'')}</small></span>${v+q+d?`<strong class="${v>d?'plus':v<d?'moins':''}">${v} - ${d}</strong>`:''}</button><button class="def" data-p="${nom}" data-recu="${esc(a.recu||'')}" aria-label="${a.recu?'Relever le défi de':a.envoye?'Défi déjà envoyé à':'Défier'} ${nom}"${a.envoye&&!a.recu?' disabled':''}>${a.recu?'Relever':a.envoye?'Envoyé':'Défier'}</button></li>`}).join('');
+    const N=L.map(a=>a.pseudo);for(let i=0;i<N.length;i+=12)chercherPhotos(N.slice(i,i+12)); // la base rend 12 photos à la fois
+  }catch(x){if(n===amisN)$('amisT').textContent=dire(x)}
+}
+$('amisL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!b.classList.contains('def'))ouvrirFiche(b.dataset.p);else if(b.dataset.recu)ouvrir(b.dataset.recu);else nouveau(b.dataset.p)};
+$('amiForm').onsubmit=async e=>{
+  e.preventDefault();const p=$('amiIn').value.trim(),b=$('amiForm').querySelector('button');if(!p)return $('amiIn').focus();
+  b.disabled=true;$('amiMsg').textContent='';
+  try{const nom=await rpc('ajouter_ami',{p});$('amiIn').value='';$('amiIn').blur();$('amiMsg').textContent=nom+' est dans vos amis.';await amis()}catch(x){$('amiMsg').textContent=direAmi(x)}finally{b.disabled=false}
+};
+function boutonAmi(p,oui){ // sur la fiche d'un autre joueur
+  const b=$('phAmi');b.hidden=false;b.disabled=false;b.textContent=oui?'Retirer de mes amis':'Ajouter à mes amis';
+  b.onclick=async()=>{b.disabled=true;try{await rpc(oui?'retirer_ami':'ajouter_ami',{p});if(fiche===p){boutonAmi(p,!oui);$('phMsg').textContent=oui?'':'Ajouté. Retrouvez-le dans Classement, Mes amis.'}}catch(x){if(fiche===p){b.disabled=false;if(x?.message==='deja ami')boutonAmi(p,true);else $('phMsg').textContent=direAmi(x)}}};
+}
 // Version courte, six joueurs : les trois premiers, puis moi entre celui de devant et celui de derrière
 function abrege(L){
   if(L.length<=6)return L;const m=L.findIndex(j=>j.moi);if(m<5)return L.slice(0,6);
@@ -990,7 +1019,7 @@ $('nivL').innerHTML=ORDRE.map(i=>`<button value="${i}"><span>${NIVEAUX[i][0]}<sm
 $('nivL').onclick=e=>{const b=e.target.closest('button');if(b){niv=+b.value;choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
 $('start').onclick=jouer;$('other').onclick=()=>{attendu=false;tirer();accueil()};$('again').onclick=menu;$('tabDuel').onclick=menu;
 // Au retour dans l'app, les nouveaux défis apparaissent sans recharger
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=null;rangTout=false;classement()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=null;rangTout=false;$('amiMsg').textContent='';ouvrirRang()};
 // Glisser le doigt de côté pour changer d'onglet. Pas pendant un trio, une partie ou une arène, pour ne rien perdre.
 const ONGLETS=['niveau','rank','apero'],BOUT=['tabDuel','tabRang','tabApero'];let doigt=null;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];
