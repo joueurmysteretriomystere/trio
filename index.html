@@ -106,7 +106,7 @@ button:disabled{opacity:.6}
 #fete{width:min(340px,calc(100vw - 32px));border:2px solid var(--go);border-radius:16px;background:#111;color:#fff;padding:32px 24px 24px;text-align:center}#fete::backdrop{background:#000c}
 #fete .badge{width:120px;height:auto}#fete h2{margin:18px 0 6px}#fete button{width:100%;margin-top:22px}
 .nom{display:flex;align-items:center;gap:7px}.badge{flex:none}.nom .badge{width:18px}
-#rank:not([hidden]){flex:1;display:flex!important;flex-direction:column}#rangPlus{align-self:center}html{touch-action:pan-y pinch-zoom}#rank #nivC{margin-bottom:6px}#badges{position:sticky;bottom:0;margin:auto 0 -40px;background:var(--bg);border-top:1px solid #2c2c2c;padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}@media(max-height:739px) and (min-width:340px){#badges{padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:6px}#legende span{display:flex!important;justify-content:center;align-items:center}}@media(max-width:350px){#rangL .ligne>strong{font-size:17px!important}}@media(min-height:740px){#rank{gap:18px!important}#rangL{gap:8px!important}#rangL .ligne{min-height:54px}}#legende{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-weight:600;font-size:14px}#legende span{display:grid;justify-items:center;gap:4px}
+#rank:not([hidden]){flex:1;display:flex!important;flex-direction:column}#rangPlus{align-self:center}#regle{text-align:center;white-space:nowrap}@media(max-width:350px){#regle{font-size:12.5px}}@media(max-height:739px){#rangL .ligne{min-height:44px!important;padding-top:2px!important;padding-bottom:2px!important}#rank{gap:8px!important}}@media(max-height:680px){#rangL{gap:3px!important}#rank #nivC button{min-height:36px!important;padding-top:2px;padding-bottom:2px}#regle{line-height:1.2}#rank #rangPlus{min-height:24px}}html{touch-action:pan-y pinch-zoom}#rank #nivC{margin-bottom:6px}#badges{position:sticky;bottom:0;margin:auto 0 -40px;background:var(--bg);border-top:1px solid #2c2c2c;padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}@media(max-height:739px) and (min-width:340px){#badges{padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:6px}#legende span{display:flex!important;justify-content:center;align-items:center}}@media(max-width:350px){#rangL .ligne>strong{font-size:17px!important}}@media(min-height:740px){#rank{gap:18px!important}#rangL{gap:8px!important}#rangL .ligne{min-height:54px}}#legende{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;font-weight:600;font-size:14px}#legende span{display:grid;justify-items:center;gap:4px}
 .urgent .big{color:#ff5c5c}.urgent #fill{background:#ff5c5c}#say.bon{color:#3ecf72}#say.non{color:#ff5c5c}
 #guess.bon{animation:bon .5s}#guess.non{animation:non .5s}@keyframes bon{0%{background:#3ecf72}}@keyframes non{0%{background:#ff5c5c}}
 #clubsFin{color:var(--soft);margin-top:-10px}#end .lien,#stop{justify-self:center}
@@ -188,6 +188,7 @@ h3{font:800 24px/1.1 "Space Grotesk",sans-serif;margin:0 0 12px}
     <div id="nivC" role="group" aria-label="Niveau"></div>
   <p id="rangVide">Aucun duel terminé pour l'instant. Défiez un ami : le classement se remplit dès que son résultat est ouvert ici.</p>
   <ol class="rang" id="rangL"></ol>
+  <small id="regle"></small>
   <button id="rangPlus" class="lien" style="justify-self:center" hidden></button>
   <div id="badges"><small>Badges, selon le nombre de duels gagnés</small><div id="legende"></div></div>
 </section>
@@ -966,6 +967,7 @@ function abrege(L){
 async function classement(){
   $('menuMsg').textContent='';
   const demande=nivC;for(const b of document.querySelectorAll('#nivC button'))b.setAttribute('aria-pressed',+b.value===(nivC??-1));
+  $('regle').textContent='Points marqués'+(nivC===null?' en duel, tous niveaux confondus':', niveau '+NIVEAUX[nivC][0]);
   vue('rank');$('rangVide').hidden=false;$('rangPlus').hidden=true;$('rangVide').textContent='Chargement…';$('rangL').innerHTML='';
   try{
     const[L,av]=await Promise.all([rpc('classement',{tri:'pts',niv:nivC}),avantRangs]);if(demande!==nivC)return;
