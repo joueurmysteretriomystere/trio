@@ -365,7 +365,7 @@ h1{font-size:34px}h2{font-size:30px}h3{font-size:20px}
 .manq{display:grid;gap:10px}.manq:empty{display:none}.manq[hidden]{display:none}
 .manq h2{font-size:26px;margin-bottom:10px}
 </style>
-<script src="joueurs.js?v=3c795c52"></script>
+<script src="joueurs.js?v=ea78ce7e"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -968,6 +968,7 @@ function dessinerPodium(){
 $('rejouer').onclick=async()=>{$('rejouer').disabled=true;try{await rpc('rejouer_apero',{k:apero});await sonder();if(etat)montrer()}catch(x){$('podMsg').textContent=direA(x)}finally{$('rejouer').disabled=false}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&apero)sonder()});
 // ---------- Carrière quiz : deviner dix joueurs d'après leurs clubs, qui s'affichent un par un ----------
+const bonsQuiz=id=>[id,...(JUMEAUX[id]||[])],nomQuiz=id=>bonsQuiz(id).filter(i=>P[i]).map(i=>P[i].nom).join(' ou ');
 const enQuiz=()=>etat?.mode==='quiz',secs=ms=>(Math.max(0,ms)/1000).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' s',ordinal=n=>n===1?'1er':n+'e';
 let zTick=0,zN=0,zVu='',zTrouve=false,zEnvoi=false,zFinVue='';
 function ouvrirQuiz(){
@@ -986,7 +987,7 @@ function dessinerQuiz(){
 function rangsQuiz(z,c){const L=[...z.totaux].sort((a,b)=>b[c]-a[c]||a.pseudo.localeCompare(b.pseudo));return L.map(l=>({...l,rang:L.findIndex(o=>o[c]===l[c])+1}))}
 function resultatQuiz(z){ // le nom, puis le classement provisoire avec les flèches
   const moiP=etat.joueurs.find(j=>j.moi).pseudo,av=Object.fromEntries(rangsQuiz(z,'a').map(l=>[l.pseudo,l.rang]));
-  $('zNom').textContent=P[z.id]?.nom||'';$('zClubs').innerHTML=(CARR.get(z.id)||[]).map(c=>`<li>${ecuNom(c)}${esc(c)}</li>`).join('');$('zClubs').className='';
+  $('zNom').textContent=nomQuiz(z.id);$('zClubs').innerHTML=(CARR.get(z.id)||[]).map(c=>`<li>${ecuNom(c)}${esc(c)}</li>`).join('');$('zClubs').className='';
   if(!zTrouve){$('zSay').className='';$('zSay').textContent=z.trouve.length?`${z.trouve[0].pseudo} a été le plus rapide.`:"Personne n'a trouvé."}
   $('zRang').innerHTML=rangsQuiz(z,'t').map(l=>{const t=z.trouve.find(x=>x.pseudo===l.pseudo);return`<li class="${l.pseudo===moiP?'moi':''}"><b>${l.rang}</b>${evolution({pseudo:l.pseudo,duels:z.n>1?1:0},l.rang,av)}<span>${esc(l.pseudo)}<small>${t?'Trouvé en '+secs(t.ms):'Pas trouvé'}</small></span>${t&&t.pts?`<em>+${t.pts}</em>`:''}<strong>${l.t}</strong></li>`}).join('');
 }
@@ -1014,11 +1015,12 @@ if(window.visualViewport)for(const e of['resize','scroll'])visualViewport.addEve
 async function essaiQuiz(buzzer){
   const q=$('zGuess').value.trim(),z=etat?.quiz;if(!q||!z||z.fin||zTrouve||zEnvoi||Date.now()+ecart.v<z.debut)return;
   const r=chercher(q),dire2=(c,t)=>{$('zSay').className=c;$('zSay').textContent=t};
-  if(!r.some(p=>p.i===z.id)){if(!buzzer){$('zGuess').value='';dire2('non',r.length?`${r[0].nom} : non, essayez encore !`:`« ${q} » : nom non reconnu, essayez encore !`)}else $('zGuess').value='';return}
+  const juste=r.find(p=>bonsQuiz(z.id).includes(p.i));
+  if(!juste){if(!buzzer){$('zGuess').value='';dire2('non',r.length?`${r[0].nom} : non, essayez encore !`:`« ${q} » : nom non reconnu, essayez encore !`)}else $('zGuess').value='';return}
   const k=apero,c=z.n;zEnvoi=true;let ok=null;dire2('','Vérification…');
   for(let i=0;i<3&&ok===null;i++)try{ok=await rpc('repondre_quiz',{k,c,ids:[z.id]})}catch{await new Promise(r=>setTimeout(r,400))}
   if(k!==apero||zN!==c)return;zEnvoi=false;$('zGuess').value='';
-  if(ok){zTrouve=true;dire2('bon','Bien joué : '+P[z.id].nom+' !')}else dire2('non',ok===null?dire():'Trop tard !');
+  if(ok){zTrouve=true;dire2('bon','Bien joué : '+juste.nom+' !')}else dire2('non',ok===null?dire():'Trop tard !');
   occupe=false;sonder();
 }
 $('zForm').onsubmit=e=>{e.preventDefault();$('zGuess').focus();essaiQuiz()};
@@ -1029,7 +1031,7 @@ function podiumQuiz(){
   $('podR').textContent=triA==='manche'?'':REGLES[triA];$('podMsg').textContent=etat.chef?'':'Le capitaine peut lancer une nouvelle manche.';
   $('podT').textContent=J[0].score===0?'Personne ne marque !':top.length>1?'Égalité en tête !':J[0].moi?'Vous gagnez le quiz\u00a0!':J[0].pseudo+' gagne le quiz\u00a0!';
   $('podL').innerHTML=triA!=='manche'?bilanHTML(triA):J.map(j=>{const n=z.recap.filter(x=>x.pseudo===j.pseudo).length;return`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${n?n+' fois le plus rapide':'Jamais le plus rapide'}</small></span><strong>${pts(j.score)}</strong></li>`}).join('');
-  $('podD').innerHTML=`<h2>Les ${z.total} joueurs</h2><ul class="found">${z.recap.map(x=>`<li><span>${P[x.id].nom}<small>${(CARR.get(x.id)||[]).map(esc).join(', ')}</small></span><b>${x.pseudo?esc(x.pseudo)+'<br>'+secs(x.ms):'Personne'}</b></li>`).join('')}</ul>`;
+  $('podD').innerHTML=`<h2>Les ${z.total} joueurs</h2><ul class="found">${z.recap.map(x=>`<li><span>${nomQuiz(x.id)}<small>${(CARR.get(x.id)||[]).map(esc).join(', ')}</small></span><b>${x.pseudo?esc(x.pseudo)+'<br>'+secs(x.ms):'Personne'}</b></li>`).join('')}</ul>`;
 }
 async function reprendreApero(){ // invitation reçue, ou page rechargée pendant une arène
   let k=null;try{k=sessionStorage.getItem('trio-arene')}catch{}
