@@ -863,7 +863,7 @@ function manquees(id,m,t,cle,lieu){
 // ---------- Mode apéro : partie à plusieurs, jusqu'à 8 joueurs ----------
 let apero=null,etat=null,ecart=null,sonde=0,occupe=false,partieVue=0; // ecart : heure du serveur moins heure du téléphone
 let invite=new URLSearchParams(location.search).get('apero');
-try{if(invite)localStorage.setItem('trio-apero',invite);else invite=localStorage.getItem('trio-apero')}catch{}
+try{if(invite)localStorage.setItem('trio-apero',invite);else if(new URLSearchParams(location.search).get('duel'))localStorage.removeItem('trio-apero');else invite=localStorage.getItem('trio-apero')}catch{} // le lien ouvert passe avant une vieille invitation
 const oublierInvite=()=>{invite=null;try{localStorage.removeItem('trio-apero')}catch{};if(new URLSearchParams(location.search).get('apero'))history.replaceState(null,'',ICI)};
 const ERRA={'chemin ferme':"Le capitaine n'a pas débloqué ce chemin.",'arene introuvable':"Ce code n'existe pas ou n'est plus valable.",'arene pleine':"L'arène est pleine : 8 joueurs maximum.",'partie en cours':'La partie a déjà commencé. Demandez au capitaine de relancer une manche.','aucun vote':'Il faut au moins un vote.','il faut au moins deux joueurs':'Il faut au moins deux joueurs.'};
 const direA=x=>ERRA[x?.message]||dire();
