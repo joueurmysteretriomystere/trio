@@ -405,7 +405,7 @@ main:has(>#tete:not(.accueil)){padding-top:12px}main:has(>#tete:not(.accueil)) #
 #achat .minis{display:flex;justify-content:center;gap:10px}#achat .minis span{width:84px}
 .aVi .mini{width:128px}
 </style>
-<script src="maillots.js?v=22e4ec6f"></script>
+<script src="maillots.js?v=8256e260"></script>
 <script src="joueurs.js?v=ea78ce7e"></script>
 <script>
 {
@@ -419,7 +419,7 @@ const P=RAW.split('\n').map((l,i)=>{
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
 // Niveau d'un trio : 100 % France si les trois clubs sont français, sinon selon le nombre de joueurs connus (les 883 premiers de la liste).
-const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % France','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité'],['Méli 100 % Clubs','18 grands clubs européens'],['Méli 100 % Sélections','Les maillots de 13 équipes nationales']];
+const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % France','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité'],['Méli 100 % Clubs','26 grands clubs européens'],['Méli 100 % Sélections','Les maillots de 15 équipes nationales']];
 // Mettre false pour retirer Méli-Maillot du jeu : les duels déjà joués restent lisibles.
 const MELI_ACTIF=true,estMeli=t=>t?.[0]>=100000,CHEMINS_MELI=MELI_ACTIF?[5,6]:[];
 const connus=t=>CONNUS.filter(p=>nb(p,t)>1),francais=t=>t.every(c=>FRANCE.includes(c));
@@ -624,13 +624,13 @@ function dessinerNiv(){
   $('nivL').innerHTML=jeux.map(([k,nom,titre,sous,L])=>{const o=menuOuvert===k;return`<div class="jeu${o?' ouv':''}"><button class="jeuT" data-jeu="${k}" aria-expanded="${o}" aria-controls="jeu_${k}" aria-label="${nom}"><span><span class="jeuN">${titre}</span><small>${sous}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="jeuL" id="jeu_${k}"${o?'':' inert'}><div>${L.map(i=>`<button value="${i}"><span>${nomNiv(i)}<small>${NIVEAUX[i][1]}</small></span>${ferme(i)?`<span class="dr">${tri3(i)}<span class="prix">${CADENAS}${PRIX}</span></span>`:tri3(i)}</button>`).join('')}</div></div></div>`}).join('');
 }
 function ouvrirJeu(k){menuOuvert=menuOuvert===k?null:k;for(const b of $('nivL').querySelectorAll('.jeuT')){const o=b.dataset.jeu===menuOuvert;b.setAttribute('aria-expanded',o);b.parentNode.classList.toggle('ouv',o);b.nextElementSibling.inert=!o}}
-const ARGU={6:['Les mêmes noms mélangés, sur les maillots de 13 équipes nationales.',[],()=>[[MELI.filter(m=>m.id>=200000).length+' maillots','De Pelé à Mbappé, rien que des grands noms'],['13 sélections','France, Brésil, Maroc, Sénégal, Croatie…']]],4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
+const ARGU={6:['Les mêmes noms mélangés, sur les maillots de 15 équipes nationales.',[],()=>[[MELI.filter(m=>m.id>=200000).length+' maillots','De Pelé à Mbappé, rien que des grands noms'],['15 sélections','France, Brésil, Maroc, Sénégal, Croatie…']]],4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
   3:['Trois clubs français, 60 secondes : le chemin des vrais connaisseurs.',['om','len','ren'],n=>[[n+' trios 100 % français','Rien que des clubs de chez nous'],['13 clubs français','Marseille, Lens, Rennes, Nantes…']]]};
 // Le paiement passera par Apple ou Google. L'application fournira ces deux fonctions ; le site, lui, ne vend rien.
 const caisse=()=>window.TRIO_CAISSE||null;
 function ouvrirAchat(n){
   const[t,C,L]=ARGU[n],deux=PAYANTS.includes(n)&&PAYANTS.every(ferme);
-  $('achatC').innerHTML=`${n===6?`<div class="minis">${[0,30,-1].map(k=>`<span>${dessinMaillot(MELI.filter(m=>m.id>=200000).at(k),{mini:true})}</span>`).join('')}</div>`:clubsA(C)}<h2>${NIVEAUX[n][0]}</h2><p>${t}</p><ul>${[...L(TRIOS[n]?.length),['Un classement à part','Et des duels contre tous vos amis']].map(l=>`<li><span><b>${l[0]}</b><small>${l[1]}</small></span></li>`).join('')}</ul>`;
+  $('achatC').innerHTML=`${n===6?`<div class="minis">${[0,30,-25].map(k=>`<span>${dessinMaillot(MELI.filter(m=>m.id>=200000).at(k),{mini:true})}</span>`).join('')}</div>`:clubsA(C)}<h2>${NIVEAUX[n][0]}</h2><p>${t}</p><ul>${[...L(TRIOS[n]?.length),['Un classement à part','Et des duels contre tous vos amis']].map(l=>`<li><span><b>${l[0]}</b><small>${l[1]}</small></span></li>`).join('')}</ul>`;
   $('achatOk').textContent='Débloquer pour '+PRIX;$('achat2').hidden=!deux;$('achat2').textContent='Les deux chemins pour '+PRIX2;$('achatM').textContent='';
   $('achatOk').onclick=()=>payer([n],n);$('achat2').onclick=()=>payer(PAYANTS,n);$('achatR').onclick=()=>payer(null,n);
   $('achat').showModal();
