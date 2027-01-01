@@ -681,11 +681,22 @@ const{dessinMaillot,piecesMaillot}=(()=>{
   const piecesMaillot={
     dessous:`<svg ${BOITE} aria-hidden="true"><path d="${S}" stroke="#000" stroke-width="62" stroke-linejoin="round"/><path d="${S}" fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round"/></svg><svg class="jaune" ${BOITE} aria-hidden="true"><path d="${S}" fill="#ffe14a" stroke="#ffe14a" stroke-width="28" stroke-linejoin="round"/></svg>`,
     dessus:`<svg ${BOITE} aria-hidden="true">${PLIS}${TISSU}</svg>`,
-    tenue(m){const e=MELI_EQ[m.eq][1];return`<svg ${BOITE} aria-hidden="true">${corps(e,'ma'+n++,false)}${flocage(e,numero(e,m))}</svg><svg class="lettres" ${BOITE} aria-hidden="true">${flocage(e,traces(nomPoses(e,m.mix,e.k||396)))}</svg>`},
+    tenue(m){const e=MELI_EQ[m.eq][1];return`<svg ${BOITE} aria-hidden="true">${corps(e,'ma'+n++,false)}${flocage(e,numero(e,m))}</svg><canvas class="lettres" aria-hidden="true"></canvas>`},
     // Pour chaque lettre mélangée : d'où elle part, où elle doit aller (la place libre la plus proche)
     trajets(m){
       const e=MELI_EQ[m.eq][1],de=nomPoses(e,m.mix,e.k||396),vers=nomPoses(e,m.nom,e.k||396),pris=new Set();
-      return de.map((x,i)=>{let b=-1;vers.forEach((v,j)=>{if(v.l===x.l&&!pris.has(j)&&(b<0||Math.abs(j-i)<Math.abs(b-i)))b=j});pris.add(b);return[x.m,vers[b].m]});
+      return de.map((x,i)=>{let b=-1;vers.forEach((v,j)=>{if(v.l===x.l&&!pris.has(j)&&(b<0||Math.abs(j-i)<Math.abs(b-i)))b=j});pris.add(b);return[x.m,vers[b].m,x.d]});
+    },
+    // Le nom est peint sur une seule surface : q=0 mélangé, q=1 dans l'ordre. Rien d'autre du maillot n'est touché.
+    peintre(cv,m,taille){
+      const e=MELI_EQ[m.eq][1],k=taille/920,W=this.trajets(m).map(([a,b,d])=>[a,b,new Path2D(d)]),x=cv.getContext('2d');
+      cv.width=Math.round(940*k);cv.height=Math.round(920*k);x.lineJoin='round';x.fillStyle=e.t;
+      return q=>{
+        x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
+        const P=W.map(([a,b,d])=>[a.map((v,i)=>v+(b[i]-v)*q),d]),pose=v=>x.setTransform(k*v[0],k*v[1],k*v[2],k*v[3],k*(v[4]-70),k*(v[5]-82));
+        if(e.o){x.fillStyle=x.strokeStyle=e.o;x.lineWidth=e.w;for(const[v,d]of P){pose(v);x.fill(d);x.stroke(d)}x.fillStyle=e.t}
+        for(const[v,d]of P){pose(v);x.fill(d)}
+      };
     }};
   return{dessinMaillot,piecesMaillot};
 })();
