@@ -221,8 +221,8 @@ small{font-size:14px;color:var(--soft)}
 
 <section id="apero" hidden style="display:grid;gap:18px">
   <div id="ensemble"><h2>Tous dans la même pièce</h2><p>Réunissez-vous, chacun avec son téléphone. Idéal pour une soirée ou un apéro entre amis !</p></div>
-  <div id="modes" class="triA" role="group" aria-label="Type de partie"><button value="arene">L'arène</button><button value="qualif">La qualif'</button><button value="quiz">Carrière quiz</button></div>
-  <div id="modeX" aria-live="polite"><p data-m="arene">Tous sur le même trio : 60 secondes pour citer le plus de joueurs possible. Pour s'affronter tous en même temps.</p><p data-m="qualif">Chacun son tour, 10 secondes pour citer un joueur du trio, sinon vous êtes éliminé. Pour ceux qui aiment la pression.</p><p data-m="quiz">Dix joueurs à deviner d'après leurs clubs, de plus en plus difficiles. Pour tester votre culture foot.</p></div>
+  <div id="modes" class="triA" role="group" aria-label="Type de partie"><button value="arene">L'arène</button><button value="qualif">La qualif'</button><button value="quiz">Carrière quiz</button><button value="meli">Méli-Maillot</button></div>
+  <div id="modeX" aria-live="polite"><p data-m="arene">Tous sur le même trio : 60 secondes pour citer le plus de joueurs possible. Pour s'affronter tous en même temps.</p><p data-m="qualif">Chacun son tour, 10 secondes pour citer un joueur du trio, sinon vous êtes éliminé. Pour ceux qui aiment la pression.</p><p data-m="quiz">Dix joueurs à deviner d'après leurs clubs, de plus en plus difficiles. Pour tester votre culture foot.</p><p data-m="meli">60 secondes, 12 maillots au nom mélangé, les mêmes pour tout le monde. Celui qui retrouve le plus de joueurs gagne.</p></div>
   <button id="creer">Créer une arène</button>
   <div class="ou">ou</div>
   <form id="codeForm" novalidate><input id="codeIn" aria-label="Code de l'arène" placeholder="Code reçu" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Rejoindre</button></form>
@@ -259,6 +259,15 @@ small{font-size:14px;color:var(--soft)}
   <ul id="zJ" aria-label="Joueurs de la partie"></ul>
   <div id="zFin"><h2 id="zNom" aria-live="polite"></h2><ol class="rang" id="zRang"></ol><button id="zPret" hidden>Je suis prêt</button><p id="zAtt" role="status" hidden></p><button id="zForce" class="lien" hidden>Lancer sans attendre</button></div>
   <button id="zQuitter" class="lien" style="justify-self:center">Quitter la partie</button>
+</section>
+<section id="meli" class="play" hidden>
+  <div class="top"><div><span class="big" id="mClock">60</span> secondes</div><div style="text-align:right"><span class="big" id="mPts">0</span> <span id="mPtsw">point</span></div></div>
+  <div class="bar"><i id="mFill"></i></div>
+  <div class="terrain" id="mVue" aria-live="polite"></div>
+  <form id="mForm"><input id="mGuess" aria-label="Nom du joueur" placeholder="Nom du joueur" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send"><button>OK</button><button type="button" id="mPasse" class="ghost">Passer</button></form>
+  <p id="mSay" role="status"></p>
+  <ol id="mSuite" aria-label="Les 12 maillots"></ol>
+  <button id="mStop" class="lien">Terminer maintenant</button>
 </section>
 <section id="podium" hidden style="display:grid;gap:16px">
   <h1 id="podT"></h1><p id="podC"></p>
@@ -367,6 +376,26 @@ h1{font-size:34px}h2{font-size:30px}h3{font-size:20px}
 .manq{display:grid;gap:10px}.manq:empty{display:none}.manq[hidden]{display:none}
 .manq h2{font-size:26px;margin-bottom:10px}
 </style>
+<style>
+/* Méli-Maillot */
+.terrain{position:relative;display:grid;place-items:center;border:3px solid #ffffffd9;overflow:hidden;isolation:isolate;padding:10px}
+.terrain::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;height:78%;aspect-ratio:1;border:3px solid #ffffff59;border-radius:50%;transform:translate(-50%,-50%)}
+.terrain::after{content:"";position:absolute;z-index:-1;left:50%;top:0;bottom:0;border-left:3px solid #ffffff59}
+.terrain .maillot{height:100%;width:100%;display:block}.terrain.bon{border-color:var(--go)}
+.terrain strong{font:700 150px/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;color:var(--go);animation:bat .9s ease-out}
+#trioHome.un{display:block;border:0;padding:0}#trioHome.un::before,#trioHome.un::after{display:none}#trioHome .terrain{height:min(300px,38svh)}
+#meli:not([hidden]){display:grid;gap:10px}#mVue{height:min(340px,42svh)}#mForm{display:flex;gap:8px}#mForm input{flex:1;min-width:0}#mForm button{flex:none;padding:0 16px;font-size:16px}#mSay{min-height:1.5em;font-weight:600;margin:0}#mSay.bon{color:#3ddc84}#mSay.non{color:#ff7a7a}#mStop{justify-self:center}
+#mSuite{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}#mSuite li{height:8px;border-radius:4px;background:#333}#mSuite .ok{background:var(--go)}#mSuite .ici{background:#fff}#mSuite .saut{background:#777}
+#meli.compte :is(.top,.bar,#mSuite,#mStop,#mPasse){visibility:hidden}#meli.urgent #mClock{color:#ff5c5c}#meli.urgent .bar i{background:#ff5c5c}
+#meli.clav:not([hidden]){position:fixed;z-index:5;top:var(--vt);left:0;right:0;height:var(--vh);max-width:720px;margin:auto;padding:8px 16px;background:#000;display:flex;flex-direction:column;gap:7px;overflow:hidden}#meli.clav>*{flex:none}#meli.clav #mVue{flex:1 1 0;min-height:0;height:auto;padding:6px}#meli.clav .top .big{font-size:34px}#meli.clav .bar{height:6px}#meli.clav #mForm :is(input,button){min-height:46px;height:46px;padding-top:0;padding-bottom:0}#meli.clav #mSay{line-height:1.3;min-height:1.3em;font-size:15px}#meli.clav #mStop{display:none}
+.meliT{display:block;overflow:visible}.meliT path{fill:var(--go)}#nivL .meliT{height:26px;width:auto}#title .meliT{width:min(100%,340px);height:auto}
+.mini .maillot{width:100%;height:auto;display:block}.recap{list-style:none;margin:0;padding:6px 12px;background:var(--deep);border-radius:8px}.recap li{display:grid;grid-template-columns:38px minmax(0,1fr) repeat(var(--n),minmax(40px,62px));align-items:center;gap:8px;min-height:44px;border-top:1px solid #2a2a2a;font-weight:600}.recap li:first-child{border:0;color:var(--soft);font-size:13px;min-height:32px;text-align:center}.recap li:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recap small{display:block;font-weight:400;line-height:1.2}.recap i{display:grid;place-items:center;font-style:normal}.recap svg.c{width:18px;height:18px}.recap .t{text-align:left}
+#modes{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}#nivC{grid-template-columns:repeat(4,minmax(0,1fr))!important}#nivC button{grid-column:auto!important;font-size:12.5px!important;overflow-wrap:anywhere}
+#votes.deux button{grid-column:span 3}#votes.deux .ver{color:var(--soft);font-size:13px}
+#achat .minis{display:flex;justify-content:center;gap:10px}#achat .minis span{width:84px}
+.aVi .mini{width:128px}
+</style>
+<script src="maillots.js?v=7f2fa86a"></script>
 <script src="joueurs.js?v=ea78ce7e"></script>
 <script>
 {
@@ -380,9 +409,11 @@ const P=RAW.split('\n').map((l,i)=>{
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
 // Niveau d'un trio : 100 % France si les trois clubs sont français, sinon selon le nombre de joueurs connus (les 883 premiers de la liste).
-const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % France','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité']];
+const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % France','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité'],['Méli-Maillot','Le nom du joueur est mélangé'],['Méli-Sélections','Les maillots des équipes nationales']];
+// Mettre false pour retirer Méli-Maillot du jeu : les duels déjà joués restent lisibles.
+const MELI_ACTIF=true,estMeli=t=>t?.[0]>=100000,CHEMINS_MELI=MELI_ACTIF?[5,6]:[];
 const connus=t=>CONNUS.filter(p=>nb(p,t)>1),francais=t=>t.every(c=>FRANCE.includes(c));
-const avecPays=t=>t.some(c=>c>=PAYS),niveauDe=t=>{if(avecPays(t))return 4;if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
+const avecPays=t=>!estMeli(t)&&t.some(c=>c>=PAYS),niveauDe=t=>{if(estMeli(t))return t[0]>=200000?6:5;if(avecPays(t))return 4;if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
 const TRIOS=[[],[],[],[],TRIOS_PAYS.split(' ').map(x=>x.split('.').map(Number))];
 const chaque=(C,f)=>{for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++)for(let c=b+1;c<C.length;c++)f([C[a],C[b],C[c]])};
 const paires=([a,b,c],L)=>Math.min(...[[a,b],[b,c],[a,c]].map(([x,y])=>L.filter(p=>p.clubs.includes(x)&&p.clubs.includes(y)).length));
@@ -428,6 +459,7 @@ function blason(sig,a,b,t,m){
 }
 const trioHTML=t=>t.map(c=>`<div class="club">${ecusson(c)}${CLUBS[c][1]}</div>`).join('');
 const total=(ids,t)=>ids.reduce((s,i)=>s+val(P[i],t),0);
+const nomsTrio=t=>estMeli(t)?'12 maillots à retrouver':t.map(c=>CLUBS[c][1]).join(', ');
 const pts=n=>n+(n>1?' points':' point');
 const li=(i,t)=>{const v=val(P[i],t);return`<li><span>${P[i].nom}<small>${t.filter(c=>P[i].clubs.includes(c)).map(c=>CLUBS[c][1]).join(', ')}</small></span><b>+${v}</b></li>`};
 
@@ -447,7 +479,7 @@ const garderJeton=x=>{jeton=x;try{x?localStorage.setItem('trio-invite',JSON.stri
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():[8,4,4,4,12].map(n=>[...crypto.getRandomValues(new Uint8Array(n))].map(o=>(o&15).toString(16)).join('')).join('-');
 const oublier=()=>{attente=null;try{localStorage.removeItem('trio-defi')}catch{};history.replaceState(null,'',ICI)};
 
-let ici='niveau',avant='niveau';
+let ici='niveau',avant='niveau';const enPartieVue=()=>ici==='game'||ici==='meli';
 // L'écran d'ouverture reste 3 secondes, sauf si la page est rechargée en pleine partie du Multiplex
 let ouvertureFinie=false,enPartie=null;try{enPartie=sessionStorage.getItem('trio-arene')}catch{}
 function finOuverture(){
@@ -456,9 +488,9 @@ function finOuverture(){
 }
 const vue=v=>{if($('aide').open)$('aide').close();finOuverture();
   const perso=['compte','reglages','admin'].includes(v);if(perso&&!['compte','reglages','admin'].includes(ici))avant=ici;ici=v;
-  for(const s of['auth','apero','qualif','quiz','arene','podium','niveau','home','game','end','rank','compte','reglages','admin'])$(s).hidden=s!==v;
-  $('tete').hidden=v==='game'||v==='qualif'||v==='quiz'||perso;$('stop').hidden=partie==='apero';$('defis').hidden=v!=='niveau'||!!contre||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='auth'?'accueil':'';
-  $('menu').hidden=!moi||v==='auth';$('monCompte').hidden=!moi||v==='game'||v==='qualif'||v==='quiz';
+  for(const s of['auth','apero','qualif','quiz','arene','podium','niveau','home','game','meli','end','rank','compte','reglages','admin'])$(s).hidden=s!==v;
+  $('tete').hidden=v==='game'||v==='meli'||v==='qualif'||v==='quiz'||perso;$('stop').hidden=partie==='apero';$('defis').hidden=v!=='niveau'||!!contre||!$('defis').innerHTML;$('retour').hidden=!perso;$('note').hidden=v!=='auth';$('tete').className=v==='auth'?'accueil':'';
+  $('menu').hidden=!moi||v==='auth';$('monCompte').hidden=!moi||v==='game'||v==='meli'||v==='qualif'||v==='quiz';
   for(const[b,s]of[['tabDuel','home'],['tabRang','rank'],['tabApero','apero'],['monCompte',fiche?'':'compte']])v===s||(s==='home'&&v==='niveau')||(s==='apero'&&(v==='arene'||v==='podium'))?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
   if(v!=='admin'){admL=[];$('admL').innerHTML=''}
   scrollTo(0,0)};
@@ -561,7 +593,7 @@ const nomBadge=n=>{const b=BADGES.find(b=>b[0]===n);return b?b[1]:''};
 // Félicitations : gardées de côté si une partie est en cours
 let aFeter=null;
 function feter(){
-  if(!aFeter||ici==='game'||ici==='quiz')return;const n=aFeter;aFeter=null;
+  if(!aFeter||enPartieVue()||ici==='quiz')return;const n=aFeter;aFeter=null;
   $('feteB').innerHTML=badge(n);$('feteT').textContent=`Badge ${nomBadge(n)} gagné !`;$('feteP').textContent=`Vous avez gagné ${n} duels.`;$('fete').showModal();
 }
 const verifierBadge=()=>rpc('nouveau_badge').then(n=>{if(n){aFeter=n;feter()}}).catch(()=>{});
@@ -570,24 +602,24 @@ $('feteOk').onclick=()=>$('fete').close();
 // ---------- Chemins à débloquer ----------
 // Éteint tant que le jeu n'est pas sur les stores : la base répond active=false, et tout reste gratuit.
 let boutique={active:false,ouverts:[]};
-const PAYANTS=[3,4],PRIX='1,99 €',PRIX2='2,99 €',ferme=n=>boutique.active&&PAYANTS.includes(n)&&!boutique.ouverts.includes(n);
+const PAYANTS=[3,4],PRIX='1,99 €',PRIX2='2,99 €',ferme=n=>(n===6||boutique.active&&PAYANTS.includes(n))&&!boutique.ouverts.includes(n);
 const lireChemins=()=>rpc('mes_chemins').then(b=>{if(b){boutique=b;dessinerNiv()}}).catch(()=>{});
 function dessinerNiv(){
-  $('nivL').innerHTML=ORDRE.map(i=>`<button value="${i}"><span>${NIVEAUX[i][0]}<small>${NIVEAUX[i][1]}</small></span>${ferme(i)?`<span class="dr">${tri3(i)}<span class="prix"><svg viewBox="0 0 12 14" aria-hidden="true"><rect y="6" width="12" height="8" rx="2"/><path d="M3 7V4a3 3 0 0 1 6 0v3" fill="none" stroke="#000" stroke-width="1.8"/></svg>${PRIX}</span></span>`:tri3(i)}</button>`).join('');
+  $('nivL').innerHTML=[...ORDRE,...CHEMINS_MELI].map(i=>`<button value="${i}"><span>${i===5?titreMeli():NIVEAUX[i][0]}<small>${NIVEAUX[i][1]}</small></span>${ferme(i)?`<span class="dr">${tri3(i)}<span class="prix"><svg viewBox="0 0 12 14" aria-hidden="true"><rect y="6" width="12" height="8" rx="2"/><path d="M3 7V4a3 3 0 0 1 6 0v3" fill="none" stroke="#000" stroke-width="1.8"/></svg>${PRIX}</span></span>`:tri3(i)}</button>`).join('');
 }
-const ARGU={4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
+const ARGU={6:['Les mêmes noms mélangés, sur les maillots de 13 équipes nationales.',[],()=>[[MELI.filter(m=>m.id>=200000).length+' maillots','De Pelé à Mbappé, rien que des grands noms'],['13 sélections','France, Brésil, Maroc, Sénégal, Croatie…']]],4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
   3:['Trois clubs français, 60 secondes : le chemin des vrais connaisseurs.',['om','len','ren'],n=>[[n+' trios 100 % français','Rien que des clubs de chez nous'],['13 clubs français','Marseille, Lens, Rennes, Nantes…']]]};
 // Le paiement passera par Apple ou Google. L'application fournira ces deux fonctions ; le site, lui, ne vend rien.
 const caisse=()=>window.TRIO_CAISSE||null;
 function ouvrirAchat(n){
-  const[t,C,L]=ARGU[n],deux=PAYANTS.every(ferme);
-  $('achatC').innerHTML=`${clubsA(C)}<h2>${NIVEAUX[n][0]}</h2><p>${t}</p><ul>${[...L(TRIOS[n].length),['Un classement à part','Et des duels contre tous vos amis']].map(l=>`<li><span><b>${l[0]}</b><small>${l[1]}</small></span></li>`).join('')}</ul>`;
+  const[t,C,L]=ARGU[n],deux=PAYANTS.includes(n)&&PAYANTS.every(ferme);
+  $('achatC').innerHTML=`${n===6?`<div class="minis">${[0,30,-1].map(k=>`<span>${dessinMaillot(MELI.filter(m=>m.id>=200000).at(k),{mini:true})}</span>`).join('')}</div>`:clubsA(C)}<h2>${NIVEAUX[n][0]}</h2><p>${t}</p><ul>${[...L(TRIOS[n]?.length),['Un classement à part','Et des duels contre tous vos amis']].map(l=>`<li><span><b>${l[0]}</b><small>${l[1]}</small></span></li>`).join('')}</ul>`;
   $('achatOk').textContent='Débloquer pour '+PRIX;$('achat2').hidden=!deux;$('achat2').textContent='Les deux chemins pour '+PRIX2;$('achatM').textContent='';
   $('achatOk').onclick=()=>payer([n],n);$('achat2').onclick=()=>payer(PAYANTS,n);$('achatR').onclick=()=>payer(null,n);
   $('achat').showModal();
 }
 async function payer(L,n){ // L = null : restaurer mes achats
-  const c=caisse();if(!c){$('achatM').textContent="Les achats se font dans l'application.";return}
+  const c=caisse();if(!c){$('achatM').textContent=n===6?"Chemin bloqué : l'achat ouvrira avec l'application.":"Les achats se font dans l'application.";return}
   const B=[$('achatOk'),$('achat2'),$('achatR')];for(const b of B)b.disabled=true;$('achatM').textContent='Un instant…';
   try{
     await(L?c.acheter(L):c.restaurer());await lireChemins(); // seule la base décide de ce qui est ouvert
@@ -612,7 +644,7 @@ $('monCompte').onclick=()=>{
 function listerDuels(){ // en bas de mon profil : les cinq derniers, puis tout
   rpc('mes_duels').then(D=>{if(fiche)return;
     $('mesDuels').hidden=!D.length;$('duelsL').className='rang';$('duelsTout').hidden=D.length<6;$('duelsTout').textContent=`Voir tous mes duels (${D.length})`;
-    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?a==='Votre invité'?'Contre votre invité':'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":d.libere?'de votre choix':'d\'un ami')}<small>${d.recu?NIVEAUX[niveauDe(d.trio)][0]:d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('')}).catch(()=>{});
+    $('duelsL').innerHTML=D.map(d=>{const m=d.moi1?d.s1:d.s2,l=d.moi1?d.s2:d.s1,a=d.moi1?d.nom2:d.nom1;return`<li><button class="ligne" data-id="${esc(d.id)}"><span>${d.recu?esc(d.nom1)+' vous défie !':a?a==='Votre invité'?'Contre votre invité':'Contre '+esc(a):'En attente '+(d.cible?'de '+esc(d.cible):d.hasard?"d'un adversaire":d.libere?'de votre choix':'d\'un ami')}<small>${d.recu?NIVEAUX[niveauDe(d.trio)][0]:nomsTrio(d.trio)}</small></span><strong>${d.fini?`${m} - ${l}`:pts(d.s1)}</strong></button></li>`}).join('')}).catch(()=>{});
 }
 async function ouvrirFiche(pseudo){
   const soi=pseudo===moi;fiche=soi?null:pseudo;
@@ -630,7 +662,7 @@ async function ouvrirFiche(pseudo){
       $('defier').disabled=s.envoye&&!s.recu;$('defier').textContent=s.recu?'Relever son défi':s.envoye?'Défi envoyé, réponse attendue':'Lancer un duel';
       $('defier').onclick=()=>s.recu?ouvrir(s.recu):nouveau(s.pseudo);$('face').hidden=false;
       $('histo').hidden=!s.historique.length;
-      $('histoL').innerHTML=s.historique.map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${+d.moi>+d.lui?'Victoire':+d.moi<+d.lui?'Défaite':'Nul'}<small>${new Date(d.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}, ${d.trio.map(c=>CLUBS[c][1]).join(', ')}</small></span><strong>${+d.moi} - ${+d.lui}</strong></button></li>`).join('');
+      $('histoL').innerHTML=s.historique.map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${+d.moi>+d.lui?'Victoire':+d.moi<+d.lui?'Défaite':'Nul'}<small>${new Date(d.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}, ${nomsTrio(d.trio)}</small></span><strong>${+d.moi} - ${+d.lui}</strong></button></li>`).join('');
     }
     if(!+s.joues){$('statMsg').textContent=soi?'Vos statistiques apparaîtront après votre premier duel.':'Pas encore de statistiques.';return}
     $('statMsg').textContent=T?'':soi?'Aucun duel terminé : vos résultats arriveront quand un ami aura répondu.':'Aucun duel terminé.';$('stats').hidden=false;
@@ -662,7 +694,7 @@ async function listerAdmin(){
   }catch(x){$('admM').textContent=x?.code==='42501'?"Cet écran est réservé à l'administrateur.":dire()}
 }
 function dessinerAdmin(){
-  $('admL').innerHTML=admL.map(j=>{const o=j.id===admA,n=esc(j.pseudo||'Inscription non terminée');return`<li class="${o?'ouv':''}"><button class="ligne" data-id="${j.id}" aria-expanded="${o}"><span><span class="nom">${n}</span><small>${esc(j.mail)}</small></span></button>${o?`<div class="admD"><p>Inscrit le ${jourA(j.cree)}. Dernière connexion : ${jourA(j.vu)}. ${+j.duels} ${+j.duels>1?'duels':'duel'}.${j.confirme?'':' E-mail pas encore confirmé.'}</p><button class="ghost" data-f="copie">Copier l'e-mail</button>${!GESTES?'':(j.pseudo?PAYANTS.map(p=>{const c=j.chemins[p];return`<button class="${c?'don':'ghost'}" data-f="offrir" data-n="${p}" aria-pressed="${!!c}"${c&&c!=='cadeau'?' disabled':''}>${NIVEAUX[p][0]} : ${!c?'offrir':c==='cadeau'?'offert, retirer':'acheté'}</button>`}).join(''):'')+(j.admin?'':`<button class="rouge" data-f="suppr">${admS===j.id?`Confirmer : supprimer ${n}`:'Supprimer ce joueur'}</button>${admS===j.id?'<p>Son compte et tous ses duels seront effacés définitivement. Ses adversaires perdront les points gagnés dans ces duels.</p>':''}`)}</div>`:''}</li>`}).join('');
+  $('admL').innerHTML=admL.map(j=>{const o=j.id===admA,n=esc(j.pseudo||'Inscription non terminée');return`<li class="${o?'ouv':''}"><button class="ligne" data-id="${j.id}" aria-expanded="${o}"><span><span class="nom">${n}</span><small>${esc(j.mail)}</small></span></button>${o?`<div class="admD"><p>Inscrit le ${jourA(j.cree)}. Dernière connexion : ${jourA(j.vu)}. ${+j.duels} ${+j.duels>1?'duels':'duel'}.${j.confirme?'':' E-mail pas encore confirmé.'}</p><button class="ghost" data-f="copie">Copier l'e-mail</button>${!GESTES?'':(j.pseudo?[...PAYANTS,6].map(p=>{const c=j.chemins[p];return`<button class="${c?'don':'ghost'}" data-f="offrir" data-n="${p}" aria-pressed="${!!c}"${c&&c!=='cadeau'?' disabled':''}>${NIVEAUX[p][0]} : ${!c?'offrir':c==='cadeau'?'offert, retirer':'acheté'}</button>`}).join(''):'')+(j.admin?'':`<button class="rouge" data-f="suppr">${admS===j.id?`Confirmer : supprimer ${n}`:'Supprimer ce joueur'}</button>${admS===j.id?'<p>Son compte et tous ses duels seront effacés définitivement. Ses adversaires perdront les points gagnés dans ces duels.</p>':''}`)}</div>`:''}</li>`}).join('');
 }
 $('admL').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;$('admM').textContent='';
@@ -685,13 +717,15 @@ const AIDES={
     [`${clubsA(['psg','fcb','mil'])}<strong class="gros">60 sec</strong>`,'Trois clubs, un chrono','Citez un maximum de joueurs passés par au moins deux des trois clubs. Plus le niveau est élevé, moins ils sont connus.'],
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
     [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'Copa Del Mundo',"Deux clubs et un pays. Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
+    ...(MELI_ACTIF?[[`<div class="mini">${dessinMaillot(MELI[0],{mini:true})}</div>`,'Méli-Maillot',"12 maillots, 60 secondes. Les lettres du nom sont mélangées, les couleurs et le numéro sont les bons. 1 point par joueur. Un maillot passé revient à la fin."]]:[]),
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
     [`<ol class="aCt">${[['Vincent','86 pts','▲','up'],['Karim','71 pts','▼','dn'],['Zoé','54 pts','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Tous vos points en duel s\'additionnent, même en cas de défaite. À égalité, le plus de victoires passe devant. « Mes amis » montre vos résultats contre ceux que vous ajoutez.']],
   multi:[
     [`<div class="aRo">${mac('VI','or')}${mac('KA')}${mac('ZO')}${mac('TO')}</div><strong class="gros code">ABC23</strong>`,'Réunissez vos amis','De 2 à 8 joueurs, chacun sur son téléphone. Partagez le code et votez pour le niveau. Le capitaine lance la partie.'],
     [`<div class="aTe">${[8,5,11].map((n,i)=>`<div class="${i===2?'or':''}"><small>0:42</small><strong>${n}</strong></div>`).join('')}</div>`,"L'arène",'Tout le monde joue le même trio en même temps, pendant 60 secondes. Le meilleur score gagne. Le Multiplex ne compte pas dans le classement général.'],
     [`<div class="aRo">${mac('VI','out')}${mac('KA','or')}${mac('ZO')}</div><strong class="gros">10 sec</strong>`,"La qualif'","Chacun son tour, 10 secondes pour une bonne réponse, avec autant d'essais que vous voulez. Sinon, vous êtes éliminé. Le dernier en jeu gagne."],
-    [`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière quiz',"Dix joueurs à deviner, de plus en plus difficiles. Leurs clubs apparaissent un par un. Entre deux joueurs, chacun touche « Je suis prêt ». Le plus rapide marque autant de points qu'il y a de joueurs, le suivant un de moins, et ainsi de suite."]]};
+    [`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière quiz',"Dix joueurs à deviner, de plus en plus difficiles. Leurs clubs apparaissent un par un. Entre deux joueurs, chacun touche « Je suis prêt ». Le plus rapide marque autant de points qu'il y a de joueurs, le suivant un de moins, et ainsi de suite."],
+    ...(MELI_ACTIF?[[`<div class="mini">${dessinMaillot(MELI[0],{mini:true})}</div>`,'Méli-Maillot','Les mêmes 12 maillots pour tout le monde, en même temps, pendant 60 secondes. 1 point par joueur retrouvé.']]:[])]};
 let aideN=0,aideT=3;
 function ouvrirAide(q){
   aideT=AIDES[q].length;
@@ -706,7 +740,7 @@ $('aideD').onclick=()=>ouvrirAide('duel');$('aideM').onclick=()=>ouvrirAide('mul
 
 // ---------- Duel ----------
 const ORDRE=[0,1,2,4,3]; // ordre d'affichage des niveaux ; leurs numéros, eux, ne changent pas
-const tri3=n=>n===4?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="#ffe14a" stroke="#ffe14a" stroke-width="2" stroke-linejoin="round"/>`).join('')}<circle cx="55" cy="10" r="9" fill="#2b8fe6"/><path d="M48.2 5.6q2.2-3 5.6-3.4l1.6 1.6-1.4 2.2-2.2.6-.4 2.4-2 .4zM50.4 10.4l3.4.4 1.4 2.2-1.6 3.4-1 1.2q-2.2-2.6-2.4-4.4zM57.6 5.4l3.2-1.2q2.6 2.6 3 5.4l-1.4 3.6-2.2.8-1-2.8-2.2-1.4z" fill="#43c463"/></svg>`:n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
+const tri3=n=>n>=5?`<svg class="tri3" viewBox="0 0 3060 920" width="66" height="20" aria-hidden="true">${[0,1,2].map(i=>`<path transform="translate(${i*1040-80} -90)" fill="${n===5?'#ffe14a':['#3b7be0','#fff','#ef3b46'][i]}" d="${SILHOUETTE}"/>`).join('')}</svg>`:n===4?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="#ffe14a" stroke="#ffe14a" stroke-width="2" stroke-linejoin="round"/>`).join('')}<circle cx="55" cy="10" r="9" fill="#2b8fe6"/><path d="M48.2 5.6q2.2-3 5.6-3.4l1.6 1.6-1.4 2.2-2.2.6-.4 2.4-2 .4zM50.4 10.4l3.4.4 1.4 2.2-1.6 3.4-1 1.2q-2.2-2.6-2.4-4.4zM57.6 5.4l3.2-1.2q2.6 2.6 3 5.4l-1.4 3.6-2.2.8-1-2.8-2.2-1.4z" fill="#43c463"/></svg>`:n===3?`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${['#3b7be0','#fff','#ef3b46'].map((c,i)=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`:`<svg class="tri3" viewBox="0 0 66 20" width="54" height="16" aria-hidden="true">${[0,1,2].map(i=>`<path d="M${11+i*22} 3l8 14h-16z" fill="${i<=n?'#ffe14a':'none'}" stroke="${i<=n?'#ffe14a':'#666'}" stroke-width="2" stroke-linejoin="round"/>`).join('')}</svg>`;
 let VUS=[]; // trios de mes 40 dernières parties, du plus récent au plus ancien
 const cleT=t=>[...t].sort((a,b)=>a-b).join();
 // Tire un trio au hasard en évitant les récents. S'il n'en reste aucun, les plus anciens redeviennent possibles.
@@ -720,16 +754,20 @@ async function choisirTrio(){
   const vite=p=>Promise.race([p.catch(()=>null),new Promise(r=>setTimeout(r,1500))]);let V;
   [t,V]=await Promise.all([contre?null:vite(rpc('trio_ouvert',{niv})),vite(rpc('trios_recents'))]);if(V)VUS=V;
   if(ici!=='niveau'||n!==niv)return;
-  if(t?.length===3){trio=t;attendu=true}else tirer();accueil();
+  if(t?.length===(n>=5?12:3)){trio=t;attendu=true}
+  else if(n>=5){try{trio=await rpc('tirer_meli',{n})}catch(x){if(x?.message==='chemin ferme')ouvrirAchat(n);else $('menuMsg').textContent=dire(x);return}if(ici!=='niveau'||n!==niv)return}
+  else tirer();accueil();
 }
 const consigne=t=>`${avecPays(t)?'Citez des joueurs qui réunissent au moins deux des trois : deux clubs et un pays':'Citez un maximum de joueurs passés par au moins deux des trois clubs'}. Ils s'affichent au départ du chrono.`,pasBon=t=>avecPays(t)?'ne compte pas pour ce trio':'pas deux de ces clubs';
 const mystere=()=>`<div class="club">${blason('?','#2b2b2b','#2b2b2b','#ffe14a','uni')}Mystère</div>`.repeat(3); // les clubs ne se découvrent qu'au départ du chrono, pour les deux joueurs
 function accueil(){
+  const M=estMeli(trio);$('trioHome').classList.toggle('un',M);$('r3').previousElementSibling.textContent=M?'Passer':'3 points';
   $('r1').textContent=avecPays(trio)?'deux sur trois':'pour deux clubs';$('r3').textContent=avecPays(trio)?'les trois à la fois':'pour les trois clubs';
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
-  $('trioHome').innerHTML=mystere();$('homeMsg').textContent='';
-  $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio mystère';
-  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+consigne(trio)+' Un seul essai.';
+  if(M){$('r1').textContent='par joueur trouvé';$('r3').textContent='si vous bloquez'}
+  $('trioHome').innerHTML=M?terrainMystere():mystere();$('homeMsg').textContent='';
+  $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio mystère';if(M&&!defi&&!contre){$('title').innerHTML=niveauDe(trio)===5?titreMeli():esc(NIVEAUX[6][0]);$('nivMsg').innerHTML=''}
+  $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+(M?'12 maillots, 60 secondes. Les lettres du nom sont mélangées, le numéro est le bon. Un maillot passé revient à la fin.':consigne(trio))+' Un seul essai.';
   $('start').textContent=defi?'Relever le défi':'Lancer le chrono';vue('home');
 }
 async function ouvrir(id){
@@ -755,10 +793,12 @@ async function ouvrirInvite(id){
 const versCompte=m=>{motInvite=defi?'':`Créez votre compte ou connectez-vous : votre duel contre ${$('suite').dataset.nom} sera enregistré.`;ecranAuth(m)};
 $('suiteOk').onclick=()=>versCompte('inscription');$('suiteCo').onclick=$('homeCo').onclick=()=>versCompte('connexion');
 async function jouer(){
+  const M=estMeli(trio);if(M)preparerMeli();else{
   $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=mystere();$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
-  fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus();
+  fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus()}
   try{if(essai){garderJeton(essai);await rpc('relever_invite',essai);duel=essai.k}else if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
   catch(x){accueil();$('homeMsg').textContent=x?.message==='chemin ferme'?"Débloquez d'abord ce chemin pour y lancer un duel.":x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
+  if(M)return lancerChronoMeli(Date.now()+60000);
   $('trioGame').innerHTML=trioHTML(trio);$('say').textContent="C'est parti !";fin=Date.now()+60000;clearInterval(tick);tick=setInterval(temps,200);temps();
 }
 function temps(){
@@ -815,7 +855,7 @@ function choixAdversaire(d){
   $('choixJ').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;try{await rpc('proposer_duel',{k:d.id,contre:b.dataset.p});await refaire(d.id)}catch(x){b.disabled=false;rate(x)}};
 }
 function bilan(d){
-  trio=d.trio;const clubs=trio.map(c=>CLUBS[c][1]).join(', '),bloc=(n,s,w)=>`<div class="${w?'win':''}"><span class="big">${s}</span>${esc(n)}</div>`;let msg;
+  trio=d.trio;const clubs=nomsTrio(trio),bloc=(n,s,w)=>`<div class="${w?'win':''}"><span class="big">${s}</span>${esc(n)}</div>`;let msg;
   if(d.fini){
     $('verdict').textContent=d.s1===d.s2?'Égalité !':d.essai&&d.s2>d.s1?'Vous gagnez le duel !':(d.s1>d.s2?d.nom1:d.nom2)+' gagne le duel';
     $('board').innerHTML=bloc(d.nom1,d.s1,d.s1>d.s2)+bloc(d.nom2,d.s2,d.s2>d.s1);
@@ -833,11 +873,67 @@ function bilan(d){
   $('suite').hidden=!d.essai;$('again').hidden=!!d.essai;if(d.essai){$('wa').hidden=$('copy').hidden=true;$('suite').dataset.nom=d.nom1;$('suiteP').textContent=`Créez votre compte gratuit : ce duel sera enregistré, vous entrerez au classement et vous pourrez défier ${d.nom1} à votre tour.`}
   if(d.invite&&d.fini&&d.role===1)$('copied').textContent="Votre ami a joué sans compte. Le duel comptera au classement pour vous deux dès qu'il s'inscrira.";
   $('revanche').hidden=!autre;$('revanche').onclick=()=>nouveau(autre);$('wa').className=autre?'btn ghost':'btn';
-  const J=[[d.nom1,d.r1]];if(d.fini)J.push([d.nom2,d.r2]);
+  const J=[[d.nom1,d.r1]];if(d.fini)J.push([d.nom2,d.r2]);$('again').textContent=estMeli(trio)?'Nouvelle partie':'Jouer un nouveau trio';
+  if(estMeli(trio)){$('lists').innerHTML=`<div><h2>Les 12 maillots</h2>${recapMeli(trio,J.map(([n,q])=>[d.essai&&n===d.nom2?'Vous':n,q]))}</div>`;$('miss').innerHTML='';return vue('end')}
   $('lists').innerHTML=J.map(([n,r])=>`<div><h2>${d.essai&&n===d.nom2?'Vos réponses':d.invite&&n===d.nom2?'Les réponses de votre invité':'Les réponses de '+esc(n)}</h2><ul class="found">${r.filter(i=>P[i]).map(i=>li(i,trio)).join('')||'<li>Aucune réponse</li>'}</ul></div>`).join('');
   const vus=new Set(J.flatMap(j=>j[1])),m=P.filter(p=>val(p,trio)&&!vus.has(p.i)).sort((x,y)=>val(y,trio)-val(x,trio));
   manquees('miss',m,trio,'d'+d.id,'duel');
   vue('end');
+}
+
+// ---------- Méli-Maillot : douze maillots au nom mélangé, 60 secondes, 1 point par joueur retrouvé ----------
+let mFile=[],mPause=0; // mFile : maillots restant à trouver, dans l'ordre ; un maillot passé repart à la fin
+const terrainMystere=()=>`<div class="terrain">${dessinMaillot({id:0,nom:'MAILLOT',mix:'TOLLIAM',num:'12',eq:MELI_EQ.length-1,complet:'Maillot'})}</div>`;
+function preparerMeli(){
+  partie='duel';mFile=[];found=[];refus=new Set();fin=0;clearTimeout(mPause);mPause=0;$('meli').classList.remove('urgent','compte');
+  $('mVue').className='terrain';$('mVue').innerHTML=terrainMystere().replace(/^<div[^>]*>|<\/div>$/g,'');$('mGuess').value='';$('mClock').textContent=60;$('mFill').style.width='100%';$('mSay').className='';$('mSay').textContent='Prêt…';$('mStop').hidden=false;scoreMeli();vue('meli');rangerClavier();$('mGuess').focus();
+}
+function scoreMeli(){
+  $('mPts').textContent=found.length;$('mPtsw').textContent=found.length>1?'points':'point';
+  $('mSuite').innerHTML=trio.map(i=>`<li class="${found.includes(i)?'ok':i===mFile[0]?'ici':mFile.vus?.has(i)?'saut':''}"></li>`).join('');
+}
+function montrerMeli(bon){const m=MELI_ID.get(mFile[0]);$('mVue').classList.toggle('bon',!!bon);$('mVue').innerHTML=m?dessinMaillot(m,{bon:!!bon}):'';scoreMeli()}
+function lancerChronoMeli(t){
+  mFile=trio.filter(i=>MELI_ID.has(i));mFile.vus=new Set();$('meli').classList.remove('compte');$('mSay').textContent="C'est parti !";montrerMeli();
+  fin=t;clearInterval(tick);tick=setInterval(tempsMeli,200);tempsMeli();$('mGuess').focus();
+}
+function tempsMeli(){
+  const q=Math.max(0,fin-Date.now()),n=Math.ceil(q/1000);
+  $('mClock').textContent=n;$('meli').classList.toggle('urgent',n<=10);$('mFill').style.width=Math.min(100,q/600)+'%';if(!q)finMeli();
+}
+function finMeli(){if(!fin)return;clearTimeout(mPause);mPause=0;$('mGuess').blur();$('mSay').className='';$('mSay').textContent='Enregistrement du score…';finir()}
+function justeMeli(q,m){ // nom floqué, nom complet, autre nom accepté ; une faute de frappe est tolérée dès cinq lettres
+  const a=norm(q).replace(/ /g,''),L=[m.nom,m.complet.replace(/ \(.*/,''),...m.al].map(x=>norm(x).replace(/ /g,''));
+  return L.some(x=>x===a||(x.length>=5&&a.length>=5&&dist(a,x)<=(x.length>=9?2:1)));
+}
+function suiteMeli(){mPause=0;if(!fin)return;if(!mFile.length)return finMeli();montrerMeli()}
+$('mForm').onsubmit=e=>{
+  e.preventDefault();$('mGuess').focus();const q=$('mGuess').value.trim(),m=MELI_ID.get(mFile[0]);if(!fin||mPause||!q||!m||Date.now()>=fin)return;$('mGuess').value='';
+  if(norm(q).replace(/ /g,'')!==norm(m.mix).replace(/ /g,'')&&justeMeli(q,m)){
+    found.push(m.id);$('mSay').className='bon';$('mSay').textContent=m.complet.replace(/ \(.*/,'')+' : +1';montrerMeli(true);
+    mPause=setTimeout(()=>{mFile.shift();suiteMeli()},650);
+  }else{$('mSay').className='non';$('mSay').textContent=`« ${q} » : non, essayez encore !`}
+};
+$('mPasse').onclick=()=>{
+  $('mGuess').focus();if(!fin||mPause||!mFile.length)return;$('mGuess').value='';$('mSay').className='';
+  if(mFile.length===1){$('mSay').textContent="C'est le dernier maillot !";return}
+  mFile.vus.add(mFile[0]);mFile.push(mFile.shift());$('mSay').textContent=mFile.vus.has(mFile[0])?'De retour : un maillot déjà passé.':'Passé, il reviendra à la fin.';montrerMeli();
+};
+$('mPasse').onpointerdown=e=>e.preventDefault(); // le clavier reste ouvert
+$('mStop').onclick=()=>finMeli();
+const COCHE=k=>`<i><svg class="c" viewBox="0 0 18 18" role="img" aria-label="${k?'trouvé':'pas trouvé'}"><path d="${k?'M3 9.5l4 4 8-9':'M4 9h10'}" fill="none" stroke="${k?'#ffe14a':'#777'}" stroke-width="3"/></svg></i>`;
+const ligneMeli=(i,fin)=>{const m=MELI_ID.get(i);return m?`<li><span class="mini">${dessinMaillot(m,{bon:true,mini:true,cercle:'#fff'})}</span><span>${esc(m.complet.replace(/ \(.*/,''))}<small>${esc(meliEquipe(m))}</small></span>${fin}</li>`:''};
+const recapMeli=(t,J)=>`<ul class="recap" style="--n:${J.length}"><li><span></span><span></span>${J.map(j=>`<span>${esc(j[0])}</span>`).join('')}</li>${t.map(i=>ligneMeli(i,J.map(j=>COCHE((j[1]||[]).includes(i))).join(''))).join('')}</ul>`;
+const recapMeliGroupe=(t,J)=>`<ul class="recap" style="--n:1"><li><span></span><span></span><span>Trouvé</span></li>${t.map(i=>{const n=J.filter(j=>j.rep.includes(i)).length;return ligneMeli(i,`<i>${n?n+' / '+J.length:'Personne'}</i>`)}).join('')}</ul>`;
+// Partie commune du Multiplex : même compte à rebours que l'arène
+function lancerMeliApero(){
+  const manche=etat.manche,t=depart();trio=etat.trio;if($('fete').open)$('fete').close();preparerMeli();partieVue=manche;partie='apero';$('mStop').hidden=true;
+  $('meli').classList.add('compte');$('mSay').textContent='Touchez le champ pour préparer votre clavier.';let vuN=0;clearInterval(tick);
+  tick=setInterval(()=>{
+    const q=t-Date.now();if(manche!==partieVue||partie!=='apero')return clearInterval(tick);
+    if(q>0){const n=Math.min(5,Math.ceil(q/1000));if(n!==vuN){vuN=n;$('mVue').innerHTML=`<strong>${n}</strong>`}return}
+    clearInterval(tick);lancerChronoMeli(t+60000);
+  },100);
 }
 
 // ---------- Réponses manquées : 3 offertes, le reste derrière un bouton ----------
@@ -869,7 +965,8 @@ const ERRA={'chemin ferme':"Le capitaine n'a pas débloqué ce chemin.",'arene i
 const direA=x=>ERRA[x?.message]||dire();
 const garder=k=>{apero=k;try{k?sessionStorage.setItem('trio-arene',k):sessionStorage.removeItem('trio-arene')}catch{}};
 
-let modeA='arene';const MODES={arene:'Créer une arène',qualif:"Créer une qualif'",quiz:'Créer un quiz'},CREER={arene:'creer_apero',qualif:'creer_qualif',quiz:'creer_quiz'};
+let modeA='arene';const MODES={arene:'Créer une arène',qualif:"Créer une qualif'",quiz:'Créer un quiz',...(MELI_ACTIF?{meli:'Créer un Méli-Maillot'}:{})},CREER={arene:'creer_apero',qualif:'creer_qualif',quiz:'creer_quiz',meli:'creer_meli'};if(!MELI_ACTIF){$('modes').lastElementChild.remove();$('modes').style.gridTemplateColumns='repeat(3,minmax(0,1fr))'}
+const enMeli=()=>etat?.mode==='meli';
 try{const m=sessionStorage.getItem('trio-mode-apero');if(MODES[m])modeA=m}catch{}
 function choisirMode(m){modeA=m;try{sessionStorage.setItem('trio-mode-apero',m)}catch{};marquer('modes',m);$('creer').textContent=MODES[m];for(const p of $('modeX').children)p.classList.toggle('ici',p.dataset.m===m);$('aperoMsg').textContent=''}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)choisirMode(b.value)};
@@ -888,7 +985,7 @@ $('codeForm').onsubmit=async e=>{
   if(k.length!==5)return $('aperoMsg').textContent='Le code contient 5 lettres ou chiffres.';
   try{await rpc('rejoindre_apero',{k});await entrerArene(k)}catch(x){oublierInvite();$('aperoMsg').textContent=direA(x)}
 };
-function sortirArene(){clearInterval(sonde);clearInterval(qTick);garder(null);etat=null;if(partie==='apero'&&ici==='game'){clearInterval(tick);fin=0}partie='duel'}
+function sortirArene(){clearInterval(sonde);clearInterval(qTick);garder(null);etat=null;if(partie==='apero'&&enPartieVue()){clearInterval(tick);fin=0}partie='duel'}
 $('quitterA').onclick=$('quitterP').onclick=async()=>{const k=apero;sortirArene();ongletApero();try{await rpc('quitter_apero',{k})}catch{}};
 
 async function sonder(){
@@ -904,17 +1001,17 @@ async function sonder(){
 const depart=()=>etat.debut-ecart.v;
 function suivre(){
   const enJeu=etat.debut&&!etat.fini,moiA=etat.joueurs.find(j=>j.moi);
-  if(enQuiz()&&enJeu){if(ici==='game'&&partie==='duel')return;return ici==='quiz'&&partieVue===etat.manche?dessinerQuiz():ouvrirQuiz()}
+  if(enQuiz()&&enJeu){if(enPartieVue()&&partie==='duel')return;return ici==='quiz'&&partieVue===etat.manche?dessinerQuiz():ouvrirQuiz()}
   if(enQualif()&&(enJeu||ici==='qualif')){
-    if(ici==='game'&&partie==='duel')return;
+    if(enPartieVue()&&partie==='duel')return;
     if(enJeu)return ici==='qualif'&&partieVue===etat.manche?dessinerQualif():ouvrirQualif();
     if(qRefus.size){rpc('noter_refus',{t:etat.trio||trio,noms:[...qRefus]}).catch(()=>{});qRefus=new Set()}
     return montrer();
   }
   if(ici==='quiz')return montrer();
-  if(enJeu&&partieVue!==etat.manche&&!moiA.rendu&&Date.now()<depart()+58000&&!(ici==='game'&&partie==='duel'))return lancerPartieApero();
+  if(enJeu&&partieVue!==etat.manche&&!moiA.rendu&&Date.now()<depart()+58000&&!(enPartieVue()&&partie==='duel'))return lancerPartieApero();
   if(ici==='arene'&&!etat.debut)dessiner();
-  else if(ici==='podium'||(ici==='arene'&&etat.debut&&ici!=='game'))montrer();
+  else if(ici==='podium'||(ici==='arene'&&etat.debut&&!enPartieVue()))montrer();
 }
 function montrer(){
   if(enQualif()&&etat.debut&&!etat.fini)return ouvrirQualif();
@@ -930,25 +1027,26 @@ let vuA='';
 function dessiner(){
   const J=etat.joueurs,moiA=J.find(j=>j.moi),chef=J.find(j=>j.chef),votes=J.filter(j=>j.vote!=null).length,cle=JSON.stringify([J,etat.chef,etat.code,etat.bilan]);
   if(cle===vuA&&ici==='arene')return;vuA=cle;
-  const Q=enQualif(),Z=enQuiz();$('codeT').textContent=Z?'Code du quiz':Q?"Code de la qualif'":"Code de l'arène";$('bilanT').textContent=Z?'Classement du quiz':Q?"Classement de la qualif'":"Classement de l'arène";
-  $('voteT').firstChild.textContent=Z?'10 joueurs à deviner ':'Votez pour le niveau ';$('votes').hidden=Z;$('zRegle').hidden=!Z;$('zPts').textContent=J.length>1?`À ${J.length} joueurs : ${J.length} points au premier, puis ${Array.from({length:J.length-1},(_,i)=>J.length-1-i).join(', ').replace(/, (\d+)$/,' et $1')}.`:'Le premier marque autant de points qu\'il y a de joueurs, puis un de moins à chaque fois.';$('triB').children[1].textContent=Q?'Réponses par partie':'Points moyens';
+  const Q=enQualif(),Z=enQuiz(),M=enMeli();$('codeT').textContent=M?'Code du Méli-Maillot':Z?'Code du quiz':Q?"Code de la qualif'":"Code de l'arène";$('bilanT').textContent=M?'Classement du Méli-Maillot':Z?'Classement du quiz':Q?"Classement de la qualif'":"Classement de l'arène";
+  $('voteT').firstChild.textContent=Z?'10 joueurs à deviner ':M?'Votez pour les maillots ':'Votez pour le niveau ';$('votes').hidden=Z;$('zRegle').hidden=!Z;$('zPts').textContent=J.length>1?`À ${J.length} joueurs : ${J.length} points au premier, puis ${Array.from({length:J.length-1},(_,i)=>J.length-1-i).join(', ').replace(/, (\d+)$/,' et $1')}.`:'Le premier marque autant de points qu\'il y a de joueurs, puis un de moins à chaque fois.';$('triB').children[1].textContent=Q?'Réponses par partie':'Points moyens';
   $('codeA').textContent=etat.code;$('manche').textContent=etat.manche>1?'Manche '+etat.manche:'';$('nbA').textContent=J.length+' / 8';$('bande').innerHTML=macarons(J);$('arene').classList.toggle('plein',J.length>4);
-  $('votes').innerHTML=ORDRE.map(i=>{const n=J.filter(j=>j.vote===i).length;return`<button value="${i}" aria-pressed="${moiA.vote===i}"><span>${NIVEAUX[i][0]}</span><b aria-label="${n} vote${n>1?'s':''}">${n}</b></button>`}).join('');
+  $('votes').classList.toggle('deux',M);$('votes').innerHTML=(M?[5,6]:ORDRE).map(i=>{const n=J.filter(j=>j.vote===i).length;return`<button value="${i}" aria-pressed="${moiA.vote===i}"><span>${M?['Clubs','Sélections'][i-5]:NIVEAUX[i][0]}${M&&etat.chef&&ferme(i)?` <small class="ver">${PRIX}</small>`:''}</span><b aria-label="${n} vote${n>1?'s':''}">${n}</b></button>`}).join('');
   $('bilanA').hidden=!etat.bilan.length;const tA=triA==='moy'?'moy':'v';marquer('triB',tA);$('bilanL').innerHTML=bilanHTML(tA);
-  $('go').hidden=!etat.chef;$('go').disabled=J.length<2||!(votes||Z);
-  $('goMsg').textContent=etat.chef?(J.length<2?'Partagez le code : il faut au moins deux joueurs.':!(votes||Z)?'Votez pour un niveau avant de lancer.':'Lancez quand tout le monde est là.'):`En attente du capitaine, ${chef.pseudo}.`;
+  $('go').hidden=!etat.chef;$('go').disabled=J.length<2||!(votes||Z||M);
+  $('goMsg').textContent=etat.chef?(J.length<2?'Partagez le code : il faut au moins deux joueurs.':!(votes||Z||M)?'Votez pour un niveau avant de lancer.':'Lancez quand tout le monde est là.'):`En attente du capitaine, ${chef.pseudo}.`;
 }
-$('votes').onclick=async e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('votes').children)x.setAttribute('aria-pressed',x===b);try{await rpc('voter_apero',{k:apero,n:+b.value})}catch(x){$('goMsg').textContent=direA(x)}sonder()};
+$('votes').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(enMeli()&&etat.chef&&ferme(+b.value))return ouvrirAchat(+b.value);for(const x of $('votes').children)x.setAttribute('aria-pressed',x===b);try{await rpc('voter_apero',{k:apero,n:+b.value})}catch(x){b.setAttribute('aria-pressed',false);vuA='';$('goMsg').textContent=direA(x);return}sonder()};
 $('go').onclick=async()=>{$('go').disabled=true;
-  try{if(enQuiz()){await rpc('lancer_quiz',{k:apero});return await sonder()}const V=await rpc('trios_recents',{k:apero}).catch(()=>[])||[];await rpc('lancer_apero',{k:apero,trios:Object.fromEntries(TRIOS.map((L,i)=>[i,tirerParmi(L,V)]))});await sonder()}catch(x){$('goMsg').textContent=direA(x);$('go').disabled=false}};
+  try{if(enMeli()){await rpc('lancer_meli',{k:apero});return await sonder()}if(enQuiz()){await rpc('lancer_quiz',{k:apero});return await sonder()}const V=await rpc('trios_recents',{k:apero}).catch(()=>[])||[];await rpc('lancer_apero',{k:apero,trios:Object.fromEntries(TRIOS.map((L,i)=>[i,tirerParmi(L,V)]))});await sonder()}catch(x){$('goMsg').textContent=direA(x);$('go').disabled=false}};
 const lienA=()=>ICI+'?apero='+etat.code;
 $('partA').onclick=()=>{};
-const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(enQuiz()?`Carrière quiz sur Trio Mystère : devine le joueur à partir de ses clubs !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:enQualif()?`La qualif' sur Trio Mystère : 10 secondes chacun, un seul restera !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:`Multiplex sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
+const majPartage=()=>{$('partA').href='https://wa.me/?text='+encodeURIComponent(enMeli()?`Méli-Maillot sur Trio Mystère : 12 maillots, 60 secondes, des noms tout mélangés !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:enQuiz()?`Carrière quiz sur Trio Mystère : devine le joueur à partir de ses clubs !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:enQualif()?`La qualif' sur Trio Mystère : 10 secondes chacun, un seul restera !\nRejoins-nous avec le code ${etat.code} :\n${lienA()}`:`Multiplex sur Trio Mystère !\nRejoins l'arène avec le code ${etat.code} :\n${lienA()}`)};
 $('partA').addEventListener('pointerdown',majPartage);$('partA').addEventListener('focus',majPartage);
 $('copA').onclick=async()=>{try{await navigator.clipboard.writeText(lienA());$('copA').textContent='Lien copié'}catch{$('copA').textContent=lienA()}setTimeout(()=>$('copA').textContent='Copier le lien',3000)};
 
 // Partie : les clubs restent cachés jusqu'au départ, le même instant pour tous
 function lancerPartieApero(){
+  if(enMeli())return lancerMeliApero();
   partieVue=etat.manche;partie='apero';trio=etat.trio;found=[];deja=new Set();refus=new Set();fin=0;const manche=etat.manche;
   $('trioGame').innerHTML='';$('game').classList.add('compte');
   $('list').innerHTML='';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('fill').style.width='100%';$('game').classList.remove('urgent');
@@ -984,13 +1082,14 @@ let vuP='';
 function dessinerPodium(){
   const cle=JSON.stringify([etat.manche,etat.fini,etat.chef,etat.bilan,etat.joueurs.map(j=>[j.pseudo,j.rendu,j.score])]);if(cle===vuP&&ici==='podium')return;vuP=cle;
   if(enQuiz()){$('triP').children[2].textContent='Points moyens';return podiumQuiz()}
-  const T=etat.trio,clubs=NIVEAUX[etat.niveau][0]+' : '+T.map(c=>CLUBS[c][1]).join(', ');$('podC').textContent=clubs;$('podD').hidden=$('miss2').hidden=!etat.fini;$('rejouer').hidden=!(etat.chef&&etat.fini);
-  $('triP').hidden=!etat.fini;$('triP').children[0].textContent='Manche '+etat.manche;marquer('triP',triA);$('triP').children[2].textContent=enQualif()?'Réponses par partie':'Points moyens';$('podR').textContent=!etat.fini?'':!enQualif()?REGLES[triA]:triA==='v'?'Qualifs gagnées sur qualifs jouées.':triA==='moy'?'Bonnes réponses par partie, en moyenne.':'';
+  const T=etat.trio,clubs=NIVEAUX[etat.niveau][0]+' : '+nomsTrio(T);$('podC').textContent=clubs;$('podD').hidden=$('miss2').hidden=!etat.fini;$('rejouer').hidden=!(etat.chef&&etat.fini);
+  if(enMeli()&&etat.fini)$('podC').textContent=NIVEAUX[etat.niveau][0]+' : 12 maillots';$('triP').hidden=!etat.fini;$('triP').children[0].textContent='Manche '+etat.manche;marquer('triP',triA);$('triP').children[2].textContent=enQualif()?'Réponses par partie':'Points moyens';$('podR').textContent=!etat.fini?'':!enQualif()?REGLES[triA]:triA==='v'?'Qualifs gagnées sur qualifs jouées.':triA==='moy'?'Bonnes réponses par partie, en moyenne.':'';
   $('podMsg').textContent=!etat.fini?'Les derniers scores arrivent…':etat.chef?'':'Le capitaine peut lancer une nouvelle manche.';
   if(!etat.fini){$('podT').textContent='Temps écoulé !';$('podL').innerHTML=etat.joueurs.map(j=>`<li class="${j.moi?'moi':''}"><span>${esc(j.pseudo)}</span><strong>${j.rendu?'Prêt':'…'}</strong></li>`).join('');return}
   const Q=enQualif(),mot=n=>n+(n>1?' réponses':' réponse'),J=[...etat.joueurs].sort((a,b)=>Q?a.rang-b.rang:b.score-a.score),top=J.filter(j=>j.score===J[0].score);
   $('podT').textContent=Q?(J[0].moi?"Vous remportez la qualif'\u00a0!":J[0].pseudo+" remporte la qualif'\u00a0!"):J[0].score===0?'Personne ne marque !':top.length>1?'Égalité en tête !':J[0].pseudo+' gagne la manche !';
   $('podL').innerHTML=triA!=='manche'?bilanHTML(triA):Q?J.map(j=>`<li class="${j.moi?'moi':''}"><b>${j.rang}</b><span>${esc(j.pseudo)}<small>${esc(pourquoi(j))}</small></span><strong class="petit">${mot(j.score)}</strong></li>`).join(''):J.map(j=>`<li class="${j.moi?'moi':''}"><b>${J.findIndex(x=>x.score===j.score)+1}</b><span>${esc(j.pseudo)}<small>${j.rep.length} ${j.rep.length>1?'joueurs trouvés':'joueur trouvé'}</small></span><strong>${pts(j.score)}</strong></li>`).join('');
+  if(enMeli()){$('miss2').innerHTML='';$('podD').innerHTML=`<h2>Les 12 maillots</h2>${recapMeliGroupe(T,J)}`;return}
   $('podD').innerHTML=J.map(j=>`<details><summary>Les réponses de ${esc(j.pseudo)}</summary><ul class="found">${j.rep.filter(i=>P[i]).map(i=>Q?li(i,T).replace(/<b>.*<\/b>/,''):li(i,T)).join('')||'<li>Aucune réponse</li>'}</ul></details>`).join('');
   const vus=new Set(J.flatMap(j=>j.rep)),m=P.filter(p=>val(p,T)&&!vus.has(p.i)).sort((x,y)=>val(y,T)-val(x,T));
   manquees('miss2',m,T,'a'+etat.code+etat.manche+T.join('-'),'multiplex');
@@ -1049,6 +1148,7 @@ function tempsQuiz(){
 let vvMax={};
 function rangerClavier(){
   const v=window.visualViewport;if(!v||v.scale>1.05)return;const w=Math.round(v.width);vvMax[w]=Math.max(vvMax[w]||0,v.height);
+  const me=$('meli'),om=!me.hidden&&vvMax[w]-v.height>140;me.classList.toggle('clav',om);if(om){me.style.setProperty('--vh',v.height+'px');me.style.setProperty('--vt',v.offsetTop+'px')}
   const q=$('quiz'),o=!q.hidden&&vvMax[w]-v.height>140,avantC=q.classList.contains('clav');
   q.classList.toggle('clav',o);q.classList.toggle('bas',o&&v.height<350);if(o){q.style.setProperty('--vh',v.height+'px');q.style.setProperty('--vt',v.offsetTop+'px')}
   if(o!==avantC)voirMoi();
@@ -1159,7 +1259,7 @@ function evolution(j,rang,av){
 }
 $('legende').innerHTML=BADGES.map(b=>`<span>${badge(b[0])}${b[0]}</span>`).join('');
 let nivC=null; // niveau affiché dans le classement, null = tous
-$('nivC').innerHTML=[-1,...ORDRE].map(i=>`<button value="${i}">${i<0?'Tous':NIVEAUX[i][0]}</button>`).join('');
+$('nivC').innerHTML=[-1,...ORDRE,...CHEMINS_MELI].map(i=>`<button value="${i}">${i<0?'Tous':NIVEAUX[i][0]}</button>`).join('');
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(b){nivC=b.value==='-1'?null:+b.value;classement()}};
 let rangTout=false;
 // ---------- Mes amis : ma liste, visible par moi seul ----------
