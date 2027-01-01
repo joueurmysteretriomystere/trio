@@ -652,29 +652,40 @@ const MELI_GL={"roboto":{"0":[639,"M639 -591V-409Q639 -301 616 -221Q593 -142 550
 const MELI=MELI_LISTE.split('\n').map(l=>{const[id,nom,mix,num,eq,complet,al]=l.split('|');return{id:+id,nom,mix,num,eq:+eq,complet,al:al?al.split(','):[]}}),MELI_ID=new Map(MELI.map(m=>[m.id,m]));
 const meliEquipe=m=>MELI_EQ[m.eq][0];
 const SILHOUETTE='M430 152C444 124 462 112 474 108Q540 124 606 108C618 112 636 124 650 152L766 196C838 224 884 264 908 328L984 522Q924 568 846 580L792 432C782 520 778 600 782 690C786 800 796 880 802 962Q540 1000 278 962C284 880 294 800 298 690C302 600 298 520 288 432L234 580Q156 568 96 522L172 328C196 264 242 224 314 196Z';
-const dessinMaillot=(()=>{
+const{dessinMaillot,piecesMaillot}=(()=>{
   const C='M436 150C480 166 600 166 644 150L766 196C784 290 794 370 792 432C782 520 778 600 782 690C786 800 796 880 802 962Q540 1000 278 962C284 880 294 800 298 690C302 600 298 520 288 432C286 370 296 290 314 196Z',
     M='M766 196C838 224 884 264 908 328L984 522Q924 568 846 580L792 432C794 370 784 290 766 196ZM314 196C242 224 196 264 172 328L96 522Q156 568 234 580L288 432C286 370 296 290 314 196Z',
     K='M430 152C444 124 462 112 474 108Q540 124 606 108C618 112 636 124 650 152Q540 184 430 152Z',TOUT='M0 0H1080V1080H0Z',S=C+M+K,OMBRE='<path opacity=".12" d="M540 0H1080V1080H540Z"/>';
   let n=0;
   // Texte en tracés : centre, ligne de base, hauteur des capitales, largeur maximale, étirement, écart, flèche de l'arc
-  function texte(f,t,cx,base,h,max,sx,gap,arc){
+  function poses(f,t,cx,base,h,max,sx,gap,arc){
     const G=MELI_GL[f],L=[];let x=0;
-    for(const c of t){if(c===' '){x+=.34*sx;continue}const g=G[c];if(!g)continue;const w=g[0]/1000*sx;L.push([x,w,g[1]]);x+=w+gap}
+    for(const c of t){if(c===' '){x+=.34*sx;continue}const g=G[c];if(!g)continue;const w=g[0]/1000*sx;L.push([x,w,g[1],c]);x+=w+gap}
     let W=(x-gap)*h;const q=Math.min(1,max/W);W*=q;const H=q<.72?h*Math.max(.8,q/.72):h,R=arc?(W*W/4+arc*arc)/(2*arc):0,r=v=>+v.toFixed(3); // nom très long : un peu moins haut, pour rester lisible
-    return L.map(([x,w,d])=>{const xc=(x+w/2)*h*q-W/2,hw=w*h*q/2,a=arc?xc/R:0,c=Math.cos(a),s=Math.sin(a),px=arc?cx+R*s:cx+xc,py=arc?base+R*(1-c):base,A=h*q*sx/1000,B=H/1000;
-      return`<path transform="matrix(${r(A*c)} ${r(A*s)} ${r(-B*s)} ${r(B*c)} ${r(px-hw*c)} ${r(py-hw*s)})" d="${d}"/>`}).join('');
+    return L.map(([x,w,d,l])=>{const xc=(x+w/2)*h*q-W/2,hw=w*h*q/2,a=arc?xc/R:0,c=Math.cos(a),s=Math.sin(a),px=arc?cx+R*s:cx+xc,py=arc?base+R*(1-c):base,A=h*q*sx/1000,B=H/1000;
+      return{l,d,m:[r(A*c),r(A*s),r(-B*s),r(B*c),r(px-hw*c),r(py-hw*s)]}});
   }
+  const traces=L=>L.map(x=>`<path transform="matrix(${x.m.join(' ')})" d="${x.d}"/>`).join(''),texte=(...a)=>traces(poses(...a));
+  const nomPoses=(e,nom,max)=>e.bas?poses(e.f,nom,540,774,80,410,e.x,.14,0):poses(e.f,nom,540,e.a?312:320,80,max,e.x,.14,e.a),
+    numero=(e,m)=>e.bas?texte(e.f,m.num,540,620,340,400,e.y,.1,0):texte(e.g||e.f,m.num,540,702,326,e.k===346?344:404,e.y,.1,0),
+    flocage=(e,T)=>`${e.o?`<g fill="${e.o}" stroke="${e.o}" stroke-width="${e.w}" stroke-linejoin="round" class="cont">${T}</g>`:''}<g fill="${e.t}">${T}</g>`,
+    PLIS='<path d="M766 196C784 290 794 370 792 432M314 196C296 290 286 370 288 432M430 152Q540 184 650 152" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="4"/>',TISSU='<image href="tissu.webp" width="1080" height="1080" opacity=".5"/>',BOITE='viewBox="70 82 940 920"';
+  // Le maillot seul : ni contour, ni flocage, ni tissu
+  function corps(e,u,mini){return`<defs><clipPath id="${u}c"><path d="${C}"/></clipPath><clipPath id="${u}m"><path d="${M}"/></clipPath><clipPath id="${u}k"><path d="${K}"/></clipPath></defs><g clip-path="url(#${u}m)"><path fill="${e.s||e.b}" d="${TOUT}"/>${e.m}${OMBRE}</g><g clip-path="url(#${u}c)"><path fill="${e.b}" d="${TOUT}"/>${e.d}${e.n&&!mini?`<g fill="${e.nc}" opacity=".85">${texte('barlow7',e.n,540,195,15,150,1.05,.24,0)}</g>`:''}${OMBRE}</g><g clip-path="url(#${u}k)"><path fill="${e.c}" d="${TOUT}"/><path d="M430 148Q540 180 650 148" fill="none" stroke="${e.l}" stroke-width="12"/>${OMBRE}</g>`}
   // bon : nom remis dans l'ordre et cerclage jaune. mini : sans tissu ni nom d'équipe, pour les petites tailles.
-  return(m,{bon=false,mini=false,cercle=bon?'#ffe14a':'#fff',trait=mini?24:14}={})=>{
-    const e=MELI_EQ[m.eq][1],u='ma'+n++,nom=bon?m.nom:m.mix,max=e.k||396;
-    const T=e.bas?texte(e.f,nom,540,774,80,410,e.x,.14,0)+texte(e.f,m.num,540,620,340,400,e.y,.1,0):texte(e.f,nom,540,e.a?312:320,80,max,e.x,.14,e.a)+texte(e.g||e.f,m.num,540,702,326,e.k===346?344:404,e.y,.1,0);
-    return`<svg class="maillot" viewBox="70 82 940 920" role="img" aria-label="${bon?'Maillot de '+m.complet:'Maillot au nom mélangé, '+m.mix+', numéro '+m.num}"><defs><clipPath id="${u}c"><path d="${C}"/></clipPath><clipPath id="${u}m"><path d="${M}"/></clipPath><clipPath id="${u}k"><path d="${K}"/></clipPath></defs>${mini?'':`<path d="${S}" stroke="#000" stroke-width="62" stroke-linejoin="round"/>`}<path d="${S}" fill="${cercle}" stroke="${cercle}" stroke-width="${trait*2}" stroke-linejoin="round"/><g clip-path="url(#${u}m)"><path fill="${e.s||e.b}" d="${TOUT}"/>${e.m}${OMBRE}</g><g clip-path="url(#${u}c)"><path fill="${e.b}" d="${TOUT}"/>${e.d}${e.n&&!mini?`<g fill="${e.nc}" opacity=".85">${texte('barlow7',e.n,540,195,15,150,1.05,.24,0)}</g>`:''}${OMBRE}</g><g clip-path="url(#${u}k)"><path fill="${e.c}" d="${TOUT}"/><path d="M430 148Q540 180 650 148" fill="none" stroke="${e.l}" stroke-width="12"/>${OMBRE}</g>${e.o?`<g fill="${e.o}" stroke="${e.o}" stroke-width="${e.w}" stroke-linejoin="round" class="cont">${T}</g>`:''}<g fill="${e.t}">${T}</g><path d="M766 196C784 290 794 370 792 432M314 196C296 290 286 370 288 432M430 152Q540 184 650 152" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="4"/>${mini?'':'<image href="tissu.webp" width="1080" height="1080" opacity=".5"/>'}</svg>`;
+  const dessinMaillot=(m,{bon=false,mini=false,cercle=bon?'#ffe14a':'#fff',trait=mini?24:14}={})=>{
+    const e=MELI_EQ[m.eq][1],u='ma'+n++;
+    return`<svg class="maillot" ${BOITE} role="img" aria-label="${bon?'Maillot de '+m.complet:'Maillot au nom mélangé, '+m.mix+', numéro '+m.num}">${mini?'':`<path d="${S}" stroke="#000" stroke-width="62" stroke-linejoin="round"/>`}<path d="${S}" fill="${cercle}" stroke="${cercle}" stroke-width="${trait*2}" stroke-linejoin="round"/>${corps(e,u,mini)}${flocage(e,traces(nomPoses(e,bon?m.nom:m.mix,e.k||396))+numero(e,m))}${PLIS}${mini?'':TISSU}</svg>`;
   };
+  // Pour la partie : des couches séparées. Contours et tissu restent en place, seules les tenues changent et seules les lettres bougent.
+  const piecesMaillot={
+    dessous:`<svg ${BOITE} aria-hidden="true"><path d="${S}" stroke="#000" stroke-width="62" stroke-linejoin="round"/><path d="${S}" fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round"/></svg><svg class="jaune" ${BOITE} aria-hidden="true"><path d="${S}" fill="#ffe14a" stroke="#ffe14a" stroke-width="28" stroke-linejoin="round"/></svg>`,
+    dessus:`<svg ${BOITE} aria-hidden="true">${PLIS}${TISSU}</svg>`,
+    tenue(m){const e=MELI_EQ[m.eq][1];return`<svg ${BOITE} aria-hidden="true">${corps(e,'ma'+n++,false)}${flocage(e,numero(e,m))}</svg><svg class="lettres" ${BOITE} aria-hidden="true">${flocage(e,traces(nomPoses(e,m.mix,e.k||396)))}</svg>`},
+    // Pour chaque lettre mélangée : d'où elle part, où elle doit aller (la place libre la plus proche)
+    trajets(m){
+      const e=MELI_EQ[m.eq][1],de=nomPoses(e,m.mix,e.k||396),vers=nomPoses(e,m.nom,e.k||396),pris=new Set();
+      return de.map((x,i)=>{let b=-1;vers.forEach((v,j)=>{if(v.l===x.l&&!pris.has(j)&&(b<0||Math.abs(j-i)<Math.abs(b-i)))b=j});pris.add(b);return[x.m,vers[b].m]});
+    }};
+  return{dessinMaillot,piecesMaillot};
 })();
-// Le titre, lettres de travers comme un flocage raté
-function titreMeli(){
-  const T=[-7,5,-4,8,0,6,-6,5,-8,4,-5,9],D=[0,50,-40,30,0,-40,50,-30,40,-50,30,-20],G=MELI_GL.barlow;let x=0;
-  const p=[...'MÉLI-MAILLOT'].map((c,i)=>{const[w,d]=G[c],o=`<path transform="translate(${x+w/2} ${500+D[i]}) rotate(${T[i]}) translate(${-w/2} 500)" d="${d}"/>`;x+=w+140;return o}).join('');
-  return`<svg class="meliT" viewBox="-40 -230 ${x-60} 1380" role="img" aria-label="Méli-Maillot">${p}</svg>`;
-}
