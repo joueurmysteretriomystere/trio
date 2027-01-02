@@ -408,7 +408,7 @@ main:has(>#tete:not(.accueil)){padding-top:12px}main:has(>#tete:not(.accueil)) #
 .mini .maillot{width:100%;height:auto;display:block}.recap{list-style:none;margin:0;padding:6px 12px;background:var(--deep);border-radius:8px}.recap li{display:grid;grid-template-columns:38px minmax(0,1fr) repeat(var(--n),minmax(40px,62px));align-items:center;gap:8px;min-height:44px;border-top:1px solid #2a2a2a;font-weight:600}.recap li:first-child{border:0;color:var(--soft);font-size:13px;min-height:32px;text-align:center}.recap li:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recap small{display:block;font-weight:400;line-height:1.2}.recap i{display:grid;place-items:center;font-style:normal}.recap svg.c{width:18px;height:18px}.recap .t{text-align:left}
 #modes{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}#nivC{grid-template-columns:repeat(3,minmax(0,1fr))!important}#nivC button{grid-column:auto!important;font-size:12.5px!important;overflow-wrap:anywhere}
 #votes.deux button{grid-column:span 2}#votes span:has(.ver){display:flex;align-items:center}#votes .ver{display:inline-block;color:var(--soft);margin-left:5px}#votes .ver svg{width:10px;height:12px;fill:currentColor;display:inline-block;vertical-align:-1px}
-.fiche::before,.fiche::after{display:none}#meli #mVue.fiche{padding:0}.parc,.fil{position:absolute;inset:0;width:100%;height:100%}.ec{position:absolute;display:grid;justify-items:center;text-align:center;color:#fff}.ec span svg{display:block;height:100%;width:auto}.ec svg text{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.03em}.ec b{display:grid;place-items:center;font:600 12px/1.08 Inter,system-ui,sans-serif}
+.fiche::before,.fiche::after{display:none}#meli #mVue.fiche{padding:0}.parc,.fil{position:absolute;inset:0;width:100%;height:100%}.tri span,.tri b,.tri i{position:absolute;transform:translate(-50%,0)}.tri span svg{display:block;height:100%;width:auto}.tri svg text{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.03em}.tri b{font:600 15px/1.15 Inter,system-ui,sans-serif;white-space:nowrap}.tri b.g{transform:none}.tri i{transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:var(--go);color:#000;font:700 24px/1 Inter,system-ui,sans-serif}.tri i.nomE{border-radius:99px;padding:.5em .8em;white-space:nowrap}.mix .tri{position:relative;inset:auto;width:320px;height:158px;margin:0 50% 8px;transform:translateX(-50%)}.ec{position:absolute;display:grid;justify-items:center;text-align:center;color:#fff}.ec span svg{display:block;height:100%;width:auto}.ec svg text{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.03em}.ec b{display:grid;place-items:center;font:600 12px/1.08 Inter,system-ui,sans-serif}
 #home.mx{gap:16px!important}#home.mx :is(.rules,#nivMsg){display:none}#home.mx>div:first-child{gap:5px!important}#home.mx #lead{font-weight:600;font-size:17px;line-height:1.3;color:#ccc}#home.mx #lead b{color:var(--go)}#home.mx #homeMsg:empty{display:none}#home.mx .lien{min-height:40px;padding:6px 12px;margin-top:-6px}
 .mix{background:var(--deep);border-radius:14px;padding:16px 8px 0}.mix h3{margin:0 8px 14px;font:600 16px Inter,system-ui,sans-serif}.ligC{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;padding-bottom:16px}.ligC::before{content:"";position:absolute;left:12%;right:12%;top:31px;height:4px;background:var(--go)}.ligC div{display:grid;justify-items:center;gap:7px;position:relative;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}.ligC svg{width:52px;height:auto}.ligC svg text{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.03em}
 .mix .r{display:grid;grid-template-columns:1fr 128px;align-items:center;gap:12px;margin:0 8px;padding:11px 0;border-top:1px solid #333;font:600 16px/1.25 Inter,system-ui,sans-serif}.mix .r small{display:block;font-weight:500;font-size:14px;line-height:1.3;color:#aaa;margin-top:2px}.mix .b{box-sizing:border-box;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700}.mix .z{background:var(--go);color:#000;font-size:18px}.mix .p{border:2px solid #fff}@media(max-width:350px){.ligC div{font-size:11.5px}.ligC svg{width:46px}}
@@ -417,7 +417,7 @@ main:has(>#tete:not(.accueil)){padding-top:12px}main:has(>#tete:not(.accueil)) #
 .aVi .mini{width:128px}
 </style>
 <script src="maillots.js?v=6aea8711"></script>
-<script src="joueurs.js?v=ea78ce7e"></script>
+<script src="joueurs.js?v=b298ef49"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -434,9 +434,9 @@ const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Euro
 // Mettre false pour retirer Méli-Maillot du jeu : les duels déjà joués restent lisibles.
 const MELI_ACTIF=true,estMeli=t=>t?.[0]>=100000,CHEMINS_MELI=MELI_ACTIF?[5,6,7]:[];
 // Carrière Quiz en duel, chemin 8 : même déroulement que Méli-Maillot. Numéro dans la partie = 500000 + numéro du joueur. Mettre CARR_ACTIF à false pour retirer le jeu.
-const CARR_ACTIF=true,BASEC=500000,estCarr=t=>t?.[0]>=BASEC,CHEMINS_CARR=CARR_ACTIF?[8,9]:[]; // 9 : sélection et deux clubs, payant, énigmes à venir
+const CARR_ACTIF=true,BASEC=500000,estCarr=t=>t?.[0]>=BASEC,BASEE=600000,estEnig=t=>t?.[0]>BASEE,CHEMINS_CARR=CARR_ACTIF?[8,9]:[]; // 8 : carrière complète ; 9 : sélection et deux clubs (payant), numéro = 600000 + rang de l'énigme
 const connus=t=>CONNUS.filter(p=>nb(p,t)>1),francais=t=>t.every(c=>FRANCE.includes(c));
-const avecPays=t=>!estMeli(t)&&t.some(c=>c>=PAYS),niveauDe=t=>{if(estCarr(t))return 8;if(estMeli(t))return t[0]>=300000?7:t[0]>=200000?6:5;if(avecPays(t))return 4;if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
+const avecPays=t=>!estMeli(t)&&t.some(c=>c>=PAYS),niveauDe=t=>{if(estCarr(t))return estEnig(t)?9:8;if(estMeli(t))return t[0]>=300000?7:t[0]>=200000?6:5;if(avecPays(t))return 4;if(francais(t))return 3;const n=connus(t).length;return n>=30?0:n>=20?1:2};
 const TRIOS=[[],[],[],[],TRIOS_PAYS.split(' ').map(x=>x.split('.').map(Number))];
 const chaque=(C,f)=>{for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++)for(let c=b+1;c<C.length;c++)f([C[a],C[b],C[c]])};
 const paires=([a,b,c],L)=>Math.min(...[[a,b],[b,c],[a,c]].map(([x,y])=>L.filter(p=>p.clubs.includes(x)&&p.clubs.includes(y)).length));
@@ -468,6 +468,7 @@ const DRAPEAUX={ // simplifiés, sur un carré de 100
   ang:'<path fill="#fff" d="M0 0h100v100H0z"/><path fill="#d3202f" d="M41 0h18v100H41zM0 41h100v18H0z"/>',
   all:'<path fill="#151515" d="M0 0h100v34H0z"/><path fill="#d3202f" d="M0 33h100v34H0z"/><path fill="#ffce1f" d="M0 66h100v34H0z"/>'};
 function drapeau(c){const id='e'+uid++;return`<svg viewBox="0 0 100 120" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="60" r="44"/></clipPath><g clip-path="url(#${id})"><g transform="translate(4 14) scale(.92)">${DRAPEAUX[CLUBS[c][0]]}</g></g><circle cx="50" cy="60" r="44" fill="none" stroke="#fff" stroke-width="4"/></svg>`}
+const drapE=n=>{const i=CLUBS.findIndex(c=>c[0]===n);if(i>=PAYS)return drapeau(i);const id='e'+uid++;return`<svg viewBox="0 0 100 120" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="60" r="44"/></clipPath><g clip-path="url(#${id})"><g transform="translate(4 14) scale(.92)">${DRAPE[n]}</g></g><circle cx="50" cy="60" r="44" fill="none" stroke="#fff" stroke-width="4"/></svg>`};
 function ecusson(c){
   if(c>=PAYS)return drapeau(c);
   const[, ,sig,a,b,t,m]=CLUBS[c];return blason(sig,a,b,t,m);
@@ -482,7 +483,7 @@ function blason(sig,a,b,t,m){
 }
 const trioHTML=t=>t.map(c=>`<div class="club">${ecusson(c)}${CLUBS[c][1]}</div>`).join('');
 const total=(ids,t)=>ids.reduce((s,i)=>s+val(P[i],t),0);
-const nomsTrio=t=>estCarr(t)?'12 carrières à retrouver':estMeli(t)?'12 maillots à retrouver':t.map(c=>CLUBS[c][1]).join(', ');
+const nomsTrio=t=>estEnig(t)?'12 énigmes à résoudre':estCarr(t)?'12 carrières à retrouver':estMeli(t)?'12 maillots à retrouver':t.map(c=>CLUBS[c][1]).join(', ');
 const pts=n=>n+(n>1?' points':' point');
 const li=(i,t)=>{const v=val(P[i],t);return`<li><span>${P[i].nom}<small>${t.filter(c=>P[i].clubs.includes(c)).map(c=>CLUBS[c][1]).join(', ')}</small></span><b>+${v}</b></li>`};
 
@@ -640,8 +641,8 @@ function dessinerNiv(){
 }
 function ouvrirJeu(k){menuOuvert=menuOuvert===k?null:k;for(const b of $('nivL').querySelectorAll('.jeuT[data-jeu]')){const o=b.dataset.jeu===menuOuvert;b.setAttribute('aria-expanded',o);b.parentNode.classList.toggle('ouv',o);b.nextElementSibling.inert=!o}}
 const EXOTIQUE=()=>MELI.filter(m=>m.id>=300000);
-const DRAP9='<path fill="#d3202f" d="M0 0h100v34.333333333333336H0z"/><path fill="#fff" d="M0 33.333333333333336h100v34.333333333333336H0z"/><path fill="#1c3c8c" d="M0 66.66666666666667h100v34.333333333333336H0z"/><path fill="#fff" stroke="#d3202f" stroke-width="2" d="M34 26h32v30q0 14-16 20q-16-6-16-20z"/><path fill="#d3202f" d="M34 27h8v10h-8z"/><path fill="#d3202f" d="M50 27h8v10h-8z"/><path fill="#d3202f" d="M42 37h8v10h-8z"/><path fill="#d3202f" d="M58 37h8v10h-8z"/><path fill="#d3202f" d="M34 47h8v10h-8z"/><path fill="#d3202f" d="M50 47h8v10h-8z"/><path fill="#d3202f" d="M42 57h8v10h-8z"/><path fill="#d3202f" d="M58 57h8v10h-8z"/>',exemple9=()=>{const id='e'+uid++;return`<div class="aCl"><svg viewBox="0 0 100 120" aria-hidden="true"><clipPath id="${id}"><circle cx="50" cy="60" r="44"/></clipPath><g clip-path="url(#${id})"><g transform="translate(4 14) scale(.92)">${DRAP9}</g></g><circle cx="50" cy="60" r="44" fill="none" stroke="#fff" stroke-width="4"/></svg>${ecusson(CODE.tot)}${ecusson(CODE.rma)}</div>`}; // Croatie, Tottenham, Real Madrid : Modrić
-const ARGU={9:['Une sélection et deux clubs : trouvez le joueur qui les relie.',[],()=>[['Bientôt disponible','Les énigmes sont en préparation'],['Rien que de grands clubs','Paris, Real Madrid, Liverpool, Juventus…']]],7:["Les mêmes noms mélangés, avec des équipes venues d'ailleurs.",[],()=>[['17 clubs et 13 sélections','Ajax, Porto, Galatasaray, Boca Juniors, Cameroun, Colombie…'],[EXOTIQUE().length+' maillots','Rien que les meilleurs joueurs de ces équipes']]],6:['Les mêmes noms mélangés, sur les maillots de 15 équipes nationales.',[],()=>[[MELI.filter(m=>m.id>=200000&&m.id<300000).length+' maillots','De Pelé à Mbappé, rien que des grands noms'],['15 sélections','France, Brésil, Maroc, Sénégal, Croatie…']]],4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
+const exemple9=()=>`<div class="aCl">${drapE('cro')}${ecusson(CODE.tot)}${ecusson(CODE.rma)}</div>`; // Modrić
+const ARGU={9:['Une sélection et deux clubs : trouvez le joueur qui les relie.',[],()=>[[ENIG.length+' énigmes','Des joueurs connus, de Zidane à Mbappé'],[Object.keys(PAYSE).length+' sélections','Et rien que de grands clubs européens']]],7:["Les mêmes noms mélangés, avec des équipes venues d'ailleurs.",[],()=>[['17 clubs et 13 sélections','Ajax, Porto, Galatasaray, Boca Juniors, Cameroun, Colombie…'],[EXOTIQUE().length+' maillots','Rien que les meilleurs joueurs de ces équipes']]],6:['Les mêmes noms mélangés, sur les maillots de 15 équipes nationales.',[],()=>[[MELI.filter(m=>m.id>=200000&&m.id<300000).length+' maillots','De Pelé à Mbappé, rien que des grands noms'],['15 sélections','France, Brésil, Maroc, Sénégal, Croatie…']]],4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
   3:['Trois clubs français, 60 secondes : le chemin des vrais connaisseurs.',['om','len','ren'],n=>[[n+' trios 100 % français','Rien que des clubs de chez nous'],['13 clubs français','Marseille, Lens, Rennes, Nantes…']]]};
 // Le paiement passera par Apple ou Google. L'application fournira ces deux fonctions ; le site, lui, ne vend rien.
 const caisse=()=>window.TRIO_CAISSE||null;
@@ -764,7 +765,7 @@ const AIDES={
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
     [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'Copa Del Mundo',"Deux clubs et un pays. Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
     ...(MELI_ACTIF?[[`<div class="mini">${dessinMaillot(MELI[0],{mini:true})}</div>`,'Méli-Maillot',"12 maillots, 60 secondes. Les lettres du nom sont mélangées, les couleurs et le numéro sont les bons. 1 point par joueur. Un maillot passé revient à la fin."]]:[]),
-    ...(CARR_ACTIF?[[`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière Quiz',"12 joueurs, 60 secondes. Toute la carrière s'affiche d'un coup, du premier au dernier club. 1 point par joueur. Les derniers sont plus difficiles, et un joueur passé revient à la fin."]]:[]),
+    ...(CARR_ACTIF?[[`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière Quiz',"12 joueurs, 60 secondes. Toute la carrière s'affiche d'un coup, du premier au dernier club. 1 point par joueur. Les derniers sont plus difficiles, et un joueur passé revient à la fin. L'autre chemin donne une sélection et deux clubs : à vous de trouver qui les relie."]]:[]),
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
     [`<ol class="aCt">${[['Vincent','86 pts','▲','up'],['Karim','71 pts','▼','dn'],['Zoé','54 pts','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Tous vos points en duel s\'additionnent, même en cas de défaite. À égalité, le plus de victoires passe devant. « Mes amis » montre vos résultats contre ceux que vous ajoutez.']],
   multi:[
@@ -802,7 +803,7 @@ async function choisirTrio(){
   [t,V]=await Promise.all([contre?null:vite(rpc('trio_ouvert',{niv})),vite(rpc('trios_recents'))]);if(V)VUS=V;
   if(ici!=='niveau'||n!==niv)return;
   if(t?.length===(n>=5?12:3)){trio=t;attendu=true}
-  else if(n>=5){try{if(n===9){$('menuMsg').textContent='Les énigmes de ce chemin arrivent bientôt.';return}trio=await(n===8?rpc('tirer_carriere'):rpc('tirer_meli',{n}))}catch(x){if(x?.message==='chemin ferme')ouvrirAchat(n);else if(x?.message==='maillots bientot')$('menuMsg').textContent='Les maillots de ce chemin arrivent bientôt.';else $('menuMsg').textContent=dire(x);return}if(ici!=='niveau'||n!==niv)return}
+  else if(n>=5){try{trio=await(n===9?rpc('tirer_enigme'):n===8?rpc('tirer_carriere'):rpc('tirer_meli',{n}))}catch(x){if(x?.message==='chemin ferme')ouvrirAchat(n);else if(x?.message==='maillots bientot')$('menuMsg').textContent='Les maillots de ce chemin arrivent bientôt.';else $('menuMsg').textContent=dire(x);return}if(ici!=='niveau'||n!==niv)return}
   else tirer();accueil();
 }
 const consigne=t=>`${avecPays(t)?'Citez des joueurs qui réunissent au moins deux des trois : deux clubs et un pays':'Citez un maximum de joueurs passés par au moins deux des trois clubs'}. Ils s'affichent au départ du chrono.`,pasBon=t=>avecPays(t)?'ne compte pas pour ce trio':'pas deux de ces clubs';
@@ -812,7 +813,7 @@ function accueil(){
   $('r1').textContent=avecPays(trio)?'deux sur trois':'pour deux clubs';$('r3').textContent=avecPays(trio)?'les trois à la fois':'pour les trois clubs';
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
   if(M){$('r1').textContent='par joueur trouvé';$('r3').textContent='si vous bloquez'}
-  $('trioHome').innerHTML=estCarr(trio)?exempleC():M?terrainMystere():mystere();$('homeMsg').textContent='';
+  $('trioHome').innerHTML=estEnig(trio)?exempleE():estCarr(trio)?exempleC():M?terrainMystere():mystere();$('homeMsg').textContent='';
   $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio mystère';if(M&&!defi&&!contre){const Q=estCarr(trio);$('title').textContent=Q?'Carrière Quiz':'Méli-Maillot';$('nivMsg').innerHTML=tri3(niveauDe(trio))+(Q?NIVEAUX[8][1]:nomNiv(niveauDe(trio)))}
   $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+(estCarr(trio)?"12 joueurs, 60 secondes. Toute la carrière s'affiche d'un coup, du premier au dernier club. Les derniers joueurs sont plus difficiles. Un joueur passé revient à la fin.":M?'12 maillots, 60 secondes. Les lettres du nom sont mélangées, le numéro est le bon. Un maillot passé revient à la fin.':consigne(trio))+' Un seul essai.';
   const X=estCarr(trio);$('home').classList.toggle('mx',X);
@@ -937,7 +938,8 @@ let mFile=[],mPause=0; // mFile : maillots restant à trouver, dans l'ordre ; un
 const MYSTERE={id:0,nom:'MAILLOT',mix:'TOLLIAM',num:'12',eq:MELI_EQ.length-1,complet:'Maillot'},terrainMystere=()=>`<div class="terrain">${dessinMaillot(MYSTERE)}</div>`;
 // Une carrière : tous les clubs d'un coup, dans l'ordre, à la taille qui remplit le cadre sans déborder
 const NOMSC={'Oscar dos Santos Emboaba Júnior':'Oscar','Vítor Ferreira':'Vitinha','Enzo Jeremías Fernández':'Enzo Fernández','Éder Gabriel Militão':'Éder Militão','Fernando Luiz Rosa':'Fernandinho','Adriano Leite':'Adriano','Ederson Moraes':'Ederson','Norberto Murara Neto':'Neto','Nelson de Jesus Silva':'Dida','Khéphren Thuram-Ulien':'Khéphren Thuram'};
-const ficheMeli=i=>i>=BASEC?CARR.has(i-BASEC)&&P[i-BASEC]?{id:i,pid:i-BASEC,mix:'',complet:bonsQuiz(i-BASEC).filter(k=>P[k]).map(k=>NOMSC[P[k].nom]||P[k].nom.replace(/ \(\d+\)$/,'')).join(' ou ')}:null:MELI_ID.get(i);
+const nomE=k=>NOMSC[P[k].nom]||P[k].nom.replace(/ \(.*\)$/,''),clubE=i=>CLUBS[i][1]==='Atlético Madrid'?'Atlético de Madrid':CLUBS[i][1];
+const ficheMeli=i=>i>BASEE?(e=>e&&{id:i,pid:0,en:e,mix:'',complet:nomE(e.rep[0])})(ENIG[i-BASEE-1]):i>=BASEC?CARR.has(i-BASEC)&&P[i-BASEC]?{id:i,pid:i-BASEC,mix:'',complet:bonsQuiz(i-BASEC).filter(k=>P[k]).map(nomE).join(' ou ')}:null:MELI_ID.get(i);
 // Le parcours : écussons reliés par une ligne qui serpente. La grille choisie est celle qui donne les plus grands écussons dans le cadre.
 const regleC=document.createElement('canvas').getContext('2d'),largC=(t,f)=>{regleC.font=`600 ${f}px Inter,system-ui,sans-serif`;return regleC.measureText(t).width};
 // Un nom trop long pour sa case est réduit seul, jusqu'à 82 % de la taille des autres ; les noms composés peuvent se couper après leur trait d'union
@@ -957,12 +959,24 @@ function parcoursC(C,W,H){
   g.L.forEach((m,r)=>{for(let j=0;j<m;j++,k++)O.push({x:W/2+((r%2?m-1-j:j)-(m-1)/2)*g.cw,y:5+r*g.ch+(g.ch-g.e-g.nh)/2,r,c:C[k]})});
   let d='';O.forEach((b,i)=>{const a=O[i-1],y=b.y+g.e/2;if(!a)return d=`M${b.x} ${y}`;if(a.r===b.r)return d+=`L${b.x} ${y}`;const s=a.r%2?-1:1,X=s>0?W-8:8,v=a.y+g.e/2;d+=`L${X-s*14} ${v}Q${X} ${v} ${X} ${v+14}L${X} ${y-14}Q${X} ${y} ${X-s*14} ${y}L${b.x} ${y}`});
   return`<svg class="fil" aria-hidden="true" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#ffe14a" stroke-width="4"/></svg>`+O.map(o=>`<div class="ec" style="left:${o.x-g.cw/2}px;top:${o.y}px;width:${g.cw}px"><span style="height:${g.e}px">${ecuNom(o.c)}</span><b style="height:${g.nh}px;font-size:${g.f*serreC(o.c,g.f,g.cw)}px">${esc(o.c).replace(/-/g,'-<wbr>')}</b></div>`).join('')}
+// Chemin « sélection et deux clubs » : Cristiano Ronaldo en exemple
+const exempleE=()=>`<div class="mix"><div class="parc tri">${triangleE({n:'por',a:CODE.rma,b:CODE.juv},320,158)}</div><div class="r"><span>Trouvez le joueur<small>Un seul nom suffit</small></span><span class="b z">Ronaldo !</span></div><div class="r"><span>Vous bloquez&nbsp;?<small>Il revient à la fin</small></span><span class="b p">Passer</span></div></div>`;
 // Écran avant le chrono : la règle en trois gestes, avec un exemple que tout le monde connaît
 const exempleC=()=>`<div class="mix"><h3>Regardez sa carrière</h3><div class="ligC">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<div>${ecuNom(c)}${c}</div>`).join('')}</div><div class="r"><span>Trouvez son nom</span><span class="b z">Zidane !</span></div><div class="r"><span>Vous bloquez&nbsp;?<small>Il revient à la fin</small></span><span class="b p">Passer</span></div></div>`;
+// Une sélection en haut, deux clubs en bas, le joueur au centre : trois emblèmes de même taille
+const ajusteT=(t,f,w)=>Math.min(f,f*w/largC(t,f));
+function triangleE(e,W,H,nom){
+  const a=Math.max(52,Math.min(120,W*.2)),S=Math.min(132,(H-62)/1.4,(W/2-a-5)/.835),top=Math.max(5,(H-(1.4*S+56))/2),cy=top+.9*S+28,q=Math.max(30,Math.min(46,S*.38)),f=Math.max(13,Math.min(17,S*.16)),xs=[a,W-a];
+  const ec=(x,y,h,svg)=>`<span style="left:${x}px;top:${y}px;height:${h}px">${svg}</span>`,mot=(t,x,y,w,c='')=>`<b class="${c}" style="left:${x}px;top:${y}px;font-size:${ajusteT(t,f,w)}px">${esc(t)}</b>`,D=.9*S/.92*1.2;
+  const fn=nom?ajusteT(nom,f+2,W-2*a+10):0;
+  return`<svg class="fil" aria-hidden="true" viewBox="0 0 ${W} ${H}"><path d="M${W/2} ${top+.45*S}V${cy}M${a} ${cy}H${W-a}" fill="none" stroke="#ffe14a" stroke-width="4"/></svg>`
+    +ec(W/2,top+.45*S-D/2,D,drapE(e.n))+mot(PAYSE[e.n],W/2+.45*S+10,top+.2*S,W/2-.45*S-16,'g')
+    +[e.a,e.b].map((c,i)=>ec(xs[i],cy-S/2,S,ecusson(c))+mot(clubE(c),xs[i],cy+S/2+3,2*a-4)).join('')
+    +(nom?`<i class="nomE" style="left:${W/2}px;top:${cy}px;font-size:${fn}px">${esc(nom)}</i>`:`<i style="left:${W/2}px;top:${cy}px;width:${q}px;height:${q}px;font-size:${q*.6}px">?</i>`)}
 let ficheC=null; // clubs affichés, redessinés quand le cadre change de taille
-function ajusterC(){const v=$('mVue'),o=v.querySelector('.parc'),W=v.clientWidth,H=v.clientHeight;if(!o||!ficheC||!W||o.dataset.t===W+'x'+H)return;o.dataset.t=W+'x'+H;o.innerHTML=parcoursC(ficheC,W,H)}
+function ajusterC(){const v=$('mVue'),o=v.querySelector('.parc'),W=v.clientWidth,H=v.clientHeight;if(!o||!ficheC||!W||o.dataset.t===W+'x'+H)return;o.dataset.t=W+'x'+H;o.innerHTML=ficheC.n?triangleE(ficheC,W,H,ficheC.nom):parcoursC(ficheC,W,H)}
 new ResizeObserver(ajusterC).observe($('mVue'));
-function montrerC(m,bon){$('mVue').className='terrain fiche'+(bon?' bon':'');if(bon)return;ficheC=CARR.get(m.pid);$('mVue').innerHTML='<div class="parc"></div>';ajusterC();if(!calme.matches)$('mVue').firstChild.animate([{opacity:0,transform:'translateX(14px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
+function montrerC(m,bon){$('mVue').className='terrain fiche'+(bon?' bon':'');if(bon){if(m.en){ficheC={...m.en,nom:m.trouve};const o=$('mVue').querySelector('.parc');if(o){o.dataset.t='';ajusterC()}}return}ficheC=m.en||CARR.get(m.pid);$('mVue').innerHTML=`<div class="parc${m.en?' tri':''}"></div>`;ajusterC();if(!calme.matches)$('mVue').firstChild.animate([{opacity:0,transform:'translateX(14px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
 function preparerMeli(direct){ // direct : en duel, le premier maillot arrive aussitôt ; au Multiplex, le maillot mystère attend le compte à rebours
   partie='duel';mFile=[];found=[];refus=new Set();fin=0;clearTimeout(mPause);mPause=0;$('meli').classList.remove('urgent','compte');
   const Q=estCarr(trio);$('mVue').className='terrain'+(Q?' fiche':'');$('mVue').innerHTML='';$('mSuite').setAttribute('aria-label',Q?'Les 12 joueurs':'Les 12 maillots');if(direct)clearTimeout(mPret);else habiller(MYSTERE);$('mGuess').value='';$('mClock').textContent=60;$('mFill').style.transform='';$('mSay').className='';$('mSay').textContent='Prêt…';$('mStop').hidden=false;scoreMeli();vue('meli');rangerClavier();ajusterC();$('mGuess').focus();
@@ -995,7 +1009,7 @@ function ordonner(m){
   if(calme.matches)return d.peindre(1);
   let t0=0;const pas=t=>{if(!d.isConnected)return;t0||=t;const x=Math.min(1,(t-t0)/420);d.peindre(x<.5?4*x*x*x:1-(2-2*x)**3/2);if(x<1)requestAnimationFrame(pas)};requestAnimationFrame(pas);
 }
-function montrerMeli(bon){const m=ficheMeli(mFile[0]);if(m?.pid!==undefined)montrerC(m,bon);else if(m)bon?ordonner(m):habiller(m);scoreMeli()}
+function montrerMeli(bon,x){const m=x||ficheMeli(mFile[0]);if(m?.pid!==undefined)montrerC(m,bon);else if(m)bon?ordonner(m):habiller(m);scoreMeli()}
 function lancerChronoMeli(t){
   mFile=trio.filter(i=>ficheMeli(i));mFile.vus=new Set();$('meli').classList.remove('compte');$('mSay').textContent="C'est parti !";montrerMeli();
   fin=t;clearInterval(tick);tick=setInterval(tempsMeli,200);tempsMeli();$('mGuess').focus();
@@ -1013,8 +1027,9 @@ function suiteMeli(){mPause=0;if(!fin)return;if(!mFile.length)return finMeli();m
 $('mForm').onsubmit=e=>{
   e.preventDefault();$('mGuess').focus();const q=$('mGuess').value.trim(),m=ficheMeli(mFile[0]);if(!fin||mPause||!q||!m||Date.now()>=fin)return;$('mGuess').value='';
   const C=m.pid!==undefined?chercher(q):null;
-  if(C?C.some(p=>bonsQuiz(m.pid).includes(p.i)):norm(q).replace(/ /g,'')!==norm(m.mix).replace(/ /g,'')&&justeMeli(q,m)){
-    found.push(m.id);$('mSay').className='bon';$('mSay').textContent=m.complet.replace(/ \(.*/,'')+' : +1';montrerMeli(true);
+  const B=C&&C.find(p=>(m.en?m.en.rep:bonsQuiz(m.pid)).includes(p.i));if(B&&m.en)m.trouve=m.complet=nomE(B.i);
+  if(C?B:norm(q).replace(/ /g,'')!==norm(m.mix).replace(/ /g,'')&&justeMeli(q,m)){
+    found.push(m.id);$('mSay').className='bon';$('mSay').textContent=m.complet.replace(/ \(.*/,'')+' : +1';montrerMeli(true,m);
     mPause=setTimeout(()=>{mFile.shift();suiteMeli()},720);
   }else{$('mSay').className='non';$('mSay').textContent=`${C?.length?C[0].nom:`« ${q} »`} : non, essayez encore !`}
 };
@@ -1026,7 +1041,7 @@ $('mPasse').onclick=()=>{
 $('mPasse').onpointerdown=e=>e.preventDefault(); // le clavier reste ouvert
 $('mStop').onclick=()=>finMeli();
 const COCHE=k=>`<i><svg class="c" viewBox="0 0 18 18" role="img" aria-label="${k?'trouvé':'pas trouvé'}"><path d="${k?'M3 9.5l4 4 8-9':'M4 9h10'}" fill="none" stroke="${k?'#ffe14a':'#777'}" stroke-width="3"/></svg></i>`;
-const ligneMeli=(i,fin)=>{const m=ficheMeli(i);return m?.pid!==undefined?`<li><span>${esc(m.complet)}<small>${CARR.get(m.pid).map(esc).join(', ')}</small></span>${fin}</li>`:m?`<li><span class="mini">${dessinMaillot(m,{bon:true,mini:true,cercle:'#fff'})}</span><span>${esc(m.complet.replace(/ \(.*/,''))}<small>${esc(meliEquipe(m))}</small></span>${fin}</li>`:''};
+const ligneMeli=(i,fin)=>{const m=ficheMeli(i);return m?.pid!==undefined?`<li><span>${esc(m.complet)}<small>${m.en?`${m.en.rep.length>1?'ou '+m.en.rep.slice(1).map(nomE).map(esc).join(', ')+'<br>':''}${PAYSE[m.en.n]}, ${clubE(m.en.a)}, ${clubE(m.en.b)}`:CARR.get(m.pid).map(esc).join(', ')}</small></span>${fin}</li>`:m?`<li><span class="mini">${dessinMaillot(m,{bon:true,mini:true,cercle:'#fff'})}</span><span>${esc(m.complet.replace(/ \(.*/,''))}<small>${esc(meliEquipe(m))}</small></span>${fin}</li>`:''};
 const recapMeli=(t,J)=>`<ul class="recap${estCarr(t)?' rc':''}" style="--n:${J.length}"><li>${estCarr(t)?'':'<span></span>'}<span></span>${J.map(j=>`<span>${esc(j[0])}</span>`).join('')}</li>${t.map(i=>ligneMeli(i,J.map(j=>COCHE((j[1]||[]).includes(i))).join(''))).join('')}</ul>`;
 const recapMeliGroupe=(t,J)=>`<ul class="recap" style="--n:1"><li><span></span><span></span><span>Trouvé</span></li>${t.map(i=>{const n=J.filter(j=>j.rep.includes(i)).length;return ligneMeli(i,`<i>${n?n+' / '+J.length:'Personne'}</i>`)}).join('')}</ul>`;
 // Partie commune du Multiplex : même compte à rebours que l'arène
