@@ -430,7 +430,7 @@ const P=RAW.split('\n').map((l,i)=>{
 const nb=(p,t)=>t.filter(c=>p.clubs.includes(c)).length;
 const val=(p,t)=>[0,0,1,3][nb(p,t)];
 // Niveau d'un trio : 100 % France si les trois clubs sont français, sinon selon le nombre de joueurs connus (les 883 premiers de la liste).
-const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % France','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité'],['Méli 100 % Clubs','26 grands clubs européens'],['Méli 100 % Sélections','Les maillots de 15 équipes nationales'],['Méli 100 % Exotique','30 équipes venues d\'ailleurs'],['Carrière complète','Tous ses clubs, du premier au dernier'],['Sélection + 2 clubs','Un pays, deux grands clubs, un joueur']];
+const CONNUS=P.slice(0,883),NIVEAUX=[['Conférence Ligue','Facile'],['Ligue Europa','Moyen'],['Ligue des Champions','Difficile'],['100 % France','Trois clubs français'],['Copa Del Mundo','Deux clubs et une nationalité'],['Méli 100 % Clubs','26 grands clubs européens'],['Méli 100 % Sélections','Les maillots de 15 équipes nationales'],['Méli 100 % Exotique','30 équipes venues d\'ailleurs'],['Feuille de Route','Tous ses clubs, du premier au dernier'],['Trait d\'Union','Une sélection, deux clubs']];
 // Mettre false pour retirer Méli-Maillot du jeu : les duels déjà joués restent lisibles.
 const MELI_ACTIF=true,estMeli=t=>t?.[0]>=100000,CHEMINS_MELI=MELI_ACTIF?[5,6,7]:[];
 // Carrière Quiz en duel, chemin 8 : même déroulement que Méli-Maillot. Numéro dans la partie = 500000 + numéro du joueur. Mettre CARR_ACTIF à false pour retirer le jeu.
@@ -765,7 +765,7 @@ const AIDES={
     [`<ul class="aEx"><li><span>Thiago Silva<small>Paris et Milan</small></span><b>1 point</b></li><li class="or"><span>Ronaldinho<small>Les trois clubs</small></span><b>3 points</b></li></ul>`,'1 point ou 3 points','Deux clubs sur trois : 1 point. Les trois clubs : 3 points. Une mauvaise réponse ne coûte rien.'],
     [`${clubsA(['psg','che','bre'])}<ul class="aEx un"><li class="or"><span>Thiago Silva</span><b>3 points</b></li></ul>`,'Copa Del Mundo',"Deux clubs et un pays. Un Brésilien passé par Paris ou Chelsea : 1 point. Un joueur de n'importe quel pays passé par les deux clubs : 1 point. Un Brésilien passé par les deux : 3 points."],
     ...(MELI_ACTIF?[[`<div class="mini">${dessinMaillot(MELI[0],{mini:true})}</div>`,'Méli-Maillot',"12 maillots, 60 secondes. Les lettres du nom sont mélangées, les couleurs et le numéro sont les bons. 1 point par joueur. Un maillot passé revient à la fin."]]:[]),
-    ...(CARR_ACTIF?[[`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière Quiz',"12 joueurs, 60 secondes. Toute la carrière s'affiche d'un coup, du premier au dernier club. 1 point par joueur. Les derniers sont plus difficiles, et un joueur passé revient à la fin. L'autre chemin donne une sélection et deux clubs : à vous de trouver qui les relie."]]:[]),
+    ...(CARR_ACTIF?[[`<ol class="aCq">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<li>${ecuNom(c)}${c}</li>`).join('')}</ol><strong class="gros">Zidane !</strong>`,'Carrière Quiz',"12 joueurs, 60 secondes, 1 point par joueur. Feuille de Route : toute la carrière, du premier au dernier club. Trait d'Union : une sélection et deux clubs, à vous de trouver qui les relie. Un joueur passé revient à la fin."]]:[]),
     [`<div class="aDu"><div class="or">${mac('VI')}<strong>12</strong></div><em>contre</em><div>${mac('KA')}<strong>9</strong></div></div>`,'Défiez qui vous voulez','Un ami sur WhatsApp, un joueur du classement ou un adversaire aléatoire joue le même trio. Le meilleur score gagne.'],
     [`<ol class="aCt">${[['Vincent','86 pts','▲','up'],['Karim','71 pts','▼','dn'],['Zoé','54 pts','=','']].map((l,i)=>`<li class="${i?'':'or'}"><b>${i+1}</b><i class="${l[3]}">${l[2]}</i><span>${l[0]}</span><strong>${l[1]}</strong></li>`).join('')}</ol>`,'Le classement','Tous vos points en duel s\'additionnent, même en cas de défaite. À égalité, le plus de victoires passe devant. « Mes amis » montre vos résultats contre ceux que vous ajoutez.']],
   multi:[
@@ -814,7 +814,7 @@ function accueil(){
   $('nivMsg').innerHTML=tri3(niveauDe(trio))+NIVEAUX[niveauDe(trio)][0];$('autreNiv').hidden=!!defi;
   if(M){$('r1').textContent='par joueur trouvé';$('r3').textContent='si vous bloquez'}
   $('trioHome').innerHTML=estEnig(trio)?exempleE():estCarr(trio)?exempleC():M?terrainMystere():mystere();$('homeMsg').textContent='';
-  $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio mystère';if(M&&!defi&&!contre){const Q=estCarr(trio);$('title').textContent=Q?'Carrière Quiz':'Méli-Maillot';$('nivMsg').innerHTML=tri3(niveauDe(trio))+(Q?NIVEAUX[8][1]:nomNiv(niveauDe(trio)))}
+  $('title').textContent=defi?defi.nom1+' vous défie':contre?'Duel contre '+contre:'Votre trio mystère';if(M&&!defi&&!contre){const Q=estCarr(trio);$('title').textContent=Q?NIVEAUX[niveauDe(trio)][0]:'Méli-Maillot';$('nivMsg').innerHTML=tri3(niveauDe(trio))+(Q?NIVEAUX[8][1]:nomNiv(niveauDe(trio)))}
   $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+(estCarr(trio)?"12 joueurs, 60 secondes. Toute la carrière s'affiche d'un coup, du premier au dernier club. Les derniers joueurs sont plus difficiles. Un joueur passé revient à la fin.":M?'12 maillots, 60 secondes. Les lettres du nom sont mélangées, le numéro est le bon. Un maillot passé revient à la fin.':consigne(trio))+' Un seul essai.';
   const X=estCarr(trio);$('home').classList.toggle('mx',X);
   if(X)$('lead').innerHTML=(defi?`Score à battre : ${pts(defi.s1)}<br>`:'')+'<b>12 joueurs</b> en <b>60 secondes</b>';
@@ -968,7 +968,7 @@ const ajusteT=(t,f,w)=>Math.min(f,f*w/largC(t,f));
 // Prénom au-dessus, nom en dessous ; « van Persie » ou « De Bruyne » restent entiers
 const couperE=n=>{const m=n.split(' '),k=m.findIndex((x,i)=>i&&/^(van|de|der|del|da|di|lo|ter|el)$/i.test(x)),i=k>0?k:m.length-1;return[m.slice(0,i).join(' '),m.slice(i).join(' ')]};
 function triangleE(e,W,H,nom){
-  const a=Math.max(52,Math.min(120,W*.2)),S=Math.min(120,W*.3,(H-62)/1.4,(W/2-a-5)/.835),top=Math.max(5,(H-(1.4*S+56))/2),cy=top+.9*S+28,q=Math.max(30,Math.min(46,S*.38)),f=Math.max(13,Math.min(17,S*.16)),xs=[a,W-a];
+  const a=Math.max(52,Math.min(120,W*.2)),S=.9*Math.min(118,W*.3,(H-62)/1.4,(W/2-a-5)/.835),top=Math.max(5,(H-(1.4*S+56))/2),cy=top+.9*S+28,q=Math.max(30,Math.min(46,S*.38)),f=Math.max(13,Math.min(17,S*.16)),xs=[a,W-a];
   const ec=(x,y,h,svg)=>`<span style="left:${x}px;top:${y}px;height:${h}px">${svg}</span>`,mot=(t,x,y,w,c='')=>`<b class="${c}" style="left:${x}px;top:${y}px;font-size:${ajusteT(t,f,w)}px">${esc(t)}</b>`,D=.9*S/.92*1.2;
   // place libre entre les deux écussons, en laissant voir un bout du trait de chaque côté
   const L=W-2*a-.77*S-12,[pre,fam]=nom?couperE(nom):[];
