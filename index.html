@@ -636,7 +636,7 @@ const ARGU={7:["Les mêmes noms mélangés, avec des équipes venues d'ailleurs.
 const caisse=()=>window.TRIO_CAISSE||null;
 function ouvrirAchat(n){
   const[t,C,L]=ARGU[n],lots=lotDe(n),deux=lots.every(ferme);
-  $('achatC').innerHTML=`${n>=6?`<div class="minis">${(n===7?[300105,300121,300266]:[200001,200031,200282]).map(k=>`<span>${dessinMaillot(MELI_ID.get(k),{mini:true})}</span>`).join('')}</div>`:clubsA(C)}<h2>${NIVEAUX[n][0]}</h2><p>${t}</p><ul>${[...L(TRIOS[n]?.length),['Un classement à part','Et des duels contre tous vos amis']].map(l=>`<li><span><b>${l[0]}</b><small>${l[1]}</small></span></li>`).join('')}</ul>`;
+  $('achatC').innerHTML=`${n>=6?`<div class="minis">${(n===7?[300002,300121,300266]:[200001,200031,200282]).map(k=>`<span>${dessinMaillot(MELI_ID.get(k),{mini:true})}</span>`).join('')}</div>`:clubsA(C)}<h2>${NIVEAUX[n][0]}</h2><p>${t}</p><ul>${[...L(TRIOS[n]?.length),['Un classement à part','Et des duels contre tous vos amis']].map(l=>`<li><span><b>${l[0]}</b><small>${l[1]}</small></span></li>`).join('')}</ul>`;
   $('achatOk').textContent='Débloquer pour '+PRIX;$('achat2').hidden=!deux;$('achat2').textContent='Les deux chemins pour '+PRIX2;$('achatM').textContent='';
   $('achatOk').onclick=()=>payer([n],n);$('achat2').onclick=()=>payer(lots,n);$('achatR').onclick=()=>payer(null,n);
   $('achat').showModal();
