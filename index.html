@@ -338,6 +338,7 @@ details .found{padding-bottom:14px}details li{padding:4px 0!important}
   <div class="duel" id="board"></div>
   <div id="suite" hidden><h2>Envie de continuer ?</h2><p id="suiteP"></p><button id="suiteOk">Créer mon compte</button><button id="suiteCo" class="lien">J'ai déjà un compte</button></div>
   <button id="revanche" hidden>Revanche</button>
+  <button id="echVrai" hidden></button><button id="echRetour" class="ghost" hidden>Retour à l'échauffement</button>
   <a class="btn" id="wa" target="_blank" rel="noopener">Défier un ami sur WhatsApp</a>
   <div id="choix" hidden>
     <button id="auRang" class="ghost" aria-expanded="false" aria-controls="choixJ">Un joueur du classement</button>
@@ -391,6 +392,11 @@ main:has(>#tete:not(.accueil)){padding-top:12px}main:has(>#tete:not(.accueil)) #
 .triT{width:42px;height:auto;flex:none}.chev{width:26px;height:26px;flex:none;fill:none;stroke:var(--go);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}.ouv .chev{transform:rotate(180deg)}
 .jeuL{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease-out}.ouv .jeuL{grid-template-rows:1fr}.jeuL>div{min-height:0;overflow:hidden}
 #nivL .jeuL button{width:100%;min-height:62px;padding:8px 18px;border-radius:0;background:#222;border-top:1px solid #333;font-size:18px}#nivL .jeuL button:active{background:#333}#nivL .jeuL small{margin-top:1px}#nivL .jeuL :focus-visible{outline-offset:-4px}
+/* Échauffement : un essai par chemin et par jour */
+.jeu.ech{background:#000;border:2px solid var(--go)}#nivL .ech .jeuT{min-height:88px;padding:14px 16px}#nivL .ech .jeuL :is(h3,p){padding:0 16px}
+.ech h3{margin:0 0 8px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#bdbdbd}.ech .essais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 16px 16px}#nivL .ech #nivEch>p{margin:0;padding:0 16px 16px;font-size:13px;line-height:1.4;color:#bdbdbd}
+#nivL .ech .essais button{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:46px;padding:4px 9px;border:0;border-radius:10px;background:#2e2e2e;font-size:14px;font-weight:600;letter-spacing:-.02em;text-align:left;color:#fff}#nivL .ech .essais button:active{background:#444}#nivL .ech .essais button:disabled{background:#1b1b1b;color:#9a9a9a;opacity:1;cursor:default}
+.ech .essais svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .manq{display:grid;gap:10px}.manq:empty{display:none}.manq[hidden]{display:none}
 .manq h2{font-size:26px;margin-bottom:10px}
 </style>
@@ -646,9 +652,38 @@ let menuOuvert=null;
 // Multiplex : un logo par jeu, au trait jaune comme dans « Lancer un duel »
 const STADE='<svg aria-hidden="true" viewBox="0 0 150 100"><g fill="none" stroke="#ffe14a" stroke-linejoin="round" stroke-linecap="round" stroke-width="8"><path d="M46 6H104Q144 6 144 50Q144 94 104 94H46Q6 94 6 50Q6 6 46 6Z"/><path d="M38 28H112V72H38Z" stroke-width="6.5"/><path d="M75 28V72" stroke-width="6.5"/><circle cx="75" cy="50" r="9" fill="#111" stroke-width="6.5"/></g></svg>',CHRONO='<svg aria-hidden="true" viewBox="0 0 100 100"><g fill="none" stroke="#ffe14a" stroke-linejoin="round" stroke-linecap="round" stroke-width="8"><circle cx="50" cy="57" r="37"/><path d="M41 5H59M50 6V19M80 24L86 18M50 57V37M50 57L62 64"/></g></svg>';
 for(const[m,l]of Object.entries({arene:STADE,qualif:CHRONO,quiz:EMBC,meli:MAILLOT})){const i=document.querySelector(`#modes [value=${m}] i`);if(i)i.innerHTML=l}
+// ---------- Échauffement : seul, pour du beurre, un essai par chemin et par jour (minuit, heure de Paris). Mettre ECH_ACTIF à false pour le retirer. ----------
+const ECH_ACTIF=true,PLOT='<svg class="triT" aria-hidden="true" viewBox="0 0 84 60"><path d="M8 54H76M18 54L38 8H46L66 54M26 36H58M32 22H52" fill="none" stroke="#ffe14a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+let ech=null,essais={faits:[],fin:0},echT=0; // ech : chemin en cours d'échauffement, null en duel
+const essaisFaits=()=>Date.now()<essais.fin?essais.faits:[];
+const lireEssais=()=>{if(!ECH_ACTIF||!moi)return;rpc('mes_essais').then(e=>{if(!e)return;essais={faits:e.faits,fin:Date.now()+e.reste*1000};clearTimeout(echT);echT=setTimeout(()=>{dessinerNiv();lireEssais()},e.reste*1000+1500);dessinerNiv()}).catch(()=>{})};
+function carteEch(){
+  if(!ECH_ACTIF||contre)return'';const F=essaisFaits(),G=[['Trio Mystère',ORDRE],['Méli-Maillot',CHEMINS_MELI],['Carrière Quiz',CHEMINS_CARR]].filter(g=>g[1].length),n=G.flatMap(g=>g[1]).filter(i=>!F.includes(i)).length,o=menuOuvert==='ech';
+  return`<div class="jeu ech${o?' ouv':''}"><button class="jeuT" data-jeu="ech" aria-expanded="${o}" aria-controls="jeu_ech"><span><span class="jeuN">${PLOT}<span>Échauffement</span></span><small>${n?`Seul, pour du beurre. ${n} essai${n>1?'s':''} ${F.length?`restant${n>1?'s':''}`:"aujourd'hui"}`:'Terminé pour aujourd\'hui. Retour à minuit'}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="jeuL" id="jeu_ech"${o?'':' inert'}><div id="nivEch">${G.map(([t,L])=>`<h3>${t}</h3><div class="essais">${L.map(i=>`<button data-ech="${i}"${F.includes(i)?` disabled aria-label="${nomNiv(i)}, déjà fait aujourd'hui"`:''}>${nomNiv(i)}${F.includes(i)?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5L6.5 13L14 3.5"/></svg>':''}</button>`).join('')}</div>`).join('')}<p>Un essai par chemin et par jour, même sur les chemins payants. Tout revient à minuit.</p></div></div></div>`;
+}
+async function choisirEch(n){
+  niv=n;ech=n;$('menuMsg').textContent='';
+  if(n>=5){let t;try{t=await rpc('tirer_echauffement',{n})}catch(x){if(ech===n){ech=null;$('menuMsg').textContent=echErr(x);lireEssais()}return}if(ici!=='niveau'||ech!==n)return;trio=t}
+  else{const V=await Promise.race([rpc('trios_recents').catch(()=>null),new Promise(r=>setTimeout(r,1500))]);if(V)VUS=V;if(ici!=='niveau'||ech!==n)return;tirer()}
+  attendu=false;accueil();
+}
+const echErr=x=>x?.message==='essai deja fait'?"Vous avez déjà fait cet échauffement aujourd'hui. Il revient à minuit.":dire(x);
+function bilanEch(){ // rien n'est enregistré : le score est calculé ici, puis oublié
+  const n=ech,M=estMeli(trio),s=M?found.length:total(found,trio),k=found.length;
+  $('verdict').textContent=s?`${pts(s)}, ${k} ${k>1?'joueurs trouvés':'joueur trouvé'}`:'Aucun point cette fois';
+  $('clubsFin').textContent='Échauffement, '+nomNiv(n)+' : '+nomsTrio(trio);$('board').innerHTML='';
+  for(const i of['suite','revanche','wa','choix','copy','again'])$(i).hidden=true;$('copied').textContent='Pour du beurre : ce score ne compte nulle part.';
+  $('echVrai').hidden=$('echRetour').hidden=false;$('echVrai').textContent=ferme(n)?`Débloquer ${nomNiv(n)}, ${PRIX}`:'Lancer un vrai duel';
+  $('echVrai').onclick=()=>{if(ferme(n))return ouvrirAchat(n);nouveau();niv=n;choisirTrio()};
+  if(M){$('lists').innerHTML=`<div><h2>${estCarr(trio)?'Les 12 joueurs':'Les 12 maillots'}</h2>${recapMeli(trio,[['Vous',found]])}</div>`;$('miss').innerHTML=''}
+  else{$('lists').innerHTML=`<div><h2>Vos réponses</h2><ul class="found">${found.map(i=>li(i,trio)).join('')||'<li>Aucune réponse</li>'}</ul></div>`;
+    manquees('miss',P.filter(p=>val(p,trio)&&!found.includes(p.i)).sort((x,y)=>val(y,trio)-val(x,trio)),trio,'e'+Date.now(),'duel')}
+  vue('end');lireEssais();
+}
+$('echRetour').onclick=()=>{menuOuvert='ech';menu()};
 function dessinerNiv(){
   const jeux=[['trio','Trio Mystère',`${TRIANGLES}<span>Trio Mystère</span>`,'Trois clubs, les joueurs qui les relient',ORDRE],...(MELI_ACTIF?[['meli','Méli-Maillot',`${MAILLOT}<span>Méli-Maillot</span>`,'Le nom du joueur est mélangé',CHEMINS_MELI]]:[]),...(CARR_ACTIF?[['carr','Carrière Quiz',`${EMBC}<span>Carrière Quiz</span>`,'Le joueur à deviner d\'après ses clubs',CHEMINS_CARR]]:[])];
-  $('nivL').innerHTML=jeux.map(([k,nom,titre,sous,L])=>{if(L.length<2)return`<div class="jeu"><button class="jeuT" value="${L[0]}" aria-label="${nom}"><span><span class="jeuN">${titre}</span><small>${sous}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`; // un seul chemin : on y va directement
+  $('nivL').innerHTML=carteEch()+jeux.map(([k,nom,titre,sous,L])=>{if(L.length<2)return`<div class="jeu"><button class="jeuT" value="${L[0]}" aria-label="${nom}"><span><span class="jeuN">${titre}</span><small>${sous}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>`; // un seul chemin : on y va directement
     const o=menuOuvert===k;return`<div class="jeu${o?' ouv':''}"><button class="jeuT" data-jeu="${k}" aria-expanded="${o}" aria-controls="jeu_${k}" aria-label="${nom}"><span><span class="jeuN">${titre}</span><small>${sous}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="jeuL" id="jeu_${k}"${o?'':' inert'}><div>${L.map(i=>`<button value="${i}"><span>${nomNiv(i)}<small>${NIVEAUX[i][1]}</small></span>${ferme(i)?`<span class="dr">${tri3(i)}<span class="prix">${CADENAS}${PRIX}</span></span>`:tri3(i)}</button>`).join('')}</div></div></div>`}).join('');
 }
 function ouvrirJeu(k){menuOuvert=menuOuvert===k?null:k;for(const b of $('nivL').querySelectorAll('.jeuT[data-jeu]')){const o=b.dataset.jeu===menuOuvert;b.setAttribute('aria-expanded',o);b.parentNode.classList.toggle('ouv',o);b.nextElementSibling.inert=!o}}
@@ -674,7 +709,7 @@ async function payer(L,n){ // L = null : restaurer mes achats
     if(ferme(n)){$('achatM').textContent=L?'Achat pas encore confirmé. Touchez « Restaurer mes achats » dans un instant.':'Aucun achat trouvé sur ce compte.';return}
     $('achat').close();const tout=L&&L[0]===TOUT,lot=tout||L&&L.length>1;if(tout)L=[...PAYANTS,6,7,9];
     $('ouvertB').innerHTML=(lot?ORDRE.concat(CHEMINS_MELI,CHEMINS_CARR).filter(i=>L.includes(i)):[n]).map(tri3).join('');$('ouvertT').textContent=tout?'Tout le jeu est débloqué !':lot?'Les deux chemins sont débloqués !':NIVEAUX[n][0]+' : chemin débloqué !';$('ouvertP').textContent=tout?'Tous les chemins sont ouverts sur votre compte, et les prochains le seront aussi.':lot?'Ils restent ouverts sur votre compte.':'Il reste ouvert sur votre compte.';
-    $('ouvertOk').onclick=()=>{$('ouvert').close();if(ici==='rank')nouveau();niv=n;choisirTrio()};$('ouvert').showModal();
+    $('ouvertOk').onclick=()=>{$('ouvert').close();if(ici!=='niveau')nouveau();niv=n;choisirTrio()};$('ouvert').showModal();
   }catch(x){$('achatM').textContent=x?.annule?'':dire(x)}finally{for(const b of B)b.disabled=false}
 }
 $('achatX').onclick=()=>$('achat').close();
@@ -684,7 +719,7 @@ const menu=()=>{nouveau();rpc('mes_duels').then(D=>{ // défis reçus, affichés
   $('defis').innerHTML=D.filter(d=>d.recu).map(d=>`<li><button class="ligne" data-id="${esc(d.id)}"><span>${esc(d.nom1)} vous défie !<small>${NIVEAUX[niveauDe(d.trio)][0]}, ${ferme(niveauDe(d.trio))?'ce duel vous est offert':'score à battre : '+pts(d.s1)}</small></span></button></li>`).join('')
     +D.filter(d=>d.libere).slice(0,2).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>Aucun adversaire trouvé<small>Touchez pour choisir qui défier</small></span><strong>${pts(d.s1)}</strong></button></li>`).join('')
     +D.filter(d=>d.nouveau).slice(0,3).map(d=>`<li><button class="ligne res" data-id="${esc(d.id)}"><span>${esc(d.nom2)} a joué contre vous<small>${+d.s1>+d.s2?'Victoire':+d.s1<+d.s2?'Défaite':'Égalité'}, touchez pour voir le duel</small></span><strong>${d.s1} - ${d.s2}</strong></button></li>`).join('');
-  $('defis').hidden=ici!=='niveau'||!!contre||!$('defis').innerHTML}).catch(()=>{})};
+  $('defis').hidden=ici!=='niveau'||!!contre||!$('defis').innerHTML}).catch(()=>{});lireEssais()};
 $('retour').onclick=()=>ici==='admin'?vue('reglages'):avant==='rank'&&modeR==='amis'&&ici!=='reglages'?ouvrirRang():avant==='niveau'&&!contre&&ici!=='reglages'?menu():vue(ici==='reglages'?'compte':avant);
 $('monCompte').onclick=()=>{
   if(ici==='compte'&&!fiche){$('suppr').textContent='Supprimer mon compte';$('compteMsg').textContent='';$('versAdmin').hidden=!boutique.admin;return vue('reglages')} // second appui : réglages du compte
@@ -856,13 +891,14 @@ function accueil(){
   $('lead').textContent=(defi?`Score à battre : ${pts(defi.s1)}. `:'')+(estCarr(trio)?"12 joueurs, 60 secondes. Toute la carrière s'affiche d'un coup, du premier au dernier club. Les derniers joueurs sont plus difficiles. Un joueur passé revient à la fin.":M?'12 maillots, 60 secondes. Les lettres du nom sont mélangées, le numéro est le bon. Un maillot passé revient à la fin.':consigne(trio))+' Un seul essai.';
   const X=estCarr(trio);$('home').classList.toggle('mx',X);
   if(X)$('lead').innerHTML=(defi?`Score à battre : ${pts(defi.s1)}<br>`:'')+'<b>12 joueurs</b> en <b>60 secondes</b>';
+  if(ech!==null){$('title').textContent=X?nomNiv(ech):'Échauffement';$('nivMsg').innerHTML=tri3(ech)+nomNiv(ech);if(X)$('lead').innerHTML+='<br>Échauffement : pour du beurre, un essai par jour.';else $('lead').textContent=$('lead').textContent.replace(/ Un seul essai\.$/,' Pour du beurre, un essai par jour.')}
   $('start').textContent=defi?'Relever le défi':'Lancer le chrono';vue('home');
 }
 async function ouvrir(id){
   let d;try{d=await rpc('voir_duel',{k:id})}catch{nouveau();$('menuMsg').textContent=dire();return}
   oublier();$('menuMsg').textContent='';
   if(!d){nouveau();$('menuMsg').textContent="Ce duel n'existe pas ou n'est pas encore prêt.";return}
-  trio=d.trio;
+  ech=null;trio=d.trio;
   if(d.role===1&&!d.hasard)rpc('vu_duel',{k:d.id}).catch(()=>{});
   if(d.fini||d.role===1){if(d.id!==duel)attendu=false;return bilan(d)}
   if(d.role===0&&!d.pour_moi&&!d.nom2){nouveau();$('menuMsg').textContent=d.cible?'Ce duel est réservé à '+d.cible+'.':"Ce duel n'est plus disponible.";return}
@@ -885,8 +921,8 @@ async function jouer(){
   const M=estMeli(trio);let ok=null;lance=M?new Promise(r=>ok=r):null;if(M){preparerMeli(true);lancerChronoMeli(Date.now()+60000)}else{
   $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=mystere();$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
   fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus()}
-  try{if(essai){garderJeton(essai);await rpc('relever_invite',essai);duel=essai.k}else if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
-  catch(x){if(M){ok(false);clearInterval(tick);clearTimeout(mPause);mPause=fin=0;$('mGuess').blur()}accueil();$('homeMsg').textContent=x?.message==='chemin ferme'?"Débloquez d'abord ce chemin pour y lancer un duel.":x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
+  try{if(ech!==null){await rpc('lancer_echauffement',{t:trio});essais.faits=[...essaisFaits(),ech]}else if(essai){garderJeton(essai);await rpc('relever_invite',essai);duel=essai.k}else if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
+  catch(x){if(M){ok(false);clearInterval(tick);clearTimeout(mPause);mPause=fin=0;$('mGuess').blur()}accueil();$('homeMsg').textContent=ech!==null?echErr(x):x?.message==='chemin ferme'?"Débloquez d'abord ce chemin pour y lancer un duel.":x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
   if(M)return ok(true);
   $('trioGame').innerHTML=trioHTML(trio);$('say').textContent="C'est parti !";fin=Date.now()+60000;clearInterval(tick);tick=setInterval(temps,200);temps();
 }
@@ -913,6 +949,7 @@ async function finir(){
   if(lance&&!await lance)return;
   if(essai)return finirInvite();
   if(refus.size)rpc('noter_refus',{t:trio,noms:[...refus]}).catch(()=>{}); // anonyme, pour corriger les oublis
+  if(ech!==null)return bilanEch();
   for(let n=0;n<4;n++)try{
     await rpc('terminer_duel',{k:duel,ids:found}).catch(x=>{if(x?.code!=='P0001')throw x}); // déjà enregistré : on affiche
     const d=await rpc('voir_duel',{k:duel});if(d){if(defi||contre)attendu=false;defi=null;bilan(d);feter();return verifierBadge()}break;
@@ -945,7 +982,7 @@ function choixAdversaire(d){
   $('choixJ').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;try{await rpc('proposer_duel',{k:d.id,contre:b.dataset.p});await refaire(d.id)}catch(x){b.disabled=false;rate(x)}};
 }
 function bilan(d){
-  trio=d.trio;const clubs=nomsTrio(trio),bloc=(n,s,w)=>`<div class="${w?'win':''}"><span class="big">${s}</span>${esc(n)}</div>`;let msg;
+  ech=null;$('echVrai').hidden=$('echRetour').hidden=true;$('again').hidden=false;trio=d.trio;const clubs=nomsTrio(trio),bloc=(n,s,w)=>`<div class="${w?'win':''}"><span class="big">${s}</span>${esc(n)}</div>`;let msg;
   if(d.fini){
     $('verdict').textContent=d.s1===d.s2?'Égalité !':d.essai&&d.s2>d.s1?'Vous gagnez le duel !':(d.s1>d.s2?d.nom1:d.nom2)+' gagne le duel';
     $('board').innerHTML=bloc(d.nom1,d.s1,d.s1>d.s2)+bloc(d.nom2,d.s2,d.s2>d.s1);
@@ -1493,9 +1530,9 @@ $('duelsTout').onclick=()=>{$('duelsL').className='rang tout';$('duelsTout').hid
 $('histoTout').onclick=()=>{$('histoL').className='rang tout';$('histoTout').hidden=true};
 for(const l of['duelsL','histoL','defis'])$(l).onclick=e=>{const b=e.target.closest('button');if(b)ouvrir(b.dataset.id)};
 $('rangL').onclick=e=>{const b=e.target.closest('button');if(b)ouvrirFiche(b.dataset.p)};
-const nouveau=c=>{$('menuMsg').textContent='';contre=typeof c==='string'?c:null;defi=null;$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez votre jeu';$('nivP').hidden=!contre;vue('niveau')};
+const nouveau=c=>{$('menuMsg').textContent='';contre=typeof c==='string'?c:null;defi=null;ech=null;if(menuOuvert==='ech'&&contre)menuOuvert=null;dessinerNiv();$('nivT').textContent=contre?'Duel contre '+contre:'Choisissez votre jeu';$('nivP').hidden=!contre;vue('niveau')};
 dessinerNiv();
-$('nivL').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.jeu)ouvrirJeu(b.dataset.jeu);else if(b){niv=+b.value;ferme(niv)?ouvrirAchat(niv):choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
+$('nivL').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.jeu)ouvrirJeu(b.dataset.jeu);else if(b?.dataset.ech)choisirEch(+b.dataset.ech);else if(b){ech=null;niv=+b.value;ferme(niv)?ouvrirAchat(niv):choisirTrio()}};$('autreNiv').onclick=()=>nouveau(contre);
 $('start').onclick=jouer;$('again').onclick=menu;$('tabDuel').onclick=menu;
 // Au retour dans l'app, les nouveaux défis apparaissent sans recharger
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&moi&&ici==='niveau'&&!contre)menu()});$('tabApero').onclick=ongletApero;$('tabRang').onclick=()=>{nivC=menuC=null;rangTout=false;$('amiMsg').textContent='';ouvrirRang()};
