@@ -840,13 +840,14 @@ async function ouvrirInvite(id){
 }
 const versCompte=m=>{motInvite=defi?'':`Créez votre compte ou connectez-vous : votre duel contre ${$('suite').dataset.nom} sera enregistré.`;ecranAuth(m)};
 $('suiteOk').onclick=()=>versCompte('inscription');$('suiteCo').onclick=$('homeCo').onclick=()=>versCompte('connexion');
+let lance=null; // Carrière Quiz : la partie démarre sans attendre le serveur ; vaut true quand il l'a enregistrée, false s'il la refuse
 async function jouer(){
-  const M=estMeli(trio);if(M)preparerMeli();else{
+  const M=estMeli(trio),Q=estCarr(trio);let ok=null;lance=Q?new Promise(r=>ok=r):null;if(M){preparerMeli();if(Q)lancerChronoMeli(Date.now()+60000)}else{
   $('game').classList.remove('compte');  partie='duel';  found=[];deja=new Set();refus=new Set();$('trioGame').innerHTML=mystere();$('list').innerHTML='';$('say').textContent='Prêt…';$('guess').value='';$('pts').textContent=0;$('ptsw').textContent='point';$('clock').textContent=60;$('fill').style.width='100%';
   fin=0;$('game').classList.remove('urgent');$('say').className='';vue('game');$('guess').focus()}
   try{if(essai){garderJeton(essai);await rpc('relever_invite',essai);duel=essai.k}else if(defi){await rpc('relever_duel',{k:defi.id});duel=defi.id}else duel=await rpc('lancer_duel',{t:trio,contre})}
-  catch(x){accueil();$('homeMsg').textContent=x?.message==='chemin ferme'?"Débloquez d'abord ce chemin pour y lancer un duel.":x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
-  if(M)return lancerChronoMeli(Date.now()+60000);
+  catch(x){if(Q){ok(false);clearInterval(tick);clearTimeout(mPause);mPause=fin=0;$('mGuess').blur()}accueil();$('homeMsg').textContent=x?.message==='chemin ferme'?"Débloquez d'abord ce chemin pour y lancer un duel.":x?.code==='P0001'?(defi?"Ce duel n'est plus disponible.":'Ce joueur a déjà un défi de votre part en attente.'):dire();return}
+  if(Q)return ok(true);if(M)return lancerChronoMeli(Date.now()+60000);
   $('trioGame').innerHTML=trioHTML(trio);$('say').textContent="C'est parti !";fin=Date.now()+60000;clearInterval(tick);tick=setInterval(temps,200);temps();
 }
 function temps(){
@@ -869,6 +870,7 @@ function proposer(e){
 }
 async function finir(){
   if(!fin)return;clearInterval(tick);fin=0;if(partie==='apero'){$('guess').blur();$('say').className='';$('say').textContent='Enregistrement du score…';return finirApero()}$('guess').blur();$('say').className='';$('say').textContent='Enregistrement du score…';
+  if(lance&&!await lance)return;
   if(essai)return finirInvite();
   if(refus.size)rpc('noter_refus',{t:trio,noms:[...refus]}).catch(()=>{}); // anonyme, pour corriger les oublis
   for(let n=0;n<4;n++)try{
@@ -935,7 +937,7 @@ const MYSTERE={id:0,nom:'MAILLOT',mix:'TOLLIAM',num:'12',eq:MELI_EQ.length-1,com
 // Une carrière : tous les clubs d'un coup, dans l'ordre, à la taille qui remplit le cadre sans déborder
 const NOMSC={'Oscar dos Santos Emboaba Júnior':'Oscar','Vítor Ferreira':'Vitinha','Enzo Jeremías Fernández':'Enzo Fernández','Éder Gabriel Militão':'Éder Militão','Fernando Luiz Rosa':'Fernandinho','Adriano Leite':'Adriano','Ederson Moraes':'Ederson','Norberto Murara Neto':'Neto','Nelson de Jesus Silva':'Dida','Khéphren Thuram-Ulien':'Khéphren Thuram'};
 const ficheMeli=i=>i>=BASEC?CARR.has(i-BASEC)&&P[i-BASEC]?{id:i,pid:i-BASEC,mix:'',complet:bonsQuiz(i-BASEC).filter(k=>P[k]).map(k=>NOMSC[P[k].nom]||P[k].nom.replace(/ \(\d+\)$/,'')).join(' ou ')}:null:MELI_ID.get(i);
-const listeC=C=>`<ol class="carr">${C.map(c=>`<li><span>${c?ecuNom(c)+esc(c):blason('?','#2b2b2b','#2b2b2b','#ffe14a','uni')+'Club'}</span></li>`).join('')}</ol>`;
+const listeC=C=>`<ol class="carr">${C.map(c=>`<li><span>${ecuNom(c)}${esc(c)}</span></li>`).join('')}</ol>`;
 // Écran avant le chrono : la règle en trois gestes, avec un exemple que tout le monde connaît
 const exempleC=()=>`<div class="mix"><h3>Regardez sa carrière</h3><div class="ligC">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<div>${ecuNom(c)}${c}</div>`).join('')}</div><div class="r"><span>Trouvez son nom</span><span class="b z">Zidane !</span></div><div class="r"><span>Vous bloquez&nbsp;?<small>Il revient à la fin</small></span><span class="b p">Passer</span></div></div>`;
 function ajusterC(){const o=$('mVue').querySelector('.carr');if(!o)return;const V=$('mVue').clientHeight,H=V-(V<200?8:20);o.classList.toggle('serre',V<200);let z=20;do o.style.fontSize=z+'px';while(o.offsetHeight>H&&(z-=.5)>10)}
@@ -943,7 +945,7 @@ new ResizeObserver(ajusterC).observe($('mVue'));
 function montrerC(m,bon){$('mVue').className='terrain fiche'+(bon?' bon':'');if(!bon){$('mVue').innerHTML=listeC(CARR.get(m.pid));ajusterC();if(!calme.matches)$('mVue').firstChild.animate([{opacity:0,transform:'translateX(14px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}}
 function preparerMeli(){
   partie='duel';mFile=[];found=[];refus=new Set();fin=0;clearTimeout(mPause);mPause=0;$('meli').classList.remove('urgent','compte');
-  const Q=estCarr(trio);$('mVue').className='terrain'+(Q?' fiche':'');$('mVue').innerHTML='';$('mSuite').setAttribute('aria-label',Q?'Les 12 joueurs':'Les 12 maillots');if(Q){clearTimeout(mPret);$('mVue').innerHTML=listeC(Array(6).fill(''))}else habiller(MYSTERE);$('mGuess').value='';$('mClock').textContent=60;$('mFill').style.transform='';$('mSay').className='';$('mSay').textContent='Prêt…';$('mStop').hidden=false;scoreMeli();vue('meli');rangerClavier();ajusterC();$('mGuess').focus();
+  const Q=estCarr(trio);$('mVue').className='terrain'+(Q?' fiche':'');$('mVue').innerHTML='';$('mSuite').setAttribute('aria-label',Q?'Les 12 joueurs':'Les 12 maillots');if(Q)clearTimeout(mPret);else habiller(MYSTERE);$('mGuess').value='';$('mClock').textContent=60;$('mFill').style.transform='';$('mSay').className='';$('mSay').textContent='Prêt…';$('mStop').hidden=false;scoreMeli();vue('meli');rangerClavier();ajusterC();$('mGuess').focus();
 }
 function scoreMeli(){
   $('mPts').textContent=found.length;$('mPtsw').textContent=found.length>1?'points':'point';
