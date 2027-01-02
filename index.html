@@ -415,6 +415,9 @@ main:has(>#tete:not(.accueil)){padding-top:12px}main:has(>#tete:not(.accueil)) #
 .recap.rc li{grid-template-columns:minmax(0,1fr) repeat(var(--n),minmax(40px,62px));padding:7px 0}.recap.rc li:first-child{padding:0}.recap.rc small{margin-top:3px;color:var(--soft)}#nivC{position:relative;z-index:3;margin-bottom:0}#nivJ{display:grid;grid-template-columns:minmax(50px,.62fr) repeat(3,minmax(0,1fr));gap:6px}#nivC #nivJ button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:2px 6px;border-radius:10px;background:var(--deep);border:1px solid #333;color:#ddd;font:600 13.5px/1.14 Inter,system-ui,sans-serif;text-align:left}#nivC #nivJ button[aria-pressed=true]{border-color:var(--go);color:var(--go)}#nivJ svg{width:11px;height:7px;flex:none;transition:transform .2s}#nivJ path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#nivJ [aria-expanded=true] svg{transform:rotate(180deg)}
 @media(max-width:350px){#nivC #nivJ button{font-size:12px;gap:4px;padding:2px 4px}#nivJ svg{width:9px}}
 #nivM{position:absolute;left:0;right:0;top:48px;background:#1d1d1d;border:1px solid #3c3c3c;border-radius:12px;padding:8px;box-shadow:0 14px 34px #000d;display:grid;gap:5px}#nivM[hidden]{display:none}#nivC #nivM button{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:4px 12px;border:0;border-radius:8px;background:#2b2b2b;color:#eee;font:600 15px/1.15 Inter,system-ui,sans-serif;text-align:left}#nivC #nivM button[aria-pressed=true]{background:var(--go);color:#000}#nivM .tri3{width:68px;height:24px}
+#nivM>div{position:relative}#nivC #nivM>div>button:first-child{width:100%}#nivC #nivM.cad>div>button:first-child{padding-right:54px}.cadC i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#444;color:var(--go)}.cadC svg{width:12px;height:14px;fill:currentColor;display:block}#nivC #nivM .cadC{position:absolute;right:3px;top:0;bottom:0;width:48px;padding:0;background:none;justify-content:center}#nivM [aria-pressed=true]+.cadC i{background:#000}
+#regle .cadC{display:inline-grid;place-items:center;width:44px;height:44px;min-height:0;margin:-15px -6px -15px -2px;padding:0;border:0;background:none;vertical-align:middle;position:relative;z-index:1}#regle .cadC i{width:24px;height:24px;background:#333}#regle .cadC svg{width:10px;height:12px}
+@media(max-width:350px){#nivC #nivM button{font-size:13.5px}#nivC #nivM.cad>div>button:first-child{padding-left:10px}}
 .trouv{justify-items:start;text-align:left}
 #achat .minis{display:flex;justify-content:center;gap:10px}#achat .minis span{width:84px}
 .aVi .mini{width:128px}
@@ -630,7 +633,7 @@ $('feteOk').onclick=()=>$('fete').close();
 // Copa Del Mundo et 100 % France sont bloqués quand la base répond active=true ; 100 % Sélections l'est toujours. L'achat n'ouvrira qu'avec l'application.
 let boutique={active:false,ouverts:[]};
 const PAYANTS=[3,4],PRIX='1,99 €',PRIX2='2,99 €',PRIX3='4,99 €',TOUT=99,nomChemin=n=>n===TOUT?'Tout le jeu':NIVEAUX[n][0],lotDe=n=>n===9?[9]:n>=6?[6,7]:PAYANTS,ferme=n=>(n===6||n===7||n===9||boutique.active&&PAYANTS.includes(n))&&!boutique.ouverts.includes(n)&&!boutique.ouverts.includes(TOUT); // TOUT : ouvre aussi les chemins ajoutés plus tard
-const lireChemins=()=>rpc('mes_chemins').then(b=>{if(b){boutique=b;dessinerNiv()}}).catch(()=>{});
+const lireChemins=()=>rpc('mes_chemins').then(b=>{if(b){boutique=b;dessinerNiv();dessinerFiltre()}}).catch(()=>{});
 // Deux jeux, chacun avec ses chemins dans un menu déroulant ; un seul menu ouvert à la fois.
 const TRIANGLES=`<svg class="triT" aria-hidden="true" viewBox="-275.1 -29.0 550.1 329.5"><g fill="none" stroke="#ffe14a" stroke-miterlimit="10"><path d="M0.0 0.0L138.6 240.0H-138.6ZM150.0 112.0L249.3 284.0H50.7ZM-150.0 112.0L-50.7 284.0H-249.3Z" stroke-width="25"/><path d="M93.4 161.8L121.3 210.0" stroke="var(--deep)" stroke-width="43"/><path d="M91.4 158.3L123.3 213.5" stroke-width="25"/><path d="M90.0 215.9L62.2 264.1" stroke="var(--deep)" stroke-width="43"/><path d="M92.0 212.4L60.2 267.6" stroke-width="25"/><path d="M-93.4 161.8L-121.3 210.0" stroke="var(--deep)" stroke-width="43"/><path d="M-91.4 158.3L-123.3 213.5" stroke-width="25"/><path d="M-90.0 215.9L-62.2 264.1" stroke="var(--deep)" stroke-width="43"/><path d="M-92.0 212.4L-60.2 267.6" stroke-width="25"/></g></svg>`;
 const MAILLOT=`<svg class="triT" aria-hidden="true" viewBox="-100 50 1280 1000"><path fill="none" stroke="#ffe14a" stroke-width="62" stroke-linejoin="round" d="${SILHOUETTE}"/></svg>`;
@@ -665,7 +668,7 @@ async function payer(L,n){ // L = null : restaurer mes achats
     if(ferme(n)){$('achatM').textContent=L?'Achat pas encore confirmé. Touchez « Restaurer mes achats » dans un instant.':'Aucun achat trouvé sur ce compte.';return}
     $('achat').close();const tout=L&&L[0]===TOUT,lot=tout||L&&L.length>1;if(tout)L=[...PAYANTS,6,7,9];
     $('ouvertB').innerHTML=(lot?ORDRE.concat(CHEMINS_MELI,CHEMINS_CARR).filter(i=>L.includes(i)):[n]).map(tri3).join('');$('ouvertT').textContent=tout?'Tout le jeu est débloqué !':lot?'Les deux chemins sont débloqués !':NIVEAUX[n][0]+' : chemin débloqué !';$('ouvertP').textContent=tout?'Tous les chemins sont ouverts sur votre compte, et les prochains le seront aussi.':lot?'Ils restent ouverts sur votre compte.':'Il reste ouvert sur votre compte.';
-    $('ouvertOk').onclick=()=>{$('ouvert').close();niv=n;choisirTrio()};$('ouvert').showModal();
+    $('ouvertOk').onclick=()=>{$('ouvert').close();if(ici==='rank')nouveau();niv=n;choisirTrio()};$('ouvert').showModal();
   }catch(x){$('achatM').textContent=x?.annule?'':dire(x)}finally{for(const b of B)b.disabled=false}
 }
 $('achatX').onclick=()=>$('achat').close();
@@ -1420,9 +1423,14 @@ const CHEVRON='<svg viewBox="0 0 11 7" aria-hidden="true"><path d="M1.5 1.5L5.5 
 function dessinerFiltre(){
   const J=nivC===null?null:jeuC(nivC);
   $('nivJ').innerHTML=`<button value="-1" aria-pressed="${!J}">Tous</button>`+JEUXC.map(([k,nom])=>`<button data-k="${k}" aria-pressed="${J?.[0]===k}" aria-expanded="${menuC===k}" aria-controls="nivM" aria-label="${nom}"><span>${nom.split(/[ -]/)[0]}${nom.includes('-')?'-':''}<br>${nom.split(/[ -]/)[1]}</span>${CHEVRON}</button>`).join('');
-  const M=JEUXC.find(j=>j[0]===menuC);$('nivM').hidden=!M;
-  if(M)$('nivM').innerHTML=`<button value="${M[0]}" aria-pressed="${nivC===M[0]}">Tout ${M[1]}</button>`+M[2].map(i=>`<button value="${i}" aria-pressed="${nivC===i}">${nomNiv(i)}${tri3(i)}</button>`).join('');
+  const M=JEUXC.find(j=>j[0]===menuC);$('nivM').hidden=!M;if(!M)$('nivM').innerHTML='';
+  if(M)$('nivM').innerHTML=`<button value="${M[0]}" aria-pressed="${nivC===M[0]}">Tout ${M[1]}</button>`+M[2].map(i=>`<div><button value="${i}" aria-pressed="${nivC===i}">${nomNiv(i)}${tri3(i)}</button>${cadenasC(i)}</div>`).join('');
+  $('nivM').classList.toggle('cad',!!M&&M[2].some(ferme));
+  $('regle').innerHTML=nivC===null||nivC>100?'Points en duel : '+(J?J[1]:'tous les jeux'):J[1]+' : '+nomNiv(nivC)+cadenasC(nivC);
 }
+// Chemin pas encore acheté : son classement reste visible, le cadenas mène à la page d'achat
+const cadenasC=i=>ferme(i)?`<button class="cadC" data-achat="${i}" aria-label="Débloquer ${nomNiv(i)}"><i>${CADENAS}</i></button>`:'';
+$('rank').addEventListener('click',e=>{const b=e.target.closest('.cadC');if(b){e.stopPropagation();if(menuC){menuC=null;dessinerFiltre()}ouvrirAchat(+b.dataset.achat)}},true);
 $('nivC').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){menuC=menuC===+b.dataset.k?null:+b.dataset.k;return dessinerFiltre()}menuC=null;nivC=b.value==='-1'?null:+b.value;classement()};
 document.addEventListener('click',e=>{if(menuC&&!e.composedPath().includes($('nivC'))){menuC=null;dessinerFiltre()}});
 document.addEventListener('keydown',e=>{if(menuC&&e.key==='Escape'){menuC=null;dessinerFiltre()}});
@@ -1461,7 +1469,6 @@ function abrege(L){
 async function classement(){
   $('menuMsg').textContent='';
   const demande=nivC;dessinerFiltre();
-  $('regle').textContent='Points en duel : '+(nivC===null?'tous les jeux':nivC>100?jeuC(nivC)[1]:jeuC(nivC)[1]+', '+nomNiv(nivC));
   vue('rank');$('rangVide').hidden=false;$('rangPlus').hidden=true;$('rangVide').textContent='Chargement…';$('rangL').innerHTML='';
   try{
     const[L,av]=await Promise.all([rpc('classement',{tri:'pts',niv:nivC}),avantRangs]);if(demande!==nivC)return;
