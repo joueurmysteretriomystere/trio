@@ -641,7 +641,7 @@ function dessinerNiv(){
 }
 function ouvrirJeu(k){menuOuvert=menuOuvert===k?null:k;for(const b of $('nivL').querySelectorAll('.jeuT[data-jeu]')){const o=b.dataset.jeu===menuOuvert;b.setAttribute('aria-expanded',o);b.parentNode.classList.toggle('ouv',o);b.nextElementSibling.inert=!o}}
 const EXOTIQUE=()=>MELI.filter(m=>m.id>=300000);
-const exemple9=()=>`<div class="aCl">${drapE('cro')}${ecusson(CODE.tot)}${ecusson(CODE.rma)}</div>`; // Modrić
+const exemple9=()=>`<div class="aCl">${drapE('sue')}${ecusson(CODE.psg)}${ecusson(CODE.mun)}</div>`; // Zlatan
 const ARGU={9:['Une sélection et deux clubs : trouvez le joueur qui les relie.',[],()=>[[ENIG.length+' énigmes','Des joueurs connus, de Zidane à Mbappé'],[Object.keys(PAYSE).length+' sélections','Et rien que de grands clubs européens']]],7:["Les mêmes noms mélangés, avec des équipes venues d'ailleurs.",[],()=>[['17 clubs et 13 sélections','Ajax, Porto, Galatasaray, Boca Juniors, Cameroun, Colombie…'],[EXOTIQUE().length+' maillots','Rien que les meilleurs joueurs de ces équipes']]],6:['Les mêmes noms mélangés, sur les maillots de 15 équipes nationales.',[],()=>[[MELI.filter(m=>m.id>=200000&&m.id<300000).length+' maillots','De Pelé à Mbappé, rien que des grands noms'],['15 sélections','France, Brésil, Maroc, Sénégal, Croatie…']]],4:['Deux clubs et une nationalité : trouvez les joueurs qui les relient.',['psg','che','bre'],n=>[[n+' trios inédits','De quoi jouer longtemps'],['16 clubs, 9 nationalités','Brésil, Argentine, France, Espagne…']]],
   3:['Trois clubs français, 60 secondes : le chemin des vrais connaisseurs.',['om','len','ren'],n=>[[n+' trios 100 % français','Rien que des clubs de chez nous'],['13 clubs français','Marseille, Lens, Rennes, Nantes…']]]};
 // Le paiement passera par Apple ou Google. L'application fournira ces deux fonctions ; le site, lui, ne vend rien.
@@ -806,9 +806,9 @@ const tri3=(()=>{
     boca:['m','#10306f',R('#ffc81a',[24,38,52,24])+'<path d="M6 33Q14 40 25 41M94 33Q86 40 75 41" fill="none" stroke="#ffc81a" stroke-width="13"/>'+COL('#ffc81a')],
     ajax:['m','#fff',V('#d2122e',26,37)+COL('#d2122e')+BOUT('#d2122e',6)],
     celtic:['m','#fff',H('#0b8a4a',9,16,34,52,70,88)+COL('#0b8a4a')]},
-    B={barca:['b','#a3123f',V('#17418f',13,18,44,70)],bvb:['b','#fde100',H('#151515',38,-10)],paris:['b','#12306b',V('#d8203a',24,38)],real:['b','#fff',H('#d9b23c',38,-10)],juve:['b','#fff',V('#151515',12,20,44,68)],
-      portugal:['r','#d3202f',R('#0b7a3b',[-10,-10,50,130])+'<circle cx="40" cy="50" r="15" fill="#ffd23f"/><circle cx="40" cy="50" r="8" fill="#d3202f"/>']};
-  const P={0:[tri(J),0,0],1:[tri(J),tri(J),0],2:[tri(J),tri(J),tri(J)],3:['#3b7be0','#eef1f5','#ef3b46'].map(tri),4:[tri(J),tri(J),['r','#2b8fe6',GLOBE]],5:[M.barca,M.paris,M.juve],6:[M.bresil,M.paysbas,M.argentine],7:[M.boca,M.ajax,M.celtic],8:[B.barca,B.bvb,B.paris],9:[B.portugal,B.real,B.juve]};
+    B={barca:['b','#a3123f',V('#17418f',13,18,44,70)],bvb:['b','#fde100',H('#151515',38,-10)],paris:['b','#12306b',V('#d8203a',24,38)],
+      milan:['b','#cf1626',V('#151515',12,18,44,70)],manchester:['b','#d5151f',H('#151515',38,-10)],suede:['r','#1266a8',R('#ffcd1f',[28,-10,18,130])+H('#ffcd1f',18,41)]};
+  const P={0:[tri(J),0,0],1:[tri(J),tri(J),0],2:[tri(J),tri(J),tri(J)],3:['#3b7be0','#eef1f5','#ef3b46'].map(tri),4:[tri(J),tri(J),['r','#2b8fe6',GLOBE]],5:[M.barca,M.paris,M.juve],6:[M.bresil,M.paysbas,M.argentine],7:[M.boca,M.ajax,M.celtic],8:[B.barca,B.bvb,B.milan],9:[B.suede,B.paris,B.manchester]};
   const un=(p,i)=>{
     const[t,c,motif]=p||['t'],[d,tr,z]=FO[t],F=a=>`<path transform="${tr}" d="${d}" ${a} stroke-linejoin="round"/>`,id='p'+uid++,x=`<g transform="translate(${i*(t==='m'?98:92)} 0)">`;
     if(!p)return`${x}${F('fill="#1a1a1a" stroke="#6a6a6a" stroke-width="6"')}</g>`;
@@ -985,8 +985,8 @@ function parcoursC(C,W,H){
   g.L.forEach((m,r)=>{for(let j=0;j<m;j++,k++)O.push({x:W/2+((r%2?m-1-j:j)-(m-1)/2)*g.cw,y:5+r*g.ch+(g.ch-g.e-g.nh)/2,r,c:C[k]})});
   let d='';O.forEach((b,i)=>{const a=O[i-1],y=b.y+g.e/2;if(!a)return d=`M${b.x} ${y}`;if(a.r===b.r)return d+=`L${b.x} ${y}`;const s=a.r%2?-1:1,X=s>0?W-8:8,v=a.y+g.e/2;d+=`L${X-s*14} ${v}Q${X} ${v} ${X} ${v+14}L${X} ${y-14}Q${X} ${y} ${X-s*14} ${y}L${b.x} ${y}`});
   return`<svg class="fil" aria-hidden="true" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#ffe14a" stroke-width="4"/></svg>`+O.map(o=>`<div class="ec" style="left:${o.x-g.cw/2}px;top:${o.y}px;width:${g.cw}px"><span style="height:${g.e}px">${ecuNom(o.c)}</span><b style="height:${g.nh}px;font-size:${g.f*serreC(o.c,g.f,g.cw)}px">${esc(o.c).replace(/-/g,'-<wbr>')}</b></div>`).join('')}
-// Chemin « sélection et deux clubs » : Cristiano Ronaldo en exemple
-const exempleE=()=>`<div class="mix"><div class="parc tri">${triangleE({n:'por',a:CODE.rma,b:CODE.juv},320,158)}</div><div class="r"><span>Trouvez le joueur<small>Un seul nom suffit</small></span><span class="b z">Ronaldo !</span></div><div class="r"><span>Vous bloquez&nbsp;?<small>Il revient à la fin</small></span><span class="b p">Passer</span></div></div>`;
+// Chemin « sélection et deux clubs » : Zlatan Ibrahimović en exemple
+const exempleE=()=>`<div class="mix"><div class="parc tri">${triangleE({n:'sue',a:CODE.psg,b:CODE.mun},320,158)}</div><div class="r"><span>Trouvez le joueur<small>Un seul nom suffit</small></span><span class="b z">Zlatan !</span></div><div class="r"><span>Vous bloquez&nbsp;?<small>Il revient à la fin</small></span><span class="b p">Passer</span></div></div>`;
 // Écran avant le chrono : la règle en trois gestes, avec un exemple que tout le monde connaît
 const exempleC=()=>`<div class="mix"><h3>Regardez sa carrière</h3><div class="ligC">${['Cannes','Bordeaux','Juventus','Real Madrid'].map(c=>`<div>${ecuNom(c)}${c}</div>`).join('')}</div><div class="r"><span>Trouvez son nom</span><span class="b z">Zidane !</span></div><div class="r"><span>Vous bloquez&nbsp;?<small>Il revient à la fin</small></span><span class="b p">Passer</span></div></div>`;
 // Une sélection en haut, deux clubs en bas, le joueur au centre : trois emblèmes de même taille
